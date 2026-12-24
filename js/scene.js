@@ -1,5 +1,6 @@
-import {label} from './draw.js';
-import {inches, matSquare, unitNames} from './region.js';
+import {language} from './i18n.js';
+import {inches, matSquare} from './region.js';
+import {lettering, paint, scissors, shade, sizeThing} from './things.js';
 import {canvas, cc, clamp, context, DEG, el, path, PI, ss, TAU} from './util.js';
 
 // The room behind the model, and the film that shows how a chosen photo is printed there and laid on
@@ -127,56 +128,6 @@ function printer(wide,dz,on){
  shape(upright(a,b,72,73.5,f+.3),'#c4c0b4');
  shape([[k-wide*.37,10,f],[k+wide*.37,10,f],[k+wide*.37,5,f+64],[k-wide*.37,5,f+64]],'#d3cfc3')
 }
-function scissors(x,z){
- const turn=PI+.5,at=(a,b)=>[x+a*cc(turn)-b*ss(turn),.6,z+a*ss(turn)+b*cc(turn)],flat=(pts,c)=>shape(pts.map(p=>at(...p)),c);
- for(const [side,color] of [[1,'#dfe5e4'],[-1,'#c3cccb']]){
-  const r=(a,b)=>{const t=side*.13;return [a*cc(t)-b*ss(t),a*ss(t)+b*cc(t)]};
-  flat([r(-4,-4),r(62,-1),r(4,5)],color);
-  flat([r(-2,-3),r(-2,3),r(-22,3.5-side*2),r(-22,-3.5-side*2)],'#e9b90f');
-  const loop=k=>seen(Array.from({length:28},(_,i)=>at(...r(-32+13*k*cc(i*TAU/28),-side*(3+6)+9.5*k*ss(i*TAU/28)))));
-  g.beginPath();for(const k of [1,.6])loop(k).forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p)),g.closePath();
-  g.fillStyle='#ffd21f';g.fill('evenodd')
- }
- flat(Array.from({length:12},(_,i)=>[3*cc(i*TAU/12),3*ss(i*TAU/12)]),'#7d8786')
-}
-// The ruler that everybody has: 15 cm (6 in) of clear plastic. A clip at its foot keeps it upright, and next
-// to flat sheets it lies on its back. This is how far it reaches beyond the model, and how tall it is.
-export const RULER={beside:38,tall:158};
-function ruler(x,z,lying){
- const inch=inches(),every=inch?25.4:10,parts=inch?16:10,count=inch?6:15,long=every*count+(inch?5.6:8),half=13,s=ss(lying*PI/2),c=cc(lying*PI/2);
- // u: across, v: up along the ruler, w: out of its front.
- const at=(u,v,w=0)=>[x+u,v*c+w*s+6*s,z-v*s+w*c],face=(u0,u1,v0,v1)=>[at(u0,v1),at(u1,v1),at(u1,v0),at(u0,v0)];
- const print=(text,u,v,size,weight=600)=>{
-  const [ox,oy]=see(at(u,v)),along=see(at(u,v+1)),down=see(at(u+1,v));
-  g.save();g.transform(along[0]-ox,along[1]-oy,down[0]-ox,down[1]-oy,ox,oy);label(g,text,0,0,size,'#1d1d1b',weight,'center');g.restore()
- };
- const wire=(points,color,wide)=>{path(g,points.map(see),false);g.strokeStyle=color;g.lineWidth=wide*size;g.lineJoin=g.lineCap='round';g.stroke()};
- const size=see([x+1,0,z])[0]-see([x,0,z])[0];
- shape(face(-half,half,0,long).map(([px,py,pz])=>[px+py*.24,.3,pz+py*.62]),'#04140f26');
- // Clear plastic: a bright edge, the bevel with the scale, and some light on the surface
- const side=eye.x<x?-half:half;
- shape([at(side,0,-2),at(side,long,-2),at(side,long),at(side,0)],'#9fc4c0');
- shape([at(-half,long,-2),at(half,long,-2),at(half,long),at(-half,long)],'#c3dedb');
- shape(face(-half,half,0,long),'#e9f4f3c4');shape(face(-half,-half+7.6,0,long),'#ffffff4d');
- for(const [from,wide] of [[.3,15],[.47,5],[.78,9]])shape([at(-half+7.6,long*from),at(half,long*from+16),at(half,long*from+16+wide),at(-half+7.6,long*from+wide)],'#ffffff59');
- wire([at(-half+7.6,0),at(-half+7.6,long)],'#8fb0ad',.18);
- wire([at(-half,0),at(-half,long),at(half,long),at(half,0)],'#6f9490',.3);
- wire(Array.from({length:21},(_,i)=>at(half-5+1.9*cc(i*TAU/20),long-4+1.9*ss(i*TAU/20))),'#6f9490',.45);
- for(const [step,deep,wide] of [[every/parts,3,.8],[every/2,inch?5:4.4,1],[every,6.4,1.2]]){
-  if(step*size<2.2)continue;
-  g.beginPath();
-  for(let i=1;i*step<=every*count+.01;i++){g.moveTo(...see(at(-half,i*step)));g.lineTo(...see(at(-half+deep,i*step)))}
-  g.strokeStyle='#1d1d1b';g.lineWidth=clamp(size*.17,.55,2.4)*wide;g.lineCap='butt';g.stroke()
- }
- const skip=every*size<9?5:1;
- for(let i=skip;i<=count;i+=skip)print(String(i),-half+10.4,i*every,4.6*Math.min(skip,2));
- print(unitNames()[inch?1:0],half-5,every*(inch?1.5:3.5),4);
- // The clip
- const w=7.5,lean=(u,v)=>at(u,v,6-v*.42);
- const flank=eye.x<x?-w:w;shape([at(flank,0,6),at(flank,11.4,1.2),at(flank,11.4,-3.2),at(flank,0,-8)],'#101314');
- shape([lean(-w,11.4),lean(w,11.4),lean(w,0),lean(-w,0)],'#2b3032');shape([lean(-w,12.6),lean(w,12.6),lean(w,10.8),lean(-w,10.8)],'#4b5356');
- wire([lean(-2.6,11.6),lean(-4.6,7),lean(-4.4,2.6),lean(-2.6,1.4),lean(2.6,1.4),lean(4.4,2.6),lean(4.6,7),lean(2.6,11.6)],'#d5dcda',.95)
-}
 function outline(points){
  const p=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=list=>{
   const out=[];
@@ -197,14 +148,34 @@ function shadow(points,strength){
  g.globalAlpha=strength*.4;if(low.length>2)shape(low.map(([x,z])=>[x*1.05,.4,z*1.05]),'#04140f');
  g.restore()
 }
+// How much room the model has to leave at its side for the thing that tells its size, which may be partly behind it.
+export function besideModel(tall){const {left,right}=sizeThing(tall);return .7*left+right+6}
+// Scissors on the left, and on the right something that tells how large the model is. They are drawn on a
+// sheet of their own, which is kept for as long as they and the camera stay the same.
+// reach: how many millimetres of the desk can be seen on either side of the middle.
+const layer=canvas(1);let layerOf='';
+function things({flat,radius,sheets,reach}){
+ // Next to flat sheets they lie halfway to the edge of the picture.
+ const thing=sizeThing(sheets.tall),edge=sheets.width/2,gap=(reach-edge)/2,tight=clamp((radius+58-reach)/34,0,1);
+ const cut=[-lerp(radius+31-24*tight,edge+clamp(gap,29,60),flat),lerp(-30-46*tight,0,flat)];
+ const near=clamp(reach-thing.right-6,radius*(thing.behind>0?.7:1)+thing.left+3,radius+thing.left+15);
+ const spot=[lerp(near,edge+clamp(gap,thing.left+3,thing.left+40),flat),lerp(-thing.behind,0,flat)],key=JSON.stringify([W,H,box.width,eye,cut,spot,thing.right,inches(),language]);
+ if(key!==layerOf){
+  layerOf=key;layer.width=box.width;layer.height=box.height;
+  const l=context(layer),view={see,away,eye:[eye.x,eye.y,eye.z]};l.setTransform(box.width/W,0,0,box.height/H,0,0);
+  const all=[[scissors,...cut],[thing.parts,...spot]];
+  for(const one of all)shade(l,see,...one);
+  for(const one of all)paint(l,view,...one);
+  lettering(l,view,thing,...spot)
+ }
+ g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(layer,0,0);g.restore()
+}
 // flat: 0 with the model standing on the mat … 1 with its sheets lying there, for which things move aside.
-function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1}){
+function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,reach=Infinity}){
  const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110);
  wall(BACK+dz);desk(BACK+dz);printer(wide,dz,on);laptop(photo,dz);
- const side=lerp(radius,sheets.width/2+34,flat);
- scissors(-side-36,lerp(radius*.45,40,flat));
  shadow(points,lights*(1-part(flat,0,.45)));
- ruler(lerp(radius+RULER.beside-15,sheets.width/2+26,flat),lerp(0,RULER.tall/2,flat),flat)
+ things({flat,radius,sheets,reach})
 }
 // The room as it is behind the model. `at` tells where on the page the model is and how it stands.
 export function drawRoom(at,rest){
@@ -228,7 +199,7 @@ function print(photo,to,border){
 // The photo goes into the computer, the printer prints the template, and the sheets are laid on the mat.
 // small: the photo for the screen. sheets: their size, how much room they take and where each of them lies. end: the camera above them.
 export function printing(photo,small,sheets,images,end){
- const wide=Math.max(400,sheets.W+110),slotX=150+wide/2,base={flat:1,sheets};
+ const wide=Math.max(400,sheets.W+110),slotX=150+wide/2,base={flat:1,sheets,reach:box.clientWidth/2/end().scale};
  const lay=(img,x,y,z,dark=.25)=>{
   shape(floor(x-sheets.W/2+3+y*.2,x+sheets.W/2+3+y*.2,z-sheets.H/2+3+y*.4,z+sheets.H/2+3+y*.4,.3),'rgba(0,20,15,'+dark+')');
   picture(img,x-sheets.W/2,x+sheets.W/2,[y,z-sheets.H/2],[y,z+sheets.H/2])
