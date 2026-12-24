@@ -1,5 +1,5 @@
 import {label} from './draw.js';
-import {inches, length, matSquare, unitNames} from './region.js';
+import {inches, matSquare, unitNames} from './region.js';
 import {canvas, cc, clamp, context, DEG, el, path, PI, ss, TAU} from './util.js';
 
 // The room behind the model, and the film that shows how a chosen photo is printed there and laid on
@@ -128,7 +128,7 @@ function printer(wide,dz,on){
  shape([[k-wide*.37,10,f],[k+wide*.37,10,f],[k+wide*.37,5,f+64],[k-wide*.37,5,f+64]],'#d3cfc3')
 }
 function scissors(x,z){
- const turn=-.62,at=(a,b)=>[x+a*cc(turn)-b*ss(turn),.6,z+a*ss(turn)+b*cc(turn)],flat=(pts,c)=>shape(pts.map(p=>at(...p)),c);
+ const turn=PI+.5,at=(a,b)=>[x+a*cc(turn)-b*ss(turn),.6,z+a*ss(turn)+b*cc(turn)],flat=(pts,c)=>shape(pts.map(p=>at(...p)),c);
  for(const [side,color] of [[1,'#dfe5e4'],[-1,'#c3cccb']]){
   const r=(a,b)=>{const t=side*.13;return [a*cc(t)-b*ss(t),a*ss(t)+b*cc(t)]};
   flat([r(-4,-4),r(62,-1),r(4,5)],color);
@@ -139,46 +139,43 @@ function scissors(x,z){
  }
  flat(Array.from({length:12},(_,i)=>[3*cc(i*TAU/12),3*ss(i*TAU/12)]),'#7d8786')
 }
-const stout=tall=>clamp(tall/77,.75,2.6)**.55;
-// How far it reaches to the side of a model of that height.
-export const besideModel=tall=>19+15.6*stout(tall);
-// A height gauge, as in a workshop: a scale that stands by itself, and a slider whose arm lies on top of the
-// model and shows how tall it is. A ball stands in a ring, so there a second arm marks its lowest point.
-// tall, low: top and bottom of the model. up: 0 while nothing stands there and the arms are drawn in … 1.
-function gauge(x,z,{tall,low=0},reach,up){
- const u=stout(tall),half=5.5*u,foot=8*u,inch=inches(),every=inch?25.4:10,small=inch?25.4/8:1;
- const top=Math.ceil((tall+9*u)/(inch?12.7:5))*(inch?12.7:5),end=top+3*u,back=z-5*u,y=tall;
- // Things on its front are drawn in millimetres, from the point px,py on.
- const front=(px,py,draw)=>{
-  const [ox,oy]=see([px,py,z]),a=see([px+1,py,z]),b=see([px,py-1,z]);
-  g.save();g.transform(a[0]-ox,a[1]-oy,b[0]-ox,b[1]-oy,ox,oy);draw();g.restore()
+// The ruler that everybody has: 15 cm (6 in) of clear plastic. A clip at its foot keeps it upright, and next
+// to flat sheets it lies on its back. This is how far it reaches beyond the model, and how tall it is.
+export const RULER={beside:38,tall:158};
+function ruler(x,z,lying){
+ const inch=inches(),every=inch?25.4:10,parts=inch?16:10,count=inch?6:15,long=every*count+(inch?5.6:8),half=13,s=ss(lying*PI/2),c=cc(lying*PI/2);
+ // u: across, v: up along the ruler, w: out of its front.
+ const at=(u,v,w=0)=>[x+u,v*c+w*s+6*s,z-v*s+w*c],face=(u0,u1,v0,v1)=>[at(u0,v1),at(u1,v1),at(u1,v0),at(u0,v0)];
+ const print=(text,u,v,size,weight=600)=>{
+  const [ox,oy]=see(at(u,v)),along=see(at(u,v+1)),down=see(at(u+1,v));
+  g.save();g.transform(along[0]-ox,along[1]-oy,down[0]-ox,down[1]-oy,ox,oy);label(g,text,0,0,size,'#1d1d1b',weight,'center');g.restore()
  };
- const part=(x0,x1,y0,y1,color,over=0)=>shape(upright(x+x0,x+x1,y0,y1,z+over),color);
- shape([[x-half,.3,z],[x+half,.3,z],[x+half+end*.24,.3,z+end*.62],[x-half+end*.24,.3,z+end*.62]],'#04140f2b');
- shape(floor(x-17*u,x+17*u,z-13*u,z+15*u,.3),'#04140f40');
- block(x-15*u,x+15*u,0,foot,z-14*u,z+9*u,'#24292a','#3c4446','#14181a');
- shape(upright(x-15*u,x+15*u,foot-2*u,foot-1.1*u,z+9*u+.1),'#ffd21f');
- block(x-half,x+half,foot,end,back,z,'#e6ebe9','#f7f9f8','#aeb8b6');
- if(eye.pitch>70*DEG)return;
- const size=see([x,0,z])[0]-see([x-1,0,z])[0];
- for(const [step,long,wide] of [[small,.3,.8],[small*(inch?4:5),.46,1],[every,.62,1.3]]){
-  if(step*size<2.4)continue;
+ const wire=(points,color,wide)=>{path(g,points.map(see),false);g.strokeStyle=color;g.lineWidth=wide*size;g.lineJoin=g.lineCap='round';g.stroke()};
+ const size=see([x+1,0,z])[0]-see([x,0,z])[0];
+ shape(face(-half,half,0,long).map(([px,py,pz])=>[px+py*.24,.3,pz+py*.62]),'#04140f26');
+ // Clear plastic: a bright edge, the bevel with the scale, and some light on the surface
+ const side=eye.x<x?-half:half;
+ shape([at(side,0,-2),at(side,long,-2),at(side,long),at(side,0)],'#9fc4c0');
+ shape([at(-half,long,-2),at(half,long,-2),at(half,long),at(-half,long)],'#c3dedb');
+ shape(face(-half,half,0,long),'#e9f4f3c4');shape(face(-half,-half+7.6,0,long),'#ffffff4d');
+ for(const [from,wide] of [[.3,15],[.47,5],[.78,9]])shape([at(-half+7.6,long*from),at(half,long*from+16),at(half,long*from+16+wide),at(-half+7.6,long*from+wide)],'#ffffff59');
+ wire([at(-half+7.6,0),at(-half+7.6,long)],'#8fb0ad',.18);
+ wire([at(-half,0),at(-half,long),at(half,long),at(half,0)],'#6f9490',.3);
+ wire(Array.from({length:21},(_,i)=>at(half-5+1.9*cc(i*TAU/20),long-4+1.9*ss(i*TAU/20))),'#6f9490',.45);
+ for(const [step,deep,wide] of [[every/parts,3,.8],[every/2,inch?5:4.4,1],[every,6.4,1.2]]){
+  if(step*size<2.2)continue;
   g.beginPath();
-  for(let i=Math.ceil(foot/step);i*step<=top+.01;i++){const a=see([x-half,i*step,z]),b=see([x-half+2*half*long,i*step,z]);g.moveTo(...a);g.lineTo(...b)}
-  g.strokeStyle='#1d1d1b';g.lineWidth=clamp(size*.16,.6,2)*wide;g.stroke()
+  for(let i=1;i*step<=every*count+.01;i++){g.moveTo(...see(at(-half,i*step)));g.lineTo(...see(at(-half+deep,i*step)))}
+  g.strokeStyle='#1d1d1b';g.lineWidth=clamp(size*.17,.55,2.4)*wide;g.lineCap='butt';g.stroke()
  }
- const skip=every*size<11?5:1;
- for(let i=Math.ceil((foot+2*u)/every);i*every<=top;i++)if(i%skip===0&&Math.abs(i*every-y)>9*u)front(x+half*.94,i*every,()=>label(g,String(i),0,0,3.9*u,'#1d1d1b',700,'right'));
- // The arms
- const tip=lerp(half+15*u,reach,up),arm=(at,over)=>shape([[x+half,at,z],[x+tip,at,z],[x+tip,at+(over?.8:-.8)*u,z],[x+half+9*u,at+(over?3:-3)*u,z],[x+half,at+(over?3:-3)*u,z]],'#c9d2d0');
- arm(y,true);if(low)arm(low,false);
- // The slider with its display
- const wide=11.5*u;
- shape(upright(x-wide+1.2*u,x+wide+1.2*u,y-9*u,y+5*u,z+.4),'#04140f30');
- block(x-wide,x+wide,y-8*u,y+6*u,back-1.5*u,z+1.6*u,'#1d2223','#4a5355','#0f1213');
- part(-wide+1.3*u,wide-1.3*u,y-3.4*u,y+4.6*u,'#d3e2d6',1.7*u);
- front(x,y+.5*u,()=>label(g,length(y-low),0,0,5*u,'#1d1d1b',700,'center',2*wide-4*u));
- part(-wide+1.6*u,-wide+4.6*u,y-6.9*u,y-4.6*u,'#ffd21f',1.7*u);part(wide-9.2*u,wide-1.6*u,y-6.2*u,y-5.2*u,'#5c6668',1.7*u)
+ const skip=every*size<9?5:1;
+ for(let i=skip;i<=count;i+=skip)print(String(i),-half+10.4,i*every,4.6*Math.min(skip,2));
+ print(unitNames()[inch?1:0],half-5,every*(inch?1.5:3.5),4);
+ // The clip
+ const w=7.5,lean=(u,v)=>at(u,v,6-v*.42);
+ const flank=eye.x<x?-w:w;shape([at(flank,0,6),at(flank,11.4,1.2),at(flank,11.4,-3.2),at(flank,0,-8)],'#101314');
+ shape([lean(-w,11.4),lean(w,11.4),lean(w,0),lean(-w,0)],'#2b3032');shape([lean(-w,12.6),lean(w,12.6),lean(w,10.8),lean(-w,10.8)],'#4b5356');
+ wire([lean(-2.6,11.6),lean(-4.6,7),lean(-4.4,2.6),lean(-2.6,1.4),lean(2.6,1.4),lean(4.4,2.6),lean(4.6,7),lean(2.6,11.6)],'#d5dcda',.95)
 }
 function outline(points){
  const p=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=list=>{
@@ -201,14 +198,13 @@ function shadow(points,strength){
  g.restore()
 }
 // flat: 0 with the model standing on the mat … 1 with its sheets lying there, for which things move aside.
-function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,up=0}){
+function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1}){
  const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110);
  wall(BACK+dz);desk(BACK+dz);printer(wide,dz,on);laptop(photo,dz);
  const side=lerp(radius,sheets.width/2+34,flat);
- scissors(side+52,lerp(radius*.3,40,flat));
+ scissors(-side-36,lerp(radius*.45,40,flat));
  shadow(points,lights*(1-part(flat,0,.45)));
- const away=lerp(radius+19,sheets.width/2+34,flat);
- gauge(-away,-lerp(0,46,flat),sheets,away,up)
+ ruler(lerp(radius+RULER.beside-15,sheets.width/2+26,flat),lerp(0,RULER.tall/2,flat),flat)
 }
 // The room as it is behind the model. `at` tells where on the page the model is and how it stands.
 export function drawRoom(at,rest){

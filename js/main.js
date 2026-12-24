@@ -12,7 +12,7 @@ import {holdFront, minutes, netFor, planFor, rebuild} from './plan.js';
 import {ballSize, ballSizes, checkLine, degrees, findRegion, firmPaper, inches, length, matSquare, number, percent, pickUnit, regionName, scaleMark, unitNames, usualBall} from './region.js';
 import {guideRanges, rangeText} from './route.js';
 import {makeSample} from './sample.js';
-import {LOWEST, besideModel, drawRoom, printing} from './scene.js';
+import {LOWEST, RULER, drawRoom, printing} from './scene.js';
 import {subjectPicker} from './seam-picker.js';
 import {sheet} from './sheet.js';
 import {counts, cutLetter, faceCount} from './solids.js';
@@ -152,8 +152,7 @@ function placeRoom(){if(stood&&!app.flat)setMat(stood[0]*(ROOM?standInRoom(...st
 function sheetPlan(){
  const net=app.mode==='ball'?{W:app.ball.w||app.ball.W,H:app.ball.h||app.ball.H,count:app.ball.sheets.length}:app.net;
  const places=drawUnfold.layout(net,1,1).points,reach=i=>Math.max(...places.map(p=>Math.abs(p[i])))*2;
- const r=app.diameter/2,size=app.mode==='ball'?{tall:r*2.2085,low:r*.2085}:{tall:net.height};
- return {W:net.W,H:net.H,places,width:reach(0)+net.W,depth:reach(1)+net.H,...size}
+ return {W:net.W,H:net.H,places,width:reach(0)+net.W,depth:reach(1)+net.H}
 }
 // The photo as the computer on the desk shows it.
 let screenPhoto=null,screenOf=null;
@@ -179,16 +178,18 @@ function standInRoom(perMm,css){
   upright=-Math.min(...app.net.faces.flatMap(f=>f.space.map(p=>p[1])));
   for(const p of points)p[1]+=height
  }
- const sheets=sheetPlan(),fits=(desk.clientWidth/2-6)/(radius+besideModel(sheets.tall))/perMm;
- const small=Math.min(step==='build'||app.cutaway?.94:clamp(1.05-css/1600,.7,.94),Math.max(.55,fits)),near=small+(1-small)*flat,drop=(1-near)*.17*css;
- const stage=el('stage'),middle=(ball?-.063*(1-drawUnfold.ease(0,.25,app.progress)):0)*css*near;
+ const stage=el('stage'),fall=.31*css,up=stage.offsetTop+stage.offsetHeight/2;
+ // The ruler has to be in the picture, up to its end if that does not make the model too small.
+ const beside=(desk.clientWidth/2-6)/(radius+RULER.beside)/perMm,above=(up+fall-6)/((RULER.tall*1.05-upright)*perMm+fall);
+ const small=Math.min(step==='build'||app.cutaway?.94:clamp(1.05-css/1600,.7,.94),Math.max(.55,beside),Math.max(.56,above)),near=small+(1-small)*flat,drop=(1-near)*fall;
+ const middle=(ball?-.063*(1-drawUnfold.ease(0,.25,app.progress)):0)*css*near;
  // Standing on an edge or a corner, the model is a little higher.
  const rise=(height-upright)*(1-flat)*cc(seen)*perMm*near;
  const {z,x,y}=view,zoom=Math.max(1,z);
  stage.style.setProperty('--near',(near*z).toFixed(4));stage.style.setProperty('--shift',x.toFixed(1)+'px');stage.style.setProperty('--drop',((drop-rise)*z+y).toFixed(1)+'px');stage.style.setProperty('--lying',flat.toFixed(3));
  // Going away, the camera steps back. Coming closer, it only enlarges the picture, as the model has no perspective either.
  if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2+x,cy:stage.offsetTop+stage.offsetHeight/2+(drop+middle)*z+y,scale:perMm*near*z/zoom,zoom,pitch:seen,height:upright},
-  {flat,radius,sheets,points,photo:onScreen(),up:1-flat});
+  {flat,radius,sheets:sheetPlan(),points,photo:onScreen()});
  return near
 }
 const shownCount=()=>app.braceView?app.brace.count:app.keyView?keyCount():pages();

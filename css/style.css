@@ -242,7 +242,7 @@ body:not(.choosing) #earth{pointer-events:none}
 .units{margin-inline-start:auto;display:flex;align-items:center;gap:14px}
 .units .tabs button{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap}
 .unit{font-size:13px;display:grid;justify-items:center;line-height:1.3}
-/* In the room, the gauge next to the model tells the size. */
+/* In the room, the ruler next to the model tells the size. */
 .room:not(:has(>.stage[hidden])) .unit{display:none}
 .unit i{width:var(--mark);height:6px;border:solid #fff;border-width:0 1.5px 1.5px}
 .busy{cursor:progress}

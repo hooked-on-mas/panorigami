@@ -19,7 +19,7 @@ The photo must be a JPEG, PNG or WebP file exactly twice as wide as it is tall, 
 
 - **Shapes:** solids with 6, 12, 20, 26, 32 or 80 faces, or strips that cover a ball 40 to 102 mm (1.6 to 4 in) across.
 - **Paper:** the list shows what people in your country mostly use, such as A4 in Japan or Letter and 4 × 6 inches in the US. "Other sizes" holds the rest, 19 in all, from 3.5 × 5 in to 11 × 17 in.
-- **Size at a glance:** a height gauge next to the model shows how tall it will be, in centimeters or inches. Scroll or pinch to zoom in and out.
+- **Size at a glance:** an ordinary 15 cm ruler (6 inches in the US) stands next to the model. Lengths can be shown in centimeters or inches. Scroll or pinch to zoom in and out.
 - **Cut placement:** mark a face or anything else you want to keep whole, and the page turns the photo to keep cuts away from it where possible.
 - **Photo editing:** adjust colors, straighten the horizon, and blur, pixelate or cover parts of the photo.
 - **Color test:** print six versions on one sheet and pick the one that looks best on your paper.
