@@ -29,6 +29,8 @@ const ROOM=true;
 const model=el('model'),strip=el('strip'),desk=el('desk'),file=el('file');
 const SOLIDS=['cube','dodeca','ico','paper','soccer','geo'];
 const dialogActive=()=>photoEditor.isOpen()||subjectPicker.isOpen()||el('sent').open;
+// The value of a slider, which is also read aloud with its unit.
+const tell=(input,out,text)=>{el(out).textContent=text;el(input).setAttribute('aria-valuetext',text)};
 const option=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o};
 const press=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
 // A row of buttons of which one is on.
@@ -313,7 +315,7 @@ export function refresh(fast=false){
 
 function motionUI(){
  if(!app.progress)rest();
- el('unfold').value=Math.round(app.progress*1000);
+ el('unfold').value=Math.round(app.progress*1000);el('unfold').setAttribute('aria-valuetext',percent(app.progress));
  el('playIcon').setAttribute('d',playing?'M7 5h4v14H7ZM13 5h4v14h-4Z':'M8 5v14l11-7Z');
  const label=t(playing?'view.pause':'view.unfold');el('play').title=label;el('play').setAttribute('aria-label',label);
  const [a,b]=app.progress?spin||[0,0]:[yaw,pitch];
@@ -373,9 +375,10 @@ async function playMotion(){
 function setFilm(part){film=part;desk.dataset.film=part;el('skip').hidden=!part}
 // From the photo to the model on the desk. `start` holds the acts that come first.
 async function filmed(photo){
- if(calm())return true;
  // A hand that still turns the old model lets go of it.
- drag=null;el('tipDrag').hidden=true;begin();homeView();app.progress=1;goal=0;setFilm('pictures');motionUI();drawModel();
+ drag=null;
+ if(calm())return true;
+ el('tipDrag').hidden=true;begin();homeView();app.progress=1;goal=0;setFilm('pictures');motionUI();drawModel();
  const css=model.offsetWidth,perPixel=css/model.width,sheets=sheetPlan(),stage=el('stage');
  const scale=parseFloat(desk.style.getPropertyValue('--square'))/matSquare().mm,W=sheets.W*scale/perPixel,H=sheets.H*scale/perPixel;
  const images=sheets.places.map(([x,y])=>{
@@ -484,8 +487,6 @@ function seamSummary(){
  // It pushes the sliders down, so it waits until they are let go.
  if(!tilting)el('turnFree').hidden=!app.canTurn
 }
-// The value of a slider as it is read aloud: with its unit.
-const tell=(input,out,text)=>{el(out).textContent=text;el(input).setAttribute('aria-valuetext',text)};
 export function updateControls(){
  const sphere=app.mode==='ball',fmt=formatName();
  for(const s of document.querySelectorAll('[data-panel]'))s.hidden=s.dataset.panel!==step;
@@ -496,8 +497,8 @@ export function updateControls(){
  el('filename').hidden=el('photoTools').hidden=el('photo').hidden=app.demo;
  for(const id of ['lead','flow','photoHint','trySample'])el(id).hidden=!app.demo;
  el('openEdit').classList.toggle('set',photoEditor.edited());el('protect').classList.toggle('set',!!app.protectedAreas.length);
- el('pitchAdjust').value=app.vertical;el('pitchValue').textContent=degrees(app.vertical);
- el('rollAdjust').value=app.tilt;el('rollValue').textContent=degrees(app.tilt);
+ el('pitchAdjust').value=app.vertical;tell('pitchAdjust','pitchValue',degrees(app.vertical));
+ el('rollAdjust').value=app.tilt;tell('rollAdjust','rollValue',degrees(app.tilt));
  strip.setAttribute('aria-valuenow',app.anchorAngle);strip.setAttribute('aria-valuetext',degrees(app.anchorAngle));
  strip.setAttribute('aria-disabled',String(app.demo));seamSummary();
  // shape
@@ -522,7 +523,8 @@ export function updateControls(){
  el('braceTab').hidden=!app.core;el('stage').hidden=app.flat;el('pages').hidden=!app.flat;
  el('movie').hidden=app.flat;zoomUI();
  if(!app.flat)el('pager').hidden=true;
- // Read aloud when it changes, and only then.
+ // Read aloud when it changes, unless a slider already says so.
+ el('measure').ariaLive=document.activeElement?.type==='range'?'off':'polite';
  const now=t(sphere?'diameter':'size')+' '+isolate(length(sphere?app.diameter:app.net.height))+'　'+isolate(fmt)+'　'+t('sheets',{n:leaves()});
  if(el('measure').textContent!==now)el('measure').textContent=now;
  // next step
@@ -547,10 +549,11 @@ function show(flat,keys=false,braces=false){
 // Each step shows the view that belongs to it. The other views stay one press away.
 function goTo(next){
  if(app.busy||next===step||!app.net)return;
- const onward=document.activeElement===el('forward');
+ const onward=el('forward').matches(':focus-visible');
  step=next;sized||=next==='shape';app.stage=0;el('saveStatus').textContent=el('keyStatus').textContent='';
  sameView(()=>show(next==='print'));el('panel').scrollTop=0;
- if(narrow())scrollTo({top:0,behavior:calm()?'auto':'smooth'});
+ // Where the room fills a small window, the step comes into sight instead.
+ if(narrow())scrollTo({top:innerHeight>500?0:desk.offsetTop+desk.offsetHeight,behavior:calm()?'auto':'smooth'});
  // After the last step there is no way onward, and the keyboard goes to the name of the step.
  if(onward&&el('forward').parentElement.hidden)document.querySelector('.steps [aria-current]').focus({preventScroll:true})
 }
@@ -585,7 +588,7 @@ async function save(kind,status){
   status.textContent=t('print.saved');
   // What matters most when it is printed comes into sight now, as it stands far below the button.
   if(kind==='pdf'||kind==='core'){
-   status.textContent+=' '+t('print.remember',{percent:isolate(percent(1))});
+   status.textContent+=(/^(ja|zh)/.test(language)?'':' ')+t('print.remember',{percent:isolate(percent(1))});
    el('howToPrint').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})
   }
  }catch(e){console.error(e);status.textContent=t('error.save')}
@@ -612,7 +615,8 @@ strip.onpointermove=e=>{
  }
  stripAt(e)
 };
-strip.onpointerup=e=>{if(touched)stripAt(e);touched=null};
+// A finger that only stops the page from gliding makes no click.
+strip.onclick=e=>{if(touched)stripAt(e);touched=null};
 strip.onpointercancel=()=>{touched=null};
 strip.onkeydown=e=>{
  const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-15,PageUp:15}[e.key];

@@ -208,7 +208,8 @@ function places({flat,radius,sheets,reach}){
 // Next to a very small model, the mug would stand in the computer: how far the computer moves aside for it.
 function makeWay({large,left:[x,z]},dz){
  const near=Math.max(0,z-LAPTOP.front-dz),r=large.wide+4;
- return near<r?Math.min(0,x-Math.sqrt(r*r-near*near)-LAPTOP.x1):0
+ // Once the mug has passed the computer's front edge, the computer comes back little by little.
+ return Math.min(0,x-Math.sqrt(Math.max(0,r*r-near*near))-LAPTOP.x1)*clamp((r+30-near)/30,0,1)
 }
 function things({flat,radius,sized},{small,large,apart,cut,right,left}){
  const all=[{parts:scissors,at:cut,own:24}];

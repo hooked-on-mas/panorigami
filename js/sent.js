@@ -12,18 +12,20 @@ const host=url=>{try{return new URL(url).host}catch{return url}};
 const tongue=code=>{try{return new Intl.DisplayNames(language,{type:'language'}).of(code)}catch{return code}};
 const EVENTS=['page_view','click','user_engagement'];
 const event=r=>(EVENTS.includes(r.en)?t('did.'+r.en):r.en)+(r['ep.link_url']?' '+isolate('('+host(r['ep.link_url'])+')'):'');
-// "Google Chrome;143.0.7499.110|Chromium;…": the full version of the browser, where it tells one.
-const version=(list='',name)=>decodeURIComponent(list).split('|').map(b=>b.split(';')).find(([n])=>n.includes(name))?.[1]||'';
+// "Google Chrome;143.0.7499.110|Chromium;143.0.7499.110|Not A Brand;24": the browser and its full version, where it tells them.
+const brand=(list='')=>decodeURIComponent(list).split('|').map(b=>b.split(';')).find(([n])=>n&&!/^Chromium$|Not.*Brand/i.test(n))?.join(' ').replace(/^(Google|Microsoft) /,'');
 function rows(first){
- const system=has('iPhone','iPad','Android','Windows','Mac','CrOS','Linux'),known={CrOS:'ChromeOS'},browser={Edg:'Edge',FxiOS:'Firefox',CriOS:'Chrome'},tag=has('Edg','Firefox','FxiOS','Chrome','CriOS','Safari'),name=browser[tag]||tag;
- // Windows 11 calls itself 13 or higher here.
- const release=first.uap==='Windows'&&first.uapv?parseInt(first.uapv)>=13?'11':'10':first.uapv||'',more=[first.uam,[first.uaa,first.uab].filter(Boolean).join(' ')].filter(Boolean).join(', ');
- const full=version(first.uafvl,name)||navigator.userAgent.match(new RegExp((tag==='Safari'?'Version':tag)+'\\/([\\d.]+)'))?.[1]||'';
+ const agent=navigator.userAgent,system=has('iPhone','iPad','Android','Windows','Mac','CrOS','Linux'),known={CrOS:'ChromeOS'};
+ const browser={Edg:'Edge',OPR:'Opera',SamsungBrowser:'Samsung Internet',FxiOS:'Firefox',CriOS:'Chrome'},tag=has('Edg','OPR','SamsungBrowser','Firefox','FxiOS','Chrome','CriOS','Safari');
+ const name=brand(first.uafvl)||[browser[tag]||tag,agent.match(new RegExp((tag==='Safari'?'Version':tag)+'\\/([\\d.]+)'))?.[1]].filter(Boolean).join(' ');
+ // Windows 11 calls itself 13 or higher here. Phones also tell their version in the name of the browser.
+ const release=first.uap==='Windows'&&first.uapv?parseInt(first.uapv)>=13?'11':'10':first.uapv||agent.match(/(?:Android|iPhone OS|CPU OS) ([\d._]+)/)?.[1].replaceAll('_','.');
+ const more=[first.uam,[first.uaa,first.uab].filter(Boolean).join(' ')].filter(Boolean).join(', ');
  return [
   ['sent.page',[first.dt,first.dl?.replace(/^https?:\/\//,'')].filter(Boolean).join('\n')],
   ['sent.did',list([...new Set(records.map(event))])],
   ['sent.from',first.dr?host(first.dr):t('sent.direct')],
-  ['sent.device',list([[known[system]||system,release,more&&'('+more+')'].filter(Boolean).join(' '),[name,full].filter(Boolean).join(' ')].map(v=>v&&isolate(v)))],
+  ['sent.device',list([[known[system]||system,release,more&&'('+more+')'].filter(Boolean).join(' '),name].map(v=>v&&isolate(v)))],
   ['sent.screen',list([isolate((first.sr||'').replace('x','×')),first.ul&&tongue(first.ul)])],
   ['sent.place',t('sent.city')],
   ['sent.cookie',first.cid]

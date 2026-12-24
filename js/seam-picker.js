@@ -54,7 +54,7 @@ export const subjectPicker=(()=>{
   }
   el('spAuto').checked=limit>0;
   for(const [id,v] of [['spFront',lastPreview.now.angle],['spPitch',view.p],['spRoll',view.r]]){
-   el(id).value=v;fill(el(id));el(id+'Value').textContent=degrees(v)
+   el(id).value=v;fill(el(id));el(id+'Value').textContent=degrees(v);el(id).setAttribute('aria-valuetext',degrees(v))
   }
   tools()
  }
