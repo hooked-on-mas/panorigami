@@ -1,0 +1,615 @@
+import {askToReplace} from './ask.js';
+import {ballMax} from './ball.js';
+import {makeTexture, sampler, toCanvas} from './draw.js';
+import {photoEditor} from './editor.js';
+import {exportPDF, exportPhotos} from './export.js';
+import {isolate, language, preferredLanguage, setLanguage, t} from './i18n.js';
+import {closeLanguages, isChoosing, setupLanguages, showCurrent} from './language-picker.js';
+import {drawOptionPictures} from './option-pictures.js';
+import {isPhotoPaper, other, otherPapers, paperCode, paperLabel, papers, pickPaper, placePaper, savedPaper} from './paper.js';
+import {holdFront, minutes, netFor, planFor, rebuild} from './plan.js';
+import {ballSize, ballSizes, checkLine, degrees, findRegion, firmPaper, length, matSquare, number, percent, regionName, usualBall} from './region.js';
+import {guideRanges, rangeText} from './route.js';
+import {makeSample} from './sample.js';
+import {LOWEST, drawRoom, printing} from './scene.js';
+import {subjectPicker} from './seam-picker.js';
+import {sheet} from './sheet.js';
+import {counts, cutLetter, faceCount} from './solids.js';
+import {app, backOn, dims, formatName, isPoly, keyCount, leaves, pages, support} from './state.js';
+import {drawUnfold, drawUnwrap} from './unfold.js';
+import {DEG, PI, TAU, calm, canvas, cc, clamp, context, el, line, onRest, path, ss} from './util.js';
+import {drawSeamNumbers, projectBall, projectPaper, seeCore, viewOf} from './view3d.js';
+
+// The model stands on a desk in a room, and a photo that is chosen goes through the printer there.
+// false brings back the plain cutting mat, where the photo is only printed and folded.
+const ROOM=true;
+const model=el('model'),strip=el('strip'),desk=el('desk'),file=el('file');
+const SOLIDS=['cube','dodeca','ico','paper','soccer','geo'];
+const dialogActive=()=>photoEditor.isOpen()||subjectPicker.isOpen();
+const option=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o};
+const press=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
+// A row of buttons of which one is on.
+const choose=(id,value)=>{for(const b of el(id).children)b.setAttribute('aria-pressed',String(b.dataset.value===value))};
+const pickFrom=(id,pick)=>{el(id).onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.value)}};
+let step='photo',plans=[],yaw=0,pitch=0,spin=null,drag=null,raf=0,settle=0,playing=false,turning=false,printingNow=false,film='',run=0,goal=1,zoomed=false,played=false,tilting=false;
+
+// ---------- Photo
+
+// Safari on older iPhones draws nothing on a canvas of more than 16.7 million pixels.
+function setSource(img,w,h,name=''){
+ const scale=Math.min(1,5760/w,2880/h),big=canvas(w*scale,h*scale),g=context(big);
+ g.fillStyle='#fff';g.fillRect(0,0,big.width,big.height);g.imageSmoothingQuality='high';g.drawImage(img,0,0,big.width,big.height);
+ const small=canvas(Math.min(big.width,2048),Math.min(big.height,1024)),m=context(small);
+ m.imageSmoothingQuality='high';m.drawImage(big,0,0,small.width,small.height);
+ app.source=makeTexture(big);app.smallSource=makeTexture(small);app.sourceRevision++;app.demo=!name;
+ photoEditor.replace(app.source,app.smallSource);big.width=small.width=1;
+ for(const face of app.net?.faces||[]){face.texSource=null;face.tex=null}
+ el('filename').textContent=name;el('status').textContent=name&&w<1500?t('photo.small'):'';
+ app.anchorAngle=app.offset=app.vertical=app.tilt=0;app.protectedAreas=[];app.allowedTurn=180;app.held=null;app.page=0;
+ homeView();update()
+}
+const fail=(key,vars)=>{el('status').textContent=t(key,vars)};
+async function load(f){
+ if(app.busy||app.loading||!f||dialogActive()||el('ask').open)return;
+ closeLanguages(true);goTo('photo');
+ if(!/\.(jpe?g|png|webp)$/i.test(f.name)&&!/^image\/(jpeg|png|webp)$/i.test(f.type)){fail('error.type');return}
+ if((photoEditor.edited()||app.protectedAreas.length)&&!await askToReplace())return;
+ app.loading=true;document.body.classList.add('busy');fail('photo.loading');
+ const url=URL.createObjectURL(f);
+ try{
+  const img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(w<2||h<1||Math.abs(w/h-2)>.02){fail('error.ratio',{w,h});return}
+  setSource(img,w,h,f.name);if(app.flat)show(false);
+  presentPhoto()
+ }catch{fail('error.read')}
+ finally{URL.revokeObjectURL(url);app.loading=false;document.body.classList.remove('busy')}
+}
+// Photo, sheet, globe: what this page is for, told with the sample.
+function drawFlow(){
+ const s=app.smallSource,small=(id,c)=>{const o=el(id),g=context(o);g.clearRect(0,0,o.width,o.height);g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height)};
+ small('flow0',toCanvas(s));
+ small('flow1',sheet(3,0,false,false));
+ projectPaper(el('flow2'),-12*DEG,12*DEG,sampler(s,app.offset),el('flow2').width*.5*app.net.S/app.net.radius)
+}
+// The whole photo with the front marked. Dragging the mark turns the globe.
+function drawStrip(){
+ const g=context(strip),W=strip.width,H=strip.height,mid=W*(.5+app.offset/360);
+ const im=g.createImageData(W,H),sample=sampler(app.smallSource,app.offset);
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4)
+  sample(im.data,i,(x+.5-mid)*TAU/W,(H/2-y-.5)*PI/H);
+ g.putImageData(im,0,0);
+ if(app.demo)return;
+ if(app.vertical||app.tilt||el('level').open)for(const [col,w] of [['#0006',4],['#fff',2]])line(g,0,H/2,W,H/2,col,w,[13,7]);
+ if(app.offset!==app.anchorAngle){
+  const x=W*(.5+app.anchorAngle/360);line(g,x,0,x,H,'#ffd21f',3,[9,7])
+ }
+ const text=t('photo.front');g.font='700 24px '+getComputedStyle(document.body).fontFamily;
+ const w=g.measureText(text).width+24;
+ for(const x of [mid-W,mid,mid+W]){
+  if(x<-w||x>W+w)continue;
+  line(g,x,0,x,H,'#0007',6);line(g,x,0,x,H,'#ffd21f',3);
+  g.fillStyle='#ffd21f';g.fillRect(x-w/2,0,w,38);path(g,[[x-9,38],[x+9,38],[x,50]]);g.fill();
+  g.fillStyle='#1d1d1b';g.direction=document.documentElement.dir;g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,20)
+ }
+}
+function align(v){
+ if(app.busy||app.demo)return;
+ app.anchorAngle=clamp(Math.round(v),-180,180);app.held=null;realign()
+}
+function realign(){
+ app.sourceRevision++;yaw=0;pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:0;update(true)
+}
+
+// ---------- Preview
+
+function homeView(){
+ spin=null;yaw=app.mode==='ball'?0:app.mode==='cube'?-23*DEG:-12*DEG;
+ pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:12*DEG
+}
+// One square of the mat is always 1 cm (half an inch in the US) of paper, at whatever size the model is drawn.
+function setMat(pxPerMm){desk.style.setProperty('--square',(pxPerMm*matSquare().mm).toFixed(2)+'px')}
+// While the model is partly open, turning it by hand is kept in `spin`: the way it opens starts from yaw and pitch.
+function rest(){if(spin){yaw+=spin[0];pitch=clamp(pitch+spin[1],-PI/2,PI/2);spin=null}}
+// While a language is chosen, the map globe is turned instead: {yaw, pitch, lift}. lift is 1 when it floats
+// just above the desk, where it can turn any way without bumping up and down.
+let mapView=null;
+function standMap(view){
+ mapView=view;
+ if(ROOM&&!app.flat&&isPoly()){const css=model.offsetWidth||600;standInRoom(css*.474/app.net.radius,css)}
+}
+function drawModel(fast=false,blank=false){
+ if(!app.progress)rest();
+ const css=model.offsetWidth||600;
+ const size=Math.round(fast?410:app.progress>0?clamp(css,400,676):clamp(css*devicePixelRatio,500,1100));
+ if(model.width!==size)model.width=model.height=size;
+ const sample=sampler(app.smallSource,app.offset);let scale;
+ if(app.mode==='ball'){
+  scale=size*.388/(app.diameter/2);
+  if(app.progress>0)scale=drawUnwrap(model,app.ball,app.progress,yaw,pitch,sample,blank,spin)||scale;
+  else projectBall(model,yaw,pitch,sample,app.ball.gores)
+ }else if(app.progress>0)scale=drawUnfold(model,app.net,app.progress,yaw,pitch,sample,blank,spin,step==='build'?{region:guideRanges()[app.stage-1]}:null);
+ else{
+  scale=size*.474/app.net.radius;
+  projectPaper(model,yaw,pitch,sample,(fast?210:size*.5)*app.net.S/app.net.radius);
+  if(app.cutaway)seeCore(model,yaw,pitch);
+  else if(step==='build')drawSeamNumbers(model,yaw,pitch,guideRanges()[app.stage-1])
+ }
+ // Behind a flat sheet the mat keeps the scale of the sheet.
+ if(!app.flat)setMat(scale*css/size*(ROOM?standInRoom(scale*css/size,css):1))
+}
+// How the sheets lie on the desk when the model is flat.
+function sheetPlan(){
+ const net=app.mode==='ball'?{W:app.ball.w||app.ball.W,H:app.ball.h||app.ball.H,count:app.ball.sheets.length}:app.net;
+ const places=drawUnfold.layout(net,1,1).points,reach=i=>Math.max(...places.map(p=>Math.abs(p[i])))*2;
+ return {W:net.W,H:net.H,places,width:reach(0)+net.W,depth:reach(1)+net.H}
+}
+// The photo as the computer on the desk shows it.
+let screenPhoto=null,screenOf=null;
+function onScreen(){
+ if(screenOf!==app.smallSource){screenOf=app.smallSource;screenPhoto=canvas(700,350);context(screenPhoto).drawImage(toCanvas(screenOf),0,0,700,350)}
+ return screenPhoto
+}
+// Puts the desk under the model. The room keeps still while the model is tilted by hand: a room that
+// swings up and down makes people dizzy. Returns how much smaller the model is shown to leave some room around it.
+function standInRoom(perMm,css){
+ const flat=drawUnfold.ease(.025,.9,app.progress),ball=app.mode==='ball',seen=ball?pitch:LOWEST,points=[];
+ const [byHand,nod]=spin||[0,0],around=mapView?mapView.yaw:yaw+byHand,lean=(mapView?mapView.pitch:pitch+nod)-seen;
+ let height,radius,upright;
+ if(ball){
+  const r=app.diameter/2;height=upright=r*1.2085;radius=r;
+  for(let i=0;i<24;i++){const x=cc(i*TAU/24),z=ss(i*TAU/24);points.push([.56*r*x,0,.56*r*z],[r*x,height,r*z],[r*.7*x,height+r*.7,r*.7*z],[r*.7*x,height-r*.7,r*.7*z])}
+ }else{
+  for(const f of app.net.faces)for(const [a,b,c] of f.space){
+   const x=a*cc(around)-c*ss(around),z=a*ss(around)+c*cc(around);points.push([x,b*cc(lean)-z*ss(lean),b*ss(lean)+z*cc(lean)])
+  }
+  height=-Math.min(...points.map(p=>p[1]));if(mapView)height+=(app.net.radius-height)*mapView.lift;
+  radius=Math.max(...points.map(p=>Math.hypot(p[0],p[2])));
+  upright=-Math.min(...app.net.faces.flatMap(f=>f.space.map(p=>p[1])));
+  for(const p of points)p[1]+=height
+ }
+ const small=step==='build'||app.cutaway?.94:clamp(1.05-css/1600,.7,.94),near=small+(1-small)*flat,drop=(1-near)*.17*css;
+ const stage=el('stage'),middle=(ball?-.063*(1-drawUnfold.ease(0,.25,app.progress)):0)*css*near;
+ // Standing on an edge or a corner, the model is a little higher.
+ const rise=(height-upright)*(1-flat)*cc(seen)*perMm*near;
+ stage.style.setProperty('--near',near.toFixed(4));stage.style.setProperty('--drop',(drop-rise).toFixed(1)+'px');stage.style.setProperty('--lying',flat.toFixed(3));
+ if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2,cy:stage.offsetTop+stage.offsetHeight/2+drop+middle,scale:perMm*near,pitch:seen,height:upright},
+  {flat,radius,sheets:sheetPlan(),points,photo:onScreen()});
+ return near
+}
+const shownCount=()=>app.braceView?app.brace.count:app.keyView?keyCount():pages();
+function drawSheet(fast=false){
+ const count=shownCount(),box=el('sheets');app.page=clamp(app.page,0,count-1);
+ const [w,h]=app.braceView?[app.brace.W,app.brace.H]:dims(app.format);
+ const fit=Math.min(box.clientWidth,box.clientHeight*w/h),width=zoomed?Math.max(fit*2.2,900):fit;
+ const c=sheet(fast?2:clamp(Math.ceil(width*devicePixelRatio/w),3,10),app.page,app.keyView,app.braceView);
+ c.style.width=width+'px';box.replaceChildren(c);setMat(width/w);
+ el('pager').hidden=count<2;el('pnum').textContent=(app.page+1)+' / '+count
+}
+function zoomSheet(on,u=.5,v=.5){
+ const box=el('sheets');zoomed=on;box.classList.toggle('zoomed',on);
+ if(on)box.tabIndex=0;else box.removeAttribute('tabindex');
+ press('sheetZoom',on);el('sheetZoom').textContent=t(on?'zoom.fit':'zoom.in');drawSheet();
+ if(on){box.scrollLeft=u*box.scrollWidth-box.clientWidth/2;box.scrollTop=v*box.scrollHeight-box.clientHeight/2}
+}
+const redraw=fast=>app.flat&&!isChoosing()?drawSheet(fast):drawModel(fast);
+export function refresh(fast=false){
+ clearTimeout(settle);cancelAnimationFrame(raf);
+ if(fast){raf=requestAnimationFrame(()=>redraw(true));settle=setTimeout(()=>redraw(false),190)}
+ else redraw(false)
+}
+
+// ---------- Folding and unfolding
+
+function motionUI(){
+ if(!app.progress)rest();
+ el('unfold').value=Math.round(app.progress*1000);
+ el('playIcon').setAttribute('d',playing?'M7 5h4v14H7ZM13 5h4v14h-4Z':'M8 5v14l11-7Z');
+ const label=t(playing?'view.pause':'view.unfold');el('play').title=label;el('play').setAttribute('aria-label',label);
+ const [a,b]=app.progress?spin||[0,0]:[yaw,pitch];
+ el('straight').hidden=app.flat||playing||Math.abs(Math.sin(a))<.4&&Math.cos(a)>0&&Math.abs(b)<.3;
+ el('inside').hidden=app.flat||app.progress>0||support()!=='cross';press('inside',app.cutaway)
+}
+export function pauseMotion(){
+ run++;playing=turning=false;
+ if(film){if(app.progress){app.progress=0;homeView()}setFilm('');refresh(true)}
+ if(printingNow){printingNow=false;refresh(true)}
+ motionUI()
+}
+function resetMotion(){spin=null;app.cutaway=false;app.progress=0;pauseMotion()}
+function begin(){pauseMotion();clearTimeout(settle);cancelAnimationFrame(raf);app.cutaway=false;playing=true;motionUI()}
+// Calls draw(0…1) for `time` ms. Resolves to false when something else has stopped the motion.
+function during(time,draw=()=>{}){
+ const mine=run;let last=0,spent=0;
+ return new Promise(done=>{
+  const tick=now=>{
+   if(mine!==run){done(false);return}
+   spent+=last?clamp(now-last,0,110):14;last=now;
+   draw(Math.min(1,spent/time));
+   if(spent<time)requestAnimationFrame(tick);else done(true)
+  };
+  requestAnimationFrame(tick)
+ })
+}
+// Moves the paper to 0 (folded up) or 1 (flat).
+async function moveTo(to,speed=1){
+ // Flat sheets face the reader again. A shape that is folded up stays the way it has been turned.
+ const from=app.progress,[a,b]=to&&spin?[Math.atan2(ss(spin[0]),cc(spin[0])),spin[1]]:[0,0],back=1000*Math.hypot(a,b)/PI;
+ const there=await during(Math.max(1,back,Math.abs(to-from)*3600/speed),k=>{
+  if(to&&spin){const left=1-drawUnfold.ease(0,1,k);spin=k<1?[a*left,b*left]:null}
+  app.progress=from+(to-from)*k;drawModel();motionUI()
+ });
+ if(there){playing=false;motionUI()}
+ return there
+}
+async function playMotion(){
+ if(app.busy||app.loading||app.flat)return;
+ if(playing){pauseMotion();return}
+ // From the finished shape: open it, wait a moment, and fold it up again.
+ const roundTrip=app.progress===0;
+ if(roundTrip)goal=1;else if(app.progress===1)goal=0;
+ begin();
+ if(calm()){if(goal)spin=null;app.progress=goal;pauseMotion();refresh();return}
+ if(!await moveTo(goal)||!roundTrip)return;
+ playing=true;goal=0;motionUI();
+ if(await during(600))await moveTo(0)
+}
+// Tells the style sheet which part of the film is on, so that the buttons over it are out of the way.
+function setFilm(part){film=part;desk.dataset.film=part;el('skip').hidden=!part}
+// From the photo to the model on the desk. `start` holds the acts that come first.
+async function filmed(photo){
+ if(calm())return true;
+ el('tipDrag').hidden=true;begin();homeView();app.progress=1;goal=0;setFilm('pictures');motionUI();drawModel();
+ const css=model.offsetWidth,perPixel=css/model.width,sheets=sheetPlan(),stage=el('stage');
+ const scale=parseFloat(desk.style.getPropertyValue('--square'))/matSquare().mm,W=sheets.W*scale/perPixel,H=sheets.H*scale/perPixel;
+ const images=sheets.places.map(([x,y])=>{
+  const c=canvas(W,H);context(c).drawImage(model,model.width/2+x*scale/perPixel-W/2,model.height/2-y*scale/perPixel-H/2,W,H,0,0,c.width,c.height);return c
+ });
+ const end=()=>({at:[0,0,0],pitch:PI/2,scale,cx:stage.offsetLeft+stage.offsetWidth/2,cy:stage.offsetTop+stage.offsetHeight/2});
+ for(const [time,draw] of printing(photo,onScreen(),sheets,images,end))if(!await during(time,draw))return false;
+ setFilm('folding');
+ if(!await moveTo(0,1.8)||!await turnIn(1,1600))return false;
+ setFilm('');return true
+}
+// Turns the model into its place: once around after a photo is printed, less when the page opens.
+async function turnIn(turns,time){
+ if(calm())return true;
+ const home=yaw;turning=true;
+ if(!await during(time,k=>{yaw=home+TAU*turns*(1-k*k*(3-2*k));drawModel()}))return false;
+ turning=false;yaw=home;motionUI();refresh();return true
+}
+const showHow=done=>{if(done&&step==='photo'&&!app.flat)el('tipDrag').hidden=false};
+const presentPhoto=()=>(ROOM?filmed(toCanvas(app.smallSource)):printAndFold()).then(showHow);
+// The photo is printed on the blank template, and the template folds up into the globe.
+// Resolves to false when something has stopped it.
+async function printAndFold(){
+ if(calm())return true;
+ begin();app.progress=1;goal=0;motionUI();
+ const copy=blank=>{drawModel(false,blank);const c=canvas(model.width);context(c).drawImage(model,0,0);return c};
+ const photo=copy(false),blank=copy(true),box=inked(blank),g=context(model);
+ printingNow=true;
+ const print=k=>{
+  const W=model.width,y=box.top+(box.bottom-box.top)*k,u=W/100;
+  g.clearRect(0,0,W,W);g.drawImage(blank,0,0);
+  if(y>0){g.clearRect(0,0,W,y);g.drawImage(photo,0,0,W,y,0,0,W,y)}
+  if(k===1)return;
+  // The rail and the print head, which runs to and fro.
+  const swing=Math.abs((k*7)%2-1),x=box.left+(box.right-box.left-9*u)*swing;
+  g.fillStyle='#1d1d1b';g.fillRect(box.left-1.5*u,y-.6*u,box.right-box.left+3*u,1.2*u);
+  g.fillStyle='#ffd21f';g.fillRect(x,y-2.4*u,9*u,4.8*u)
+ };
+ if(!await during(350)||!await during(1500,print)||!await during(400))return false;
+ printingNow=false;return moveTo(0)
+}
+// The part of a picture that is not transparent.
+function inked(c){
+ const {width:w,height:h}=c,d=context(c).getImageData(0,0,w,h).data;
+ let left=w,right=0,top=h,bottom=0;
+ for(let y=0,i=3;y<h;y++)for(let x=0;x<w;x++,i+=4)if(d[i]){
+  if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;bottom=y
+ }
+ return {left,right:right+1,top,bottom:bottom+1}
+}
+
+// ---------- Panels
+
+// Small pictures of each solid, made from the photo that is loaded.
+let shapesKey='';
+function drawShapes(){
+ const key=[app.sourceRevision,app.offset,app.format,app.nSheets,language].join();
+ if(step!=='shape'||key===shapesKey)return;
+ shapesKey=key;
+ const cards=[...SOLIDS,'ball'].map(m=>{
+  const label=document.createElement('label'),input=document.createElement('input'),c=canvas(150),name=document.createElement('b'),note=document.createElement('small');
+  input.type='radio';input.name='shape';input.value=m;input.checked=m===app.mode;input.onchange=()=>setMode(m);
+  const sample=sampler(app.smallSource,app.offset);
+  if(m==='ball'){projectBall(c,0,10*DEG,sample);name.textContent=t('ball')}
+  else{
+   const plan=netFor(planFor(m,1));
+   projectPaper(c,m==='cube'?-23*DEG:-12*DEG,12*DEG,sample,75*plan.S/plan.radius,plan);
+   name.textContent=t('faces',{n:faceCount[m]})
+  }
+  note.textContent=t('time',{n:minutes(m,app.nSheets>2&&m!=='ball'?counts[m]:Math.min(app.nSheets,2))});
+  c.setAttribute('aria-hidden','true');label.append(input,c,name,note);return label
+ });
+ const box=el('shapes');box.replaceChildren(box.querySelector('legend'),...cards)
+}
+function drawSizes(){
+ const box=el('sizes').querySelector('div');
+ box.replaceChildren(...plans.map(p=>{
+  const label=document.createElement('label'),input=document.createElement('input'),size=document.createElement('b'),note=document.createElement('small');
+  input.type='radio';input.name='size';input.value=p.n;input.checked=p.n===app.nSheets;
+  input.onchange=()=>{app.nSheets=p.n;app.page=0;update()};
+  size.textContent=length(p.metrics.height);note.textContent=t('sheets',{n:p.n});
+  label.append(input,size,note);return label
+ }))
+}
+function drawOrder(){
+ el('orderBox').hidden=el('howPaper').hidden=!isPoly();el('howBall').hidden=isPoly();
+ if(!isPoly())return;
+ el('order').replaceChildren(...guideRanges().map((s,i)=>{
+  const b=document.createElement('button'),range=document.createElement('span');
+  range.textContent=rangeText(s);b.append(range);
+  if(s.title){const part=document.createElement('small');part.textContent=s.title;b.append(part)}
+  b.setAttribute('aria-pressed',String(app.stage===i+1));
+  b.onclick=()=>{
+   app.stage=app.stage===i+1?0:i+1;
+   if(app.keyView&&app.stage)app.page=Math.min(...app.net.edges.filter(e=>e.id>=s.start&&e.id<=s.end).map(e=>e.leaf));
+   if(app.stage)({yaw,pitch}=viewOf(s));
+   resetMotion();updateControls();refresh()
+  };
+  return b
+ }))
+}
+function seamSummary(){
+ const n=app.protectedAreas.length,r=app.chosen.risk,out=el('protectResult');
+ out.hidden=!n;out.classList.toggle('warn',r.cut>0);
+ out.textContent=n?t(r.cut?'seams.left':'seams.clear',{n:r.cut}):'';
+ // It pushes the sliders down, so it waits until they are let go.
+ if(!tilting)el('turnFree').hidden=!app.canTurn
+}
+export function updateControls(){
+ const sphere=app.mode==='ball',fmt=formatName();
+ for(const s of document.querySelectorAll('[data-panel]'))s.hidden=s.dataset.panel!==step;
+ for(const b of document.querySelectorAll('.steps button'))if(b.dataset.step===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+ document.body.dataset.step=step;document.body.classList.toggle('demo',app.demo);
+ // photo
+ el('pick').lastElementChild.textContent=t(app.demo?'photo.choose':'photo.change');el('pick').classList.toggle('main',app.demo);
+ el('filename').hidden=el('photoTools').hidden=el('photo').hidden=app.demo;
+ for(const id of ['lead','flow','photoHint','trySample'])el(id).hidden=!app.demo;
+ el('openEdit').classList.toggle('set',photoEditor.edited());el('protect').classList.toggle('set',!!app.protectedAreas.length);
+ el('pitchAdjust').value=app.vertical;el('pitchValue').textContent=degrees(app.vertical);
+ el('rollAdjust').value=app.tilt;el('rollValue').textContent=degrees(app.tilt);
+ strip.setAttribute('aria-valuenow',app.anchorAngle);strip.setAttribute('aria-valuetext',degrees(app.anchorAngle));
+ strip.setAttribute('aria-disabled',String(app.demo));seamSummary();
+ // shape
+ for(const i of document.querySelectorAll('input[name=shape]'))i.checked=i.value===app.mode;
+ el('format').value=other?'other':app.format;el('otherRow').hidden=!other;el('otherPaper').value=other?other.where+':'+other.id:'';el('sizes').hidden=sphere;el('ballSetting').hidden=!sphere;
+ el('diameter').max=ballMax(app.format);el('diameter').value=app.diameter;el('dText').textContent=length(app.diameter);
+ for(const b of el('ballSizes').children){b.hidden=+b.dataset.value>ballMax(app.format);b.setAttribute('aria-pressed',String(+b.dataset.value===app.diameter))}
+ el('paperThick').hidden=sphere||isPhotoPaper(app.format);el('paperThick').textContent=t('paper.thick',{weight:isolate(firmPaper())});
+ el('ballSheets').textContent=sphere?t('sheets',{n:leaves()}):'';
+ // print
+ el('setPaper').textContent=t('print.landscape',{paper:fmt});
+ el('setDuplex').hidden=!backOn();el('setBorderless').hidden=!isPhotoPaper(app.format);
+ el('pdf').textContent=t(app.demo?'print.samplePDF':'print.pdf');el('jpeg').textContent=t(pages()>1?'print.zip':'print.jpeg');
+ el('tab').value=app.tabWidth;el('tabValue').textContent=length(app.tabWidth,{digits:1,fine:2});
+ el('foldRow').hidden=sphere;choose('fold',app.fold);choose('cutLine',app.hideCut?'none':'normal');
+ el('withGuide').checked=app.withGuide;el('guideLabel').textContent=t('print.guide',{n:t('sheets',{n:keyCount()}).replaceAll(' ','\u00a0')});
+ el('backInk').checked=app.backInk;el('core').checked=app.core;
+ el('coreLabel').textContent=t(sphere?'core.ringUse':'core.crossUse');el('coreWhy').textContent=t(sphere?'core.ringWhy':'core.crossWhy');
+ el('bracePDF').hidden=!app.core;el('bracePDF').textContent=t('core.pdf');
+ // preview
+ press('solid',!app.flat);press('flat',app.flat&&!app.keyView&&!app.braceView);press('key',app.keyView);press('braceTab',app.braceView);
+ el('braceTab').hidden=!app.core;el('stage').hidden=app.flat;el('pages').hidden=!app.flat;
+ el('movie').hidden=app.flat;el('sheetZoom').hidden=!app.flat;el('sheetZoom').textContent=t(zoomed?'zoom.fit':'zoom.in');
+ if(!app.flat)el('pager').hidden=true;
+ el('measure').textContent=t(sphere?'diameter':'size')+' '+isolate(length(sphere?app.diameter:app.net.height,{both:true}))+'　'+isolate(fmt)+'　'+t('sheets',{n:leaves()});
+ // next step
+ const next={photo:'shape',shape:'print',print:'build'}[step];
+ el('forward').parentElement.hidden=!next||step==='photo'&&app.demo;el('pdf').hidden=step!=='print';
+ if(next){el('forward').textContent=t('next.'+next);el('forward').classList.toggle('main',step!=='print')}
+ if(app.flat||step!=='photo')el('tipDrag').hidden=true;
+ el('tipPlay').hidden=played||app.flat||step!=='shape';
+ el('forward').dataset.next=next||'';
+ drawShapes();drawOrder();motionUI();if(step==='photo')drawStrip();if(step==='print')drawOptionPictures()
+}
+function update(fast=false){
+ resetMotion();plans=rebuild();
+ if(app.stage>3)app.stage=0;
+ drawSizes();updateControls();refresh(fast)
+}
+function show(flat,keys=false,braces=false){
+ if(app.busy)return;
+ if(zoomed)zoomSheet(false);
+ app.flat=flat;app.keyView=keys;app.braceView=braces;app.page=0;resetMotion();updateControls();refresh()
+}
+// Each step shows the view that belongs to it. The other views stay one press away.
+function goTo(next){
+ if(app.busy||next===step||!app.net)return;
+ step=next;app.stage=0;el('saveStatus').textContent=el('keyStatus').textContent='';
+ if(next!=='build')homeView();
+ show(next==='print');el('panel').scrollTop=0;
+ if(matchMedia('(max-width:900px)').matches)scrollTo({top:0,behavior:calm()?'auto':'smooth'})
+}
+function setMode(next){
+ if(next===app.mode||app.busy)return;
+ if(app.nSheets>2&&next!=='ball')app.nSheets=counts[next];
+ app.mode=next;app.stage=app.page=0;homeView();update()
+}
+
+// ---------- Saving
+
+async function save(kind,status){
+ if(app.busy||app.loading||dialogActive())return;
+ pauseMotion();app.busy=true;document.body.classList.add('busy');status.textContent=t('print.working');
+ app.printKeys=kind==='keys';app.printBraces=kind==='core';
+ try{
+  await new Promise(r=>setTimeout(r,45));
+  const blob=await (kind==='jpg'?exportPhotos():exportPDF()),link=document.createElement('a'),url=URL.createObjectURL(blob);
+  link.href=url;
+  link.download=['Panorigami',app.mode==='ball'?app.diameter+'mm':faceCount[app.mode]+cutLetter(app.net.pattern),
+   paperCode(app.printBraces&&app.brace.format||app.format),{keys:'assembly',core:'core'}[kind],app.demo&&kind!=='core'?'sample':'']
+   .filter(Boolean).join('-')+(kind==='jpg'?(pages()>1?'.zip':'.jpg'):'.pdf');
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+  status.textContent=t('print.saved')
+ }catch(e){console.error(e);status.textContent=t('error.save')}
+ finally{app.printKeys=app.printBraces=app.busy=false;document.body.classList.remove('busy')}
+}
+
+// ---------- Events
+
+file.onchange=()=>{const f=file.files[0];file.value='';if(f)load(f)};
+el('pick').onclick=()=>file.click();
+for(const e of ['dragenter','dragover'])document.addEventListener(e,v=>{v.preventDefault();if(!dialogActive())document.body.classList.add('dropping')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dropping')});
+document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dropping');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])});
+const stripAt=e=>{const r=strip.getBoundingClientRect();align(((e.clientX-r.left)/r.width-.5)*360)};
+strip.onpointerdown=e=>{strip.setPointerCapture(e.pointerId);stripAt(e)};
+strip.onpointermove=e=>{if(strip.hasPointerCapture(e.pointerId))stripAt(e)};
+strip.onkeydown=e=>{
+ const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-15,PageUp:15}[e.key];
+ if(d){e.preventDefault();align((app.anchorAngle+d+540)%360-180)}
+};
+// The front stays about where it is while the tilt changes. It only goes far when asked to.
+for(const [id,key] of [['pitchAdjust','vertical'],['rollAdjust','tilt']]){
+ el(id).oninput=e=>{
+  if(app.busy||app.demo)return;
+  tilting=true;app.held=app.protectedAreas.length?holdFront(app.offset):null;app[key]=+e.target.value;realign()
+ };
+ onRest(el(id),()=>{tilting=false;seamSummary()})
+}
+el('alignReset').onclick=()=>{if(!app.busy&&!app.demo){app.tilt=app.vertical=0;app.held=null;realign()}};
+el('turnFree').onclick=()=>{if(!app.busy){app.held=null;realign();el('protect').focus()}};
+el('level').ontoggle=drawStrip;
+el('protect').onclick=()=>{
+ if(app.busy||app.loading||dialogActive())return;
+ pauseMotion();subjectPicker.open(app.protectedAreas,app.allowedTurn,(areas,limit,view)=>{
+  app.protectedAreas=areas;app.allowedTurn=limit;app.anchorAngle=view.anchor;app.vertical=view.p;app.tilt=view.r;app.held=view.held;app.sourceRevision++;
+  homeView();update()
+ })
+};
+// The editor opens itself; the film must not go on behind it.
+el('openEdit').addEventListener('click',()=>{if(film)pauseMotion()});
+el('format').onchange=e=>{
+ // The other sizes only open here. The paper stays until one of them is picked.
+ if(e.target.value==='other'){el('otherRow').hidden=false;return}
+ takePaper(e.target.value)
+};
+el('otherPaper').onchange=e=>{const [where,id]=e.target.value.split(':');takePaper(id,where)};
+el('diameter').oninput=e=>{app.requestD=+e.target.value;update(true)};
+for(const b of document.querySelectorAll('.steps button'))b.onclick=()=>goTo(b.dataset.step);
+el('forward').onclick=e=>goTo(e.currentTarget.dataset.next);el('trySample').onclick=()=>goTo('shape');
+
+el('pdf').onclick=()=>save('pdf',el('saveStatus'));el('jpeg').onclick=()=>save('jpg',el('saveStatus'));
+el('bracePDF').onclick=()=>save('core',el('saveStatus'));el('keyPDF').onclick=()=>save('keys',el('keyStatus'));
+const toSheet=(page=0)=>{resetMotion();app.flat=true;app.keyView=app.braceView=false;app.page=page};
+el('tab').oninput=e=>{app.tabWidth=+e.target.value;toSheet();update(true)};
+pickFrom('fold',v=>{app.fold=v;toSheet();updateControls();refresh()});
+pickFrom('cutLine',v=>{app.hideCut=v==='none';toSheet();updateControls();refresh()});
+el('backInk').onchange=e=>{app.backInk=e.target.checked;toSheet(app.backInk?1:0);updateControls();refresh()};
+el('withGuide').onchange=e=>{app.withGuide=e.target.checked};
+el('core').onchange=e=>{app.core=e.target.checked;show(true,false,app.core)};
+
+el('solid').onclick=()=>show(false);el('flat').onclick=()=>show(true);
+el('key').onclick=()=>show(true,true);el('braceTab').onclick=()=>show(true,false,true);
+el('play').onclick=()=>{played=true;el('tipPlay').hidden=true;playMotion()};
+el('unfold').oninput=e=>{played=true;el('tipPlay').hidden=true;app.cutaway=false;app.progress=+e.target.value/1000;pauseMotion();goal=1;refresh()};
+el('skip').onclick=()=>{homeView();pauseMotion();model.focus({preventScroll:true});el('tipDrag').hidden=step!=='photo'||app.flat};
+el('straight').onclick=()=>{if(app.progress){spin=null;motionUI();refresh();return}yaw=0;pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:0;motionUI();refresh()};
+el('inside').onclick=()=>{app.cutaway=!app.cutaway;if(app.cutaway){yaw=34*DEG;pitch=23*DEG}motionUI();refresh()};
+const flip=by=>{app.page=(shownCount()+app.page+by)%shownCount();refresh()};
+el('prev').onclick=()=>flip(-1);el('next').onclick=()=>flip(1);
+el('sheetZoom').onclick=()=>zoomSheet(!zoomed);
+// The ball stands on its ring, so it only turns sideways.
+function turnTo(a,b){
+ const ball=app.mode==='ball';
+ if(app.progress)spin=[a,ball?0:clamp(pitch+b,-PI/2,PI/2)-pitch];
+ else{yaw=a;if(!ball)pitch=clamp(b,-PI/2,PI/2)}
+}
+model.onpointerdown=e=>{
+ if(app.busy)return;
+ // Stopped halfway, the model is turned as it is. The film of a new photo ends first.
+ if(film&&app.progress)resetMotion();else if(playing||turning)pauseMotion();
+ const [a,b]=app.progress?spin||[0,0]:[yaw,pitch];
+ el('tipDrag').hidden=true;e.preventDefault();model.classList.add('held');model.focus({preventScroll:true});model.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a,b,id:e.pointerId}
+};
+model.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const speed=3.2/model.getBoundingClientRect().width;
+ turnTo(drag.a-(e.clientX-drag.x)*speed,drag.b+(e.clientY-drag.y)*speed);refresh(true)
+};
+model.onlostpointercapture=()=>{drag=null;motionUI();refresh()};
+model.onblur=()=>model.classList.remove('held');
+model.onkeydown=e=>{
+ model.classList.remove('held');if(turning)pauseMotion();
+ const d={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(!d||app.busy)return;
+ e.preventDefault();if(playing)pauseMotion();const [a,b]=app.progress?spin||[0,0]:[yaw,pitch];turnTo(a+d[0]*DEG*12,b+d[1]*DEG*12);motionUI();refresh()
+};
+{
+ const box=el('sheets');let from=null,moved=false;
+ box.onpointerdown=e=>{moved=false;from=zoomed&&e.pointerType==='mouse'&&e.button===0?{x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop}:null};
+ box.onpointermove=e=>{
+  if(!from)return;
+  if(!(e.buttons&1)){from=null;return}
+  const dx=e.clientX-from.x,dy=e.clientY-from.y;if(Math.hypot(dx,dy)>4)moved=true;
+  if(moved){box.scrollLeft=from.left-dx;box.scrollTop=from.top-dy}
+ };
+ box.onpointerup=()=>{from=null};
+ box.onclick=e=>{
+  if(app.busy||moved||e.target.tagName!=='CANVAS')return;
+  const r=e.target.getBoundingClientRect();zoomSheet(!zoomed,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+ }
+}
+new ResizeObserver(()=>{if(!playing&&app.net)refresh(true)}).observe(desk);
+
+// ---------- Language
+
+function takePaper(id,where){pickPaper(id,where);app.format=id;app.page=0;fillStock();update()}
+const paperGroup=(title,options)=>{const g=document.createElement('optgroup');g.label=title;g.append(...options);return g};
+const paperText=(...a)=>paperLabel(...a).filter(Boolean).map(isolate).join('　');
+const usualGroups=()=>papers().map(([title,ids])=>paperGroup(t(title),ids.map(id=>option(id,paperText(id)))));
+// The test print is made on the paper of the globe or another usual one.
+function fillStock(){
+ const box=el('proofStock'),now=box.value;box.replaceChildren(...usualGroups());
+ if(other){
+  [...box.querySelectorAll('option')].find(o=>o.value===other.id)?.remove();
+  box.prepend(option(other.id,paperText(other.id,other.where,true)))
+ }
+ box.value=now
+}
+function fillPapers(){
+ placePaper(app.format);fillStock();
+ el('format').replaceChildren(...usualGroups(),option('other',t('paper.others')+'…'));
+ const first=option('',t('paper.choose'));first.disabled=true;
+ el('otherPaper').replaceChildren(first,...otherPapers().map(([where,ids])=>paperGroup(regionName(where),ids.map(id=>option(where+':'+id,paperText(id,where,true))))));
+ el('ballSizes').replaceChildren(...ballSizes().map(d=>{
+  const b=document.createElement('button');b.dataset.value=d;b.textContent=ballSize(d);b.onclick=()=>{app.requestD=d;update()};return b
+ }));
+ el('percent').textContent=percent(1);el('matUnit').textContent=matSquare().label;desk.style.setProperty('--bold',matSquare().bold);desk.style.setProperty('--unit',matSquare().wide);
+ const {label,mm,parts}=checkLine();el('rulerText').textContent=label;el('rulerWhy').textContent=t('print.ruler',{length:isolate(label)});
+ el('rulerLine').setAttribute('d','M6 26H206'+Array.from({length:parts+1},(_,i)=>'M'+(6+200*i/parts)+(i%parts?' 19':' 14')+'V26').join(''))
+}
+async function changeLanguage(code,remember){
+ await setLanguage(code,remember);showCurrent();fillPapers();
+ if(app.net){drawSizes();updateControls();refresh()}
+}
+setupLanguages({
+ change:code=>changeLanguage(code,true),
+ isFlat:()=>app.flat,
+ // The sheet that comes back may be in another language.
+ closed(){if(app.flat)refresh()},
+ async foldUp(){
+  if(app.progress&&!app.flat&&!calm()){begin();await moveTo(0,8)}
+  if(!isChoosing())return;
+  resetMotion();clearTimeout(settle);cancelAnimationFrame(raf);drawModel();return {yaw,pitch,stand:standMap}
+ }
+});
+
+await setLanguage(preferredLanguage());findRegion();app.format=savedPaper();app.requestD=usualBall();
+showCurrent();fillPapers();
+desk.classList.toggle('room',ROOM);
+{const s=makeSample();setSource(s,s.width,s.height);drawFlow()}
+if(ROOM)turnIn(.4,1100).then(showHow);else printAndFold()

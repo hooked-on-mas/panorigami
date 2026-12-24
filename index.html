@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>360°写真ペーパークラフト Panorigami</title>
+<meta name="description" content="360°写真から、手のひらにのるペーパークラフトの型紙を作ります。印刷して、切って貼ると完成します。">
+<link rel="alternate" hreflang="en" href="https://hooked-on-mas.github.io/panorigami/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://hooked-on-mas.github.io/panorigami/?lang=ja">
+<link rel="alternate" hreflang="zh-Hans" href="https://hooked-on-mas.github.io/panorigami/?lang=zh-Hans">
+<link rel="alternate" hreflang="zh-Hant" href="https://hooked-on-mas.github.io/panorigami/?lang=zh-Hant">
+<link rel="alternate" hreflang="ko" href="https://hooked-on-mas.github.io/panorigami/?lang=ko">
+<link rel="alternate" hreflang="es" href="https://hooked-on-mas.github.io/panorigami/?lang=es">
+<link rel="alternate" hreflang="pt-BR" href="https://hooked-on-mas.github.io/panorigami/?lang=pt-BR">
+<link rel="alternate" hreflang="fr" href="https://hooked-on-mas.github.io/panorigami/?lang=fr">
+<link rel="alternate" hreflang="de" href="https://hooked-on-mas.github.io/panorigami/?lang=de">
+<link rel="alternate" hreflang="it" href="https://hooked-on-mas.github.io/panorigami/?lang=it">
+<link rel="alternate" hreflang="ru" href="https://hooked-on-mas.github.io/panorigami/?lang=ru">
+<link rel="alternate" hreflang="ar" href="https://hooked-on-mas.github.io/panorigami/?lang=ar">
+<link rel="alternate" hreflang="hi" href="https://hooked-on-mas.github.io/panorigami/?lang=hi">
+<link rel="alternate" hreflang="id" href="https://hooked-on-mas.github.io/panorigami/?lang=id">
+<link rel="alternate" hreflang="th" href="https://hooked-on-mas.github.io/panorigami/?lang=th">
+<link rel="alternate" hreflang="vi" href="https://hooked-on-mas.github.io/panorigami/?lang=vi">
+<link rel="alternate" hreflang="x-default" href="https://hooked-on-mas.github.io/panorigami/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Panorigami">
+<meta property="og:title" content="360°写真ペーパークラフト Panorigami / 360° Photo Papercraft">
+<meta property="og:description" content="360°写真から、手のひらにのるペーパークラフトの型紙を作ります。印刷して、切って貼ると完成します。 Turn a 360° photo into a paper globe.">
+<meta property="og:url" content="https://hooked-on-mas.github.io/panorigami/">
+<meta property="og:image" content="https://hooked-on-mas.github.io/panorigami/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<noscript>JavaScriptを有効にしてください。 / Please enable JavaScript.</noscript>
+<header class="head">
+ <h1><span data-t="title">360°写真ペーパークラフト</span> <span translate="no">Panorigami</span></h1>
+ <button id="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="languages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg><span id="langName"></span></button>
+</header>
+<div class="languages" id="languages" role="listbox" aria-label="Language" hidden></div>
+
+<nav class="steps" data-label="steps">
+ <button data-step="photo" aria-current="step"><b>1</b><span data-t="step.photo">写真</span></button>
+ <button data-step="shape"><b>2</b><span data-t="step.shape">形</span></button>
+ <button data-step="print"><b>3</b><span data-t="step.print">印刷</span></button>
+ <button data-step="build"><b>4</b><span data-t="step.build">組み立て</span></button>
+</nav>
+
+<main class="panel" id="panel">
+ <section data-panel="photo">
+  <p id="lead" data-t="lead">360°写真が、手のひらにのるペーパークラフトになります。</p>
+  <ol class="flow" id="flow">
+   <li><canvas id="flow0" width="240" height="120" aria-hidden="true"></canvas><span data-t="flow.photo"></span></li>
+   <li><canvas id="flow1" width="240" height="170" aria-hidden="true"></canvas><span data-t="flow.print"></span></li>
+   <li><canvas id="flow2" width="200" height="200" aria-hidden="true"></canvas><span data-t="flow.build"></span></li>
+  </ol>
+  <div class="photo" id="photo"><canvas id="strip" width="720" height="360" tabindex="0" role="slider" aria-valuemin="-180" aria-valuemax="180" data-label="photo.front"></canvas></div>
+  <p id="filename" hidden></p>
+  <button id="pick" class="main pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="9" r="1.2"/></svg><span></span></button>
+  <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <button id="trySample" data-t="next.sample"></button>
+  <p id="photoHint" data-t="photo.hint"></p>
+  <p id="status" class="alert" role="status"></p>
+  <div id="photoTools" hidden>
+   <button id="openEdit" class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8.7M17.3 7H20M4 17h2.7M11.3 17H20"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg><span data-t="photo.edit"></span></button>
+   <button id="protect" class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.8" cy="17.6" r="2.8"/><circle cx="17.2" cy="17.6" r="2.8"/><path d="M8.4 15.3 16.4 3.5M15.6 15.3 7.6 3.5"/></svg><span data-t="photo.seams"></span></button>
+   <p id="protectResult" role="status" hidden></p>
+   <button id="turnFree" data-t="seams.turn" hidden></button>
+   <details id="level">
+    <summary data-t="photo.level"></summary>
+    <div class="slider"><label for="pitchAdjust" data-t="photo.pitch"></label><input type="range" id="pitchAdjust" min="-90" max="90" step="0.1" value="0"><output id="pitchValue" for="pitchAdjust"></output></div>
+    <div class="slider"><label for="rollAdjust" data-t="photo.roll"></label><input type="range" id="rollAdjust" min="-180" max="180" step="0.1" value="0"><output id="rollValue" for="rollAdjust"></output></div>
+    <button id="alignReset" class="link" data-t="reset"></button>
+   </details>
+  </div>
+  <p class="private" data-t="photo.private"></p>
+ </section>
+
+ <section data-panel="shape" hidden>
+  <fieldset class="shapes" id="shapes"><legend data-t="shape.legend"></legend></fieldset>
+  <div class="field"><label for="format" data-t="paper"></label><select id="format"></select></div>
+  <div class="field" id="otherRow" hidden><select id="otherPaper" data-label="paper.others"></select></div>
+  <p id="paperThick"></p>
+  <fieldset class="sizes" id="sizes"><legend data-t="size"></legend><div></div></fieldset>
+  <div id="ballSetting" hidden>
+   <p id="ballShop" data-t="ball.shop"></p>
+   <div class="tabs" id="ballSizes" role="group" aria-labelledby="ballShop"></div>
+   <div class="slider"><label for="diameter" data-t="diameter"></label><input type="range" id="diameter" min="40" max="102" step="1" value="75"><output id="dText" for="diameter"></output></div>
+   <p data-t="ball.need"></p>
+   <p id="ballSheets"></p>
+  </div>
+ </section>
+
+ <section data-panel="print" hidden>
+  <div class="line-row" id="foldRow"><span id="foldName" data-t="lines.fold"></span><div class="tabs" id="fold" role="group" aria-labelledby="foldName"><button data-value="normal" data-t="lines.normal"></button><button data-value="faint" data-t="lines.faint"></button><button data-value="none" data-t="lines.none"></button></div></div>
+  <div class="line-row"><span id="cutName" data-t="lines.cut"></span><div class="tabs" id="cutLine" role="group" aria-labelledby="cutName"><button data-value="normal" data-t="lines.normal"></button><button data-value="none" data-t="lines.none"></button></div></div>
+  <div class="slider" id="tabRow"><label for="tab" data-t="lines.tab"></label><input type="range" id="tab" min="1" max="8" value="5" step="0.5"><output id="tabValue" for="tab"></output></div>
+  <div class="options">
+   <label class="option"><input type="checkbox" id="backInk"><b data-t="lines.back"></b><span class="pics"><canvas id="seam0" width="248" height="184" aria-hidden="true"></canvas><canvas id="seam1" width="248" height="184" aria-hidden="true"></canvas></span><small data-t="lines.backWhy"></small></label>
+   <label class="option"><input type="checkbox" id="core"><b id="coreLabel"></b><span class="pics"><canvas id="core0" width="248" height="184" aria-hidden="true"></canvas><canvas id="core1" width="248" height="184" aria-hidden="true"></canvas></span><small id="coreWhy"></small></label>
+   <label class="option"><input type="checkbox" id="withGuide"><b id="guideLabel"></b></label>
+  </div>
+  <button id="jpeg"></button>
+  <button id="bracePDF" hidden></button>
+  <h2 data-t="print.dialog"></h2>
+  <dl class="settings">
+   <div><dt data-t="paper"></dt><dd id="setPaper"></dd></div>
+   <div><dt data-t="print.scale"></dt><dd><b id="percent"></b> <span data-t="print.actual"></span><small data-t="print.chrome"></small></dd></div>
+   <div id="setDuplex" hidden><dt data-t="print.duplex"></dt><dd><b data-t="print.shortEdge"></b><small data-t="print.flipChrome"></small></dd></div>
+   <div id="setBorderless" hidden><dt data-t="print.borderless"></dt><dd data-t="print.off"></dd></div>
+  </dl>
+  <figure class="ruler">
+   <svg viewBox="0 0 212 34" aria-hidden="true"><path id="rulerLine"/><text id="rulerText" x="106" y="12" text-anchor="middle"></text></svg>
+   <figcaption id="rulerWhy"></figcaption>
+  </figure>
+ </section>
+
+ <section data-panel="build" hidden>
+  <ul class="how" id="howPaper">
+   <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="cutline" d="M6 32H58"/><path d="M20 22 38 8M22 9 36 23"/><circle cx="17" cy="24.5" r="4"/><circle cx="18" cy="6.5" r="4"/></svg><span data-t="build.cut"></span></li>
+   <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="sheet" d="M6 34 32 12 58 34"/><path class="foldline" d="M32 12V40"/></svg><span data-t="build.fold"></span></li>
+   <li><svg viewBox="0 0 64 44" aria-hidden="true"><circle class="green" cx="13" cy="22" r="10"/><path d="M27 22H37M34 18l4 4-4 4"/><rect class="red" x="42" y="13" width="18" height="18" rx="2.5"/><text x="13" y="26.5">5</text><text x="51" y="26.5">5</text></svg><span data-t="build.glue"></span></li>
+  </ul>
+  <ul class="how" id="howBall" hidden>
+   <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="sheet" d="M32 3C42 14 42 30 32 41 22 30 22 14 32 3Z"/><path class="redline" d="M12 22H24M40 22H52"/></svg><span data-t="build.equator"></span></li>
+   <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="sheet" d="M14 5C21 15 21 29 14 39 7 29 7 15 14 5ZM29 5C36 15 36 29 29 39 22 29 22 15 29 5Z"/><path d="M42 22H57M53 17l5 5-5 5"/></svg><span data-t="build.gores"></span></li>
+   <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="green" d="M10 22a22 7 0 0 0 44 0v12a22 7 0 0 1-44 0Z"/><ellipse cx="32" cy="22" rx="22" ry="7"/></svg><span data-t="build.stand"></span></li>
+  </ul>
+  <div id="orderBox"><h2 data-t="build.order"></h2><div class="order" id="order"></div></div>
+  <button id="keyPDF" data-t="build.keyPDF"></button>
+  <p id="keyStatus" class="alert" role="status"></p>
+ </section>
+</main>
+<div class="foot"><p id="saveStatus" class="alert" role="status"></p><button id="pdf" class="main" hidden></button><button id="forward"></button></div>
+
+<div class="desk" id="desk">
+ <canvas id="scene" aria-hidden="true"></canvas>
+ <button id="skip" data-t="film.skip" hidden></button>
+ <div class="views" role="group" data-label="views">
+  <button id="solid" aria-pressed="true" data-t="view.solid"></button>
+  <button id="flat" aria-pressed="false" data-t="view.sheet"></button>
+  <button id="key" aria-pressed="false" data-t="view.key"></button>
+  <button id="braceTab" aria-pressed="false" data-t="view.core" hidden></button>
+ </div>
+ <div class="stage" id="stage"><canvas width="824" height="824" id="model" tabindex="0" role="application" data-label="view.drag"></canvas><canvas id="earth" aria-hidden="true" hidden></canvas><p class="tip up" id="tipDrag" role="status" hidden data-t="tip.drag"></p></div>
+ <div class="pages" id="pages" hidden><div id="sheets"></div></div>
+ <div class="bar">
+  <p id="measure"></p>
+  <div class="fold" id="movie">
+   <p class="tip down" id="tipPlay" role="status" hidden data-t="tip.play"></p>
+   <button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14l11-7Z"/></svg></button>
+   <svg class="end" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.5 8v8L12 21.5 3.5 16V8ZM3.5 8 12 12.5 20.5 8M12 12.5v9"/></svg>
+   <input type="range" min="0" max="1000" step="1" value="0" id="unfold" data-label="view.unfold">
+   <svg class="end" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6ZM9 9h6v6H9Z"/></svg>
+  </div>
+  <div class="pager" id="pager" hidden>
+   <button id="prev" data-label="page.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span id="pnum"></span><button id="next" data-label="page.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <button id="sheetZoom" aria-pressed="false" hidden></button>
+  <button id="straight" data-t="view.front" hidden></button>
+  <button id="inside" aria-pressed="false" data-t="view.inside" hidden></button>
+  <p class="unit"><i></i><span id="matUnit"></span></p>
+ </div>
+ <div class="spoken" id="spoken" hidden><p id="where" aria-hidden="true"><b></b><span></span></p></div>
+</div>
+
+<dialog id="editor" aria-labelledby="editorTitle">
+ <div class="dhead"><h2 id="editorTitle" data-t="photo.edit"></h2>
+  <div class="modes" role="group" data-label="photo.edit"><button id="tabTone" aria-pressed="true" data-t="edit.tone"></button><button id="tabMask" aria-pressed="false" data-t="edit.mask"></button><button id="tabProof" aria-pressed="false" data-t="edit.proof"></button></div>
+  <button id="editClose" class="icon" data-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="dbody">
+  <div class="dphoto">
+   <canvas id="editCanvas" width="1536" height="768" tabindex="0" role="application" data-label="edit.canvas"></canvas>
+   <span id="editBefore" class="flag" data-t="edit.original" hidden></span>
+   <p id="editHint" class="tip" data-t="mask.hint" hidden></p>
+   <p id="proofHint" class="tip" data-t="proof.hint" hidden></p>
+   <div class="dtools">
+    <button id="editUndo" class="icon" data-label="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10q7 0 7 8"/></svg></button>
+    <button id="editRedo" class="icon" data-label="redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 6 6-6 6m5-6H10q-7 0-7 8"/></svg></button>
+    <span class="zoom"><button id="zoomOut" class="icon" data-label="zoom.out">−</button><output id="zoomRatio">100%</output><button id="zoomIn" class="icon" data-label="zoom.in">＋</button></span>
+    <button id="editCompare" class="tool" data-label="edit.compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM12 3v18"/><path fill="currentColor" d="M12 5h8v14h-8z"/></svg><span data-t="edit.compare"></span></button>
+    <button id="handTool" class="tool" data-label="move" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span data-t="move"></span></button>
+    <button id="proofZoom" class="tool" data-label="zoom.box" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM12 9v6M9 12h6"/></svg><span data-t="zoom.box"></span></button>
+    <button id="zoomFit" class="tool" data-label="zoom.fit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span data-t="zoom.fit"></span></button>
+   </div>
+  </div>
+  <div class="dside">
+   <section id="toneTools">
+    <div class="looks" id="toneLooks" role="group" data-label="edit.tone">
+     <button id="resetTone" aria-pressed="false"><canvas width="240" height="120" aria-hidden="true"></canvas><span data-t="edit.original"></span></button>
+     <button id="autoTone" aria-pressed="false"><canvas width="240" height="120" aria-hidden="true"></canvas><span data-t="tone.auto"></span></button>
+     <button id="presetNatural" aria-pressed="false"><canvas width="240" height="120" aria-hidden="true"></canvas><span data-t="tone.natural"></span></button>
+     <button id="presetVivid" aria-pressed="false"><canvas width="240" height="120" aria-hidden="true"></canvas><span data-t="tone.vivid"></span></button>
+     <button id="presetWarm" aria-pressed="false"><canvas width="240" height="120" aria-hidden="true"></canvas><span data-t="tone.sunset"></span></button>
+     <button id="presetMono" aria-pressed="false"><canvas width="240" height="120" aria-hidden="true"></canvas><span data-t="tone.mono"></span></button>
+    </div>
+    <div class="slider"><label for="ed_light" data-t="tone.light"></label><input id="ed_light" type="range" min="-100" max="100" step="1" value="0"><output id="val_light" for="ed_light">0</output></div>
+    <div class="slider"><label for="ed_shadows" data-t="tone.shadows"></label><input id="ed_shadows" type="range" min="-100" max="100" step="1" value="0"><output id="val_shadows" for="ed_shadows">0</output></div>
+    <div class="slider"><label for="ed_highlights" data-t="tone.highlights"></label><input id="ed_highlights" type="range" min="-100" max="100" step="1" value="0"><output id="val_highlights" for="ed_highlights">0</output></div>
+    <div class="slider"><label for="ed_contrast" data-t="tone.contrast"></label><input id="ed_contrast" type="range" min="-100" max="100" step="1" value="0"><output id="val_contrast" for="ed_contrast">0</output></div>
+    <div class="slider"><label for="ed_saturation" data-t="tone.saturation"></label><input id="ed_saturation" type="range" min="-100" max="100" step="1" value="0"><output id="val_saturation" for="ed_saturation">0</output></div>
+    <div class="slider"><label for="ed_warmth" data-t="tone.warmth"></label><input id="ed_warmth" type="range" min="-100" max="100" step="1" value="0"><output id="val_warmth" for="ed_warmth">0</output></div>
+    <div class="slider"><label for="ed_sharpness" data-t="tone.sharpness"></label><input id="ed_sharpness" type="range" min="0" max="100" step="1" value="0"><output id="val_sharpness" for="ed_sharpness">0</output></div>
+   </section>
+   <section id="maskTools" hidden>
+    <div class="areas" id="areaList" role="group" data-label="mask.area"></div>
+    <template id="areaRow"><div><button><b class="number"></b><span></span></button><button class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div></template>
+    <div class="acts"><button id="addArea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="mask.new"></span></button><button id="coverFloor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path stroke="none" fill="currentColor" d="M4 13h4v3H4zM12 13h4v3h-4zM8 16h4v3H8zM16 16h4v3h-4z"/></svg><span><span data-t="mask.floor"></span><small data-t="mask.floorWhy"></small></span></button></div>
+    <p class="about"><b class="number" id="areaNumber"></b><span data-t="mask.kind"></span></p>
+    <div class="looks" id="maskLooks" role="group" data-label="mask.kind">
+     <button id="styleMosaic" aria-pressed="false"><canvas width="240" height="120" aria-hidden="true"></canvas><span data-t="mask.mosaic"></span></button>
+     <button id="styleBlur" aria-pressed="false"><canvas width="240" height="120" aria-hidden="true"></canvas><span data-t="mask.blur"></span></button>
+     <button id="styleCover" aria-pressed="false"><canvas width="240" height="120" aria-hidden="true"></canvas><span data-t="mask.cover"></span></button>
+    </div>
+    <div class="field"><span data-t="mask.shape"></span><div class="tabs" role="group" data-label="mask.shape"><button id="shapeRect" aria-pressed="true" data-t="mask.rect"></button><button id="shapeEllipse" aria-pressed="false" data-t="mask.ellipse"></button></div></div>
+    <div class="slider" id="maskLevelRow"><label for="maskLevel" data-t="mask.level"></label><input type="range" min="1" max="10" value="7" step="1" id="maskLevel"><output id="levelRead" for="maskLevel">7</output></div>
+    <p id="maskWarning" data-t="mask.warning"></p>
+   </section>
+   <section id="proofTools" hidden>
+    <h3 data-t="proof.head"></h3>
+    <p data-t="proof.print"></p>
+    <div class="sheet"><div><b data-t="proof.title"></b>
+     <div class="looks" id="proofChoices" role="group" data-label="edit.proof">
+      <button id="choice0" aria-pressed="false"><canvas width="300" height="202" id="trial0" aria-hidden="true"></canvas><b>1</b><span id="choiceText0"></span></button>
+      <button id="choice1" aria-pressed="false"><canvas width="300" height="202" id="trial1" aria-hidden="true"></canvas><b>2</b><span id="choiceText1"></span></button>
+      <button id="choice2" aria-pressed="false"><canvas width="300" height="202" id="trial2" aria-hidden="true"></canvas><b>3</b><span id="choiceText2"></span></button>
+      <button id="choice3" aria-pressed="false"><canvas width="300" height="202" id="trial3" aria-hidden="true"></canvas><b>4</b><span id="choiceText3"></span></button>
+      <button id="choice4" aria-pressed="false"><canvas width="300" height="202" id="trial4" aria-hidden="true"></canvas><b>5</b><span id="choiceText4"></span></button>
+      <button id="choice5" aria-pressed="false"><canvas width="300" height="202" id="trial5" aria-hidden="true"></canvas><b>6</b><span id="choiceText5"></span></button>
+     </div>
+    </div></div>
+    <div class="field"><label for="proofStock" data-t="paper"></label><select id="proofStock"></select></div>
+    <div class="pair"><button id="proofPDF" data-t="print.pdf"></button><button id="proofJPG" data-t="print.jpeg"></button></div>
+    <p data-t="proof.note"></p>
+    <details><summary data-t="proof.more"></summary>
+     <div class="field"><label for="proofTopic" data-t="proof.topic"></label><select id="proofTopic"><option value="4" data-t="proof.mixed"></option><option value="0" data-t="proof.skin"></option><option value="1" data-t="proof.light"></option><option value="2" data-t="proof.warmth"></option><option value="3" data-t="proof.scenery"></option></select></div>
+     <div class="field"><label for="proofStep" data-t="proof.step"></label><select id="proofStep"><option value="0" data-t="proof.small"></option><option value="1" selected data-t="proof.medium"></option><option value="2" data-t="proof.large"></option></select></div>
+    </details>
+    <details id="proofReturn"><summary data-t="proof.recall"></summary>
+     <p data-t="proof.recallWhy"></p>
+     <div class="field"><input id="proofCode" type="text" maxlength="22" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" data-label="proof.code"><button id="proofRecall" data-t="proof.load"></button></div>
+    </details>
+   </section>
+  </div>
+ </div>
+ <div class="dfoot"><button id="savePanorama" class="link" data-t="edit.save"></button><span role="status" id="editStatus"></span><button id="editCancel" data-t="cancel"></button><button id="applyPhoto" class="main"></button></div>
+</dialog>
+
+<dialog id="subjectDialog" aria-labelledby="subjectTitle">
+ <div class="dhead"><h2 id="subjectTitle" data-t="photo.seams"></h2><button id="spClose" class="icon" data-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="dbody">
+  <div class="dphoto">
+   <canvas id="spCanvas" width="2048" height="1024" tabindex="0" role="application" data-label="edit.canvas"></canvas>
+   <div class="dtools">
+    <button id="spUndo" class="icon" data-label="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10q7 0 7 8"/></svg></button>
+    <span class="zoom"><button id="spMinus" class="icon" data-label="zoom.out">−</button><output id="spPercent">100%</output><button id="spPlus" class="icon" data-label="zoom.in">＋</button></span>
+    <button id="spPan" class="tool" data-label="move" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span data-t="move"></span></button>
+    <button id="spRemove" class="tool" data-label="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span data-t="delete"></span></button>
+    <button id="spFit" class="tool" data-label="zoom.fit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span data-t="zoom.fit"></span></button>
+   </div>
+   <p id="spTip" class="tip" data-t="seams.hint"></p>
+  </div>
+  <div class="dside">
+   <ul class="legend">
+    <li><i class="cut"></i><span data-t="seams.cut"></span></li>
+    <li><i class="hit"></i><span data-t="seams.hit"></span><b id="spHit"></b></li>
+    <li id="spFoldKey"><i class="foldl"></i><span data-t="seams.fold"></span><b id="spFold"></b></li>
+   </ul>
+   <p id="spStatus" role="status"></p>
+   <label class="check"><input type="checkbox" id="spAuto" checked><span data-t="seams.auto"></span></label>
+   <button id="spBefore" aria-pressed="false" data-t="seams.before" hidden></button>
+   <button id="spTurn" data-t="seams.turn" hidden></button>
+   <canvas id="spGlobe" width="440" height="440" aria-hidden="true"></canvas>
+   <div>
+    <div class="slider"><label for="spFront" data-t="photo.front"></label><input type="range" id="spFront" min="-180" max="180" step="0.1" value="0"><output id="spFrontValue" for="spFront"></output></div>
+    <div class="slider"><label for="spPitch" data-t="photo.pitch"></label><input type="range" id="spPitch" min="-90" max="90" step="0.1" value="0"><output id="spPitchValue" for="spPitch"></output></div>
+    <div class="slider"><label for="spRoll" data-t="photo.roll"></label><input type="range" id="spRoll" min="-180" max="180" step="0.1" value="0"><output id="spRollValue" for="spRoll"></output></div>
+    <button id="spLevel" class="link" data-t="reset"></button>
+   </div>
+  </div>
+ </div>
+ <div class="dfoot"><button id="spCancel" data-t="cancel"></button><button id="spApply" class="main" data-t="apply"></button></div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="askTitle"><h2 id="askTitle"></h2></dialog>
+<p class="drop" aria-hidden="true" data-t="photo.drop"></p>
+</body>
+</html>
