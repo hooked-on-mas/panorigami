@@ -36,6 +36,10 @@ const pickFrom=(id,pick)=>{el(id).onclick=e=>{const b=e.target.closest('button')
 let paperZoom=1,view={z:1,x:0,y:0},aim=view,gliding=0,stood=null;
 // Where the reader is: turn to the right of the model, and tip above it. yaw and pitch are how the model is seen from there.
 const front=()=>({turn:0,tip:app.mode==='ball'?10*DEG:LOWEST}),MOST=70*DEG;let seat={turn:0,tip:LOWEST};
+// bound: where a turn that is on its way will end. posed: angles that the page has chosen, with the ones before them.
+// tilted: how a solid was tilted before the ball, which always stands upright, took its place. left: the view before
+// the languages were opened.
+let bound=null,posed=null,tilted=0,left=null;
 let step='photo',plans=[],yaw=0,pitch=0,spin=null,drag=null,raf=0,settle=0,playing=false,turning=false,printingNow=false,film='',run=0,goal=1,played=false,tilting=false;
 
 // ---------- Photo
@@ -109,10 +113,22 @@ function realign(){
 
 // ---------- Preview
 
+const home=()=>({yaw:app.mode==='ball'?0:app.mode==='cube'?-23*DEG:-12*DEG,pitch:app.mode==='ball'?10*DEG:ROOM?LOWEST:12*DEG,seat:front()});
 function homeView(){
  cancelAnimationFrame(gliding);gliding=0;view=aim={z:1,x:0,y:0};zoomUI();
- spin=null;yaw=app.mode==='ball'?0:app.mode==='cube'?-23*DEG:-12*DEG;
- pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:12*DEG;seat=front()
+ spin=posed=left=null;tilted=0;({yaw,pitch,seat}=home())
+}
+// Shows the model from an angle that suits what is asked for, until the next step.
+function pose(to){posed={...to,back:isPosed()?posed.back:{yaw,pitch}};({yaw,pitch}=to)}
+const isPosed=()=>posed&&yaw===posed.yaw&&pitch===posed.pitch;
+// Another step, shape or size is seen from where the one before it was seen, as large and as far open.
+function sameView(change){
+ if(turning&&bound)({yaw,pitch,seat}=bound);
+ if(isPosed())({yaw,pitch}=posed.back);
+ posed=null;
+ const open=playing||film||app.flat?0:app.progress,by=spin;
+ change();
+ if(open&&!app.flat){app.progress=open;spin=by&&[by[0],app.mode==='ball'?0:by[1]];motionUI();refresh()}
 }
 // Moves the reader around the model, who sees another side of it then. A model that has been tilted by hand stays
 // tilted toward the reader.
@@ -121,14 +137,14 @@ function sitAt(turn,tip){
  yaw+=turn-seat.turn;pitch=app.mode==='ball'?tip:clamp(pitch+tip-seat.tip,-PI/2,PI/2);seat={turn,tip}
 }
 const moved=()=>Math.hypot(seat.turn,seat.tip-front().tip);
-// Brings the reader back to the front, and the model to these two angles.
-async function sitInFront(a,b){
- const {turn,tip}=seat,to=front(),from=Math.atan2(ss(yaw),cc(yaw)),lean=pitch;
+// Takes the reader to another place, and the model to these two angles.
+async function glide(to,a,b){
+ const {turn,tip}=seat,by=Math.atan2(ss(yaw-a),cc(yaw-a)),lean=pitch;
  pauseMotion();
  if(!calm()&&ROOM&&!app.flat){
-  turning=true;
-  if(!await during(450,k=>{const q=k*k*(3-2*k);seat={turn:turn*(1-q),tip:tip+(to.tip-tip)*q};yaw=from+(a-from)*q;pitch=lean+(b-lean)*q;drawModel()}))return;
-  turning=false
+  turning=true;bound={yaw:a,pitch:b,seat:to};
+  if(!await during(450,k=>{const q=k*k*(3-2*k);seat={turn:turn+(to.turn-turn)*q,tip:tip+(to.tip-tip)*q};yaw=a+by*(1-q);pitch=lean+(b-lean)*q;drawModel()}))return;
+  turning=false;bound=null
  }
  seat=to;yaw=a;pitch=b;motionUI();refresh()
 }
@@ -143,8 +159,14 @@ function rest(){if(spin){yaw+=spin[0];pitch=clamp(pitch+spin[1],-PI/2,PI/2);spin
 // While a language is chosen, the map globe is turned instead: {yaw, pitch, lift}. lift is 1 when it floats
 // just above the desk, where it can turn any way without bumping up and down.
 let mapView=null;
+// When the map is gone, the reader goes back to where they were.
+function goBack(){
+ if(!left||isChoosing())return false;
+ const {at,seat,yaw,pitch}=left;left=null;aimAt(at.z,at.x,at.y);glide(seat,yaw,pitch);return true
+}
 function standMap(view){
  mapView=view;
+ if(!view&&goBack())return;
  if(ROOM&&!app.flat&&isPoly()){const css=model.offsetWidth||600;standInRoom(css*.474/app.net.radius,css)}
 }
 function drawModel(fast=false,blank=false){
@@ -288,7 +310,7 @@ function motionUI(){
  el('inside').hidden=app.flat||app.progress>0||support()!=='cross';press('inside',app.cutaway)
 }
 export function pauseMotion(){
- run++;playing=turning=false;
+ run++;playing=turning=false;bound=null;
  if(film){if(app.progress){app.progress=0;homeView()}setFilm('');refresh(true)}
  if(printingNow){printingNow=false;refresh(true)}
  motionUI()
@@ -351,9 +373,9 @@ async function filmed(photo){
 // Turns the model into its place: once around after a photo is printed, less when the page opens.
 async function turnIn(turns,time){
  if(calm())return true;
- const home=yaw;turning=true;
- if(!await during(time,k=>{yaw=home+TAU*turns*(1-k*k*(3-2*k));drawModel()}))return false;
- turning=false;yaw=home;motionUI();refresh();return true
+ const end=yaw;turning=true;bound={yaw,pitch,seat};
+ if(!await during(time,k=>{yaw=end+TAU*turns*(1-k*k*(3-2*k));drawModel()}))return false;
+ turning=false;bound=null;yaw=end;motionUI();refresh();return true
 }
 const showHow=done=>{if(done&&step==='photo'&&!app.flat)el('tipDrag').hidden=false};
 const presentPhoto=()=>(ROOM?filmed(toCanvas(app.smallSource)):printAndFold()).then(showHow);
@@ -416,7 +438,7 @@ function drawSizes(){
  box.replaceChildren(...plans.map(p=>{
   const label=document.createElement('label'),input=document.createElement('input'),size=document.createElement('b'),note=document.createElement('small');
   input.type='radio';input.name='size';input.value=p.n;input.checked=p.n===app.nSheets;
-  input.onchange=()=>{app.nSheets=p.n;app.page=0;update()};
+  input.onchange=()=>{app.nSheets=p.n;app.page=0;sameView(update)};
   size.textContent=length(p.metrics.height);note.textContent=t('sheets',{n:p.n});
   label.append(input,size,note);return label
  }))
@@ -432,7 +454,7 @@ function drawOrder(){
   b.onclick=()=>{
    app.stage=app.stage===i+1?0:i+1;
    if(app.keyView&&app.stage)app.page=Math.min(...app.net.edges.filter(e=>e.id>=s.start&&e.id<=s.end).map(e=>e.leaf));
-   if(app.stage)({yaw,pitch}=viewOf(s));
+   if(app.stage)pose(viewOf(s));
    resetMotion();updateControls();refresh()
   };
   return b
@@ -505,14 +527,21 @@ function show(flat,keys=false,braces=false){
 function goTo(next){
  if(app.busy||next===step||!app.net)return;
  step=next;app.stage=0;el('saveStatus').textContent=el('keyStatus').textContent='';
- if(next!=='build')homeView();
- show(next==='print');el('panel').scrollTop=0;
+ sameView(()=>show(next==='print'));el('panel').scrollTop=0;
  if(matchMedia('(max-width:900px)').matches)scrollTo({top:0,behavior:calm()?'auto':'smooth'})
 }
 function setMode(next){
  if(next===app.mode||app.busy)return;
- if(app.nSheets>2&&next!=='ball')app.nSheets=counts[next];
- app.mode=next;app.stage=app.page=0;homeView();update()
+ sameView(()=>{
+  const was=home(),untouched=Math.hypot(yaw-was.yaw,pitch-was.pitch,seat.turn,seat.tip-was.seat.tip)<.01;
+  if(app.nSheets>2&&next!=='ball')app.nSheets=counts[next];
+  if(next==='ball')tilted=pitch-seat.tip;
+  else if(app.mode==='ball')pitch=clamp(seat.tip+tilted,-PI/2,PI/2);
+  app.mode=next;app.stage=app.page=0;
+  // As long as nobody has turned it, each shape is shown from its own best side.
+  if(untouched)({yaw,pitch,seat}=home());else if(next==='ball')pitch=seat.tip;
+  update()
+ })
 }
 
 // ---------- Saving
@@ -574,7 +603,7 @@ el('format').onchange=e=>{
  takePaper(e.target.value)
 };
 el('otherPaper').onchange=e=>{const [where,id]=e.target.value.split(':');takePaper(id,where)};
-el('diameter').oninput=e=>{app.requestD=+e.target.value;update(true)};
+el('diameter').oninput=e=>{app.requestD=+e.target.value;sameView(()=>update(true))};
 for(const b of document.querySelectorAll('.steps button'))b.onclick=()=>goTo(b.dataset.step);
 el('forward').onclick=e=>goTo(e.currentTarget.dataset.next);el('trySample').onclick=()=>goTo('shape');
 
@@ -593,8 +622,8 @@ el('key').onclick=()=>show(true,true);el('braceTab').onclick=()=>show(true,false
 el('play').onclick=()=>{played=true;el('tipPlay').hidden=true;playMotion()};
 el('unfold').oninput=e=>{played=true;el('tipPlay').hidden=true;app.cutaway=false;app.progress=+e.target.value/1000;pauseMotion();goal=1;refresh()};
 el('skip').onclick=()=>{homeView();pauseMotion();model.focus({preventScroll:true});el('tipDrag').hidden=step!=='photo'||app.flat};
-el('straight').onclick=()=>{if(app.progress){spin=null;motionUI();refresh();return}sitInFront(0,app.mode==='ball'?10*DEG:ROOM?LOWEST:0)};
-el('inside').onclick=()=>{app.cutaway=!app.cutaway;if(app.cutaway){yaw=34*DEG;pitch=23*DEG}motionUI();refresh()};
+el('straight').onclick=()=>{if(app.progress){spin=null;motionUI();refresh();return}tilted=0;glide(front(),0,app.mode==='ball'?10*DEG:ROOM?LOWEST:0)};
+el('inside').onclick=()=>{app.cutaway=!app.cutaway;if(app.cutaway)pose({yaw:34*DEG,pitch:23*DEG});motionUI();refresh()};
 const flip=by=>{app.page=(shownCount()+app.page+by)%shownCount();refresh()};
 el('prev').onclick=()=>flip(-1);el('next').onclick=()=>flip(1);
 el('closer').onclick=()=>zoomBy(1.4);el('farther').onclick=()=>zoomBy(1/1.4);el('wholeView').onclick=zoomBack;
@@ -661,7 +690,7 @@ new ResizeObserver(()=>{if(!playing&&app.net)refresh(true)}).observe(desk);
 
 // ---------- Language
 
-function takePaper(id,where){pickPaper(id,where);app.format=id;app.page=0;fillStock();update()}
+function takePaper(id,where){pickPaper(id,where);app.format=id;app.page=0;fillStock();sameView(update)}
 const paperGroup=(title,options)=>{const g=document.createElement('optgroup');g.label=title;g.append(...options);return g};
 const paperText=(...a)=>paperLabel(...a).filter(Boolean).map(isolate).join('　');
 const usualGroups=()=>papers().map(([title,ids])=>paperGroup(t(title),ids.map(id=>option(id,paperText(id)))));
@@ -680,7 +709,7 @@ function fillPapers(){
  const first=option('',t('paper.choose'));first.disabled=true;
  el('otherPaper').replaceChildren(first,...otherPapers().map(([where,ids])=>paperGroup(regionName(where),ids.map(id=>option(where+':'+id,paperText(id,where,true))))));
  el('ballSizes').replaceChildren(...ballSizes().map(d=>{
-  const b=document.createElement('button');b.dataset.value=d;b.textContent=ballSize(d);b.onclick=()=>{app.requestD=d;update()};return b
+  const b=document.createElement('button');b.dataset.value=d;b.textContent=ballSize(d);b.onclick=()=>{app.requestD=d;sameView(update)};return b
  }));
  el('percent').textContent=percent(1);desk.style.setProperty('--bold',matSquare().bold);
  choose('unitPick',inches()?'inch':'cm');[...el('unitPick').children].forEach((b,i)=>{b.textContent=unitNames()[i]});
@@ -695,14 +724,15 @@ setupLanguages({
  change:code=>changeLanguage(code,true),
  isFlat:()=>app.flat,
  // The sheet that comes back may be in another language.
- closed(){if(app.flat)refresh()},
+ closed(){if(app.flat)refresh();if(el('earth').hidden)goBack()},
  async foldUp(){
   if(app.progress&&!app.flat&&!calm()){begin();await moveTo(0,8)}
   if(!isChoosing())return;
+  if(!left&&(aim.z!==1||aim.x||aim.y||moved()))left={at:aim,yaw,pitch,seat};
   if(aim.z!==1||aim.x||aim.y){cancelAnimationFrame(gliding);gliding=0;view=aim={z:1,x:0,y:0};zoomUI()}
   resetMotion();
   // The map is looked at from the front, and the room keeps still under it.
-  if(moved())await sitInFront(yaw-seat.turn,clamp(pitch-seat.tip+front().tip,-PI/2,PI/2));
+  if(moved())await glide(front(),yaw-seat.turn,clamp(pitch-seat.tip+front().tip,-PI/2,PI/2));
   if(!isChoosing())return;
   clearTimeout(settle);cancelAnimationFrame(raf);drawModel();return {yaw,pitch,stand:standMap}
  }
