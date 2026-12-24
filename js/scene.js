@@ -180,11 +180,9 @@ function shadow(points,strength){
  g.globalAlpha=strength*.4;if(low.length>2)shape(low.map(([x,z])=>[x*1.05,.4,z*1.05]),'#04140f');
  g.restore()
 }
-// 0: a model of the usual size … 1: a small one, which the scissors have to be kept away from.
-const small=radius=>clamp((50-radius)/16,0,1);
-// How much room the model has to leave at its side for the eraser and the scissors, and how many millimetres are seen on
-// either side of the middle, and from top to bottom, at least: next to a very small model there is still room for the mug.
-export const beside=radius=>lerp(23,31,small(radius)),LEAST=[46,70];
+// How much room the model has to leave at its side for the eraser, and how many millimetres are seen on either side of
+// the middle, and from top to bottom, at least: next to a very small model there is still room for the mug.
+export const BESIDE=23,LEAST=[46,70];
 // Scissors and a mug on the left and an eraser on the right. They are drawn on a sheet of their own, which is kept for
 // as long as they and the camera stay the same.
 // reach: how many millimetres of the desk can be seen on either side of the middle. sized: whether the eraser and the mug,
@@ -194,22 +192,20 @@ const layer=canvas(1);let layerOf='';
 function before(x,z,own,radius){const far=Math.hypot(x,z);return eye.turn!==0&&(eye.x*x+eye.z*z)/far>(radius+far-own)/2}
 function places({flat,radius,sheets,reach}){
  // Next to flat sheets they lie halfway to the edge of the picture.
- const little=eraser(),large=mug(),edge=sheets.width/2,gap=(reach-edge)/2,tight=clamp((radius+58-reach)/34,0,1);
+ const small=eraser(),large=mug(),edge=sheets.width/2,gap=(reach-edge)/2,tight=clamp((radius+58-reach)/34,0,1);
  // apart: 0 next to a model of the usual size … 1 next to a very small one. There the mug goes towards the window and to
  // the edge of the picture, which may cut it, with its lettering towards the model, so that it does not tower over it.
  // The eraser moves away a little too.
  const apart=clamp((46-radius)/24,0,1),deep=back=>1+back*W/2/(LENS*H*reach);
- const aside=lerp(-14,50,apart),r=deep(aside),near=clamp(reach*r-lerp(little.wide+6,9,apart),radius+little.wide+3,radius+little.wide+15+15*apart);
- const right=[lerp(near,edge+clamp(gap,little.wide+3,little.wide+40),flat),-lerp(aside,0,flat)];
+ // The handles of the scissors reach 32 mm to the right and end before the model begins, the more so next to a small one,
+ // which is seen from close by. The scissors are only there for the look: the edge of the picture may cut them.
+ const cut=[-lerp(radius+32+lerp(5,11,apart),edge+clamp(gap,29,60),flat),lerp(-30-22*tight,0,flat)];
+ const aside=lerp(-14,50,apart),r=deep(aside),near=clamp(reach*r-lerp(small.wide+6,9,apart),radius+small.wide+3,radius+small.wide+15+15*apart);
+ const right=[lerp(near,edge+clamp(gap,small.wide+3,small.wide+40),flat),-lerp(aside,0,flat)];
  // The mug stands farther back, behind the scissors, as close to the model as its lettering can be read. In a low picture,
  // on a phone, it does not go back as far: the buttons at the top would cover its lettering.
  const tall=clamp((H-260)/200,0,1),back=lerp(150,lerp(150,340,tall),apart),k=deep(back),left=[-lerp(clamp(reach*k-lerp(50,lerp(3,14,tall),apart),radius*k+14,radius*k+50+100*apart),edge+clamp(gap,large.wide+3,60),flat),-lerp(back,140,flat)];
- // Next to a small model, which is seen from close by, the scissors lie farther back, but in front of the mug, and their
- // handles, which reach 32 mm to the right and 60 mm to the front, end before the model begins. The less room there is
- // at the side, the farther back they lie: more of the desk is seen there.
- const clear=small(radius),far=lerp(150,200,clamp((radius+52-reach)/20,0,1)),behind=lerp(30+22*tight,Math.min(far,back-large.wide-72),clear);
- const cut=[-lerp(lerp(radius+37-14*tight,(radius+4)*deep(behind-40)+32,clear),edge+clamp(gap,29,60),flat),-lerp(behind,0,flat)];
- return {small:little,large,apart,cut,right,left}
+ return {small,large,apart,cut,right,left}
 }
 // Next to a very small model, the mug would stand in the computer: how far the computer moves aside for it.
 function makeWay({large,left:[x,z]},dz){
