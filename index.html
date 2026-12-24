@@ -44,6 +44,7 @@
 <link rel="modulepreload" href="js/earth.js">
 <link rel="modulepreload" href="js/editor.js">
 <link rel="modulepreload" href="js/export.js">
+<link rel="modulepreload" href="js/focus.js">
 <link rel="modulepreload" href="js/i18n/en.js">
 <link rel="modulepreload" href="js/language-picker.js">
 <link rel="modulepreload" href="js/option-pictures.js">
@@ -143,7 +144,7 @@
   </div>
   <button id="jpeg"></button>
   <button id="bracePDF" hidden></button>
-  <h2 data-t="print.dialog"></h2>
+  <h2 id="howToPrint" data-t="print.dialog"></h2>
   <dl class="settings">
    <div><dt data-t="paper"></dt><dd id="setPaper"></dd></div>
    <div><dt data-t="print.scale"></dt><dd><b id="percent"></b> <span data-t="print.actual"></span></dd></div>
@@ -190,11 +191,11 @@
   <button id="closer" class="icon" data-label="zoom.in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
  </div>
  </div>
- <div class="stage" id="stage"><canvas width="824" height="824" id="model" tabindex="0" role="application" data-label="view.drag"></canvas><canvas id="earth" aria-hidden="true" hidden></canvas><p class="tip up" id="tipDrag" role="status" hidden data-t="tip.drag"></p></div>
+ <div class="stage" id="stage"><canvas width="824" height="824" id="model" tabindex="0" role="application" data-label="view.drag" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown Plus - 0"></canvas><canvas id="earth" aria-hidden="true" hidden></canvas><p class="tip up" id="tipDrag" role="status" hidden data-t="tip.drag"></p></div>
  <canvas id="front" aria-hidden="true" hidden></canvas>
  <div class="pages" id="pages" hidden><div id="sheets"></div></div>
  <div class="bar">
-  <p id="measure"></p>
+  <p id="measure" role="status"></p>
   <div class="fold" id="movie">
    <p class="tip down" id="tipPlay" role="status" hidden data-t="tip.play"></p>
    <button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14l11-7Z"/></svg></button>
@@ -218,7 +219,7 @@
   <button id="editClose" class="icon" data-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="dbody">
   <div class="dphoto">
-   <canvas id="editCanvas" width="1536" height="768" tabindex="0" role="application" data-label="edit.canvas"></canvas>
+   <canvas id="editCanvas" width="1536" height="768" tabindex="0" role="application" aria-keyshortcuts="Enter" data-label="edit.canvas"></canvas>
    <span id="editBefore" class="flag" data-t="edit.original" hidden></span>
    <p id="editHint" class="tip" data-t="mask.hint" hidden></p>
    <p id="proofHint" class="tip" data-t="proof.hint" hidden></p>

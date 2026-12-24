@@ -3,6 +3,7 @@ import {ballMax} from './ball.js';
 import {makeTexture, sampler, toCanvas} from './draw.js';
 import {photoEditor} from './editor.js';
 import {exportPDF, exportPhotos} from './export.js';
+import {renew} from './focus.js';
 import {isolate, language, preferredLanguage, setLanguage, t} from './i18n.js';
 import {closeLanguages, isChoosing, setupLanguages, showCurrent} from './language-picker.js';
 import {drawOptionPictures} from './option-pictures.js';
@@ -19,7 +20,7 @@ import {sheet} from './sheet.js';
 import {counts, cutLetter, faceCount} from './solids.js';
 import {app, backOn, dims, formatName, isPoly, keyCount, leaves, pages, support} from './state.js';
 import {drawUnfold, drawUnwrap} from './unfold.js';
-import {DEG, PI, TAU, calm, canvas, cc, clamp, context, el, line, onRest, path, ss} from './util.js';
+import {DEG, PI, TAU, calm, canvas, cc, clamp, context, el, line, narrow, onRest, path, ss} from './util.js';
 import {drawSeamNumbers, projectBall, projectPaper, seeCore, viewOf} from './view3d.js';
 
 // The model stands on a desk in a room, and a photo that is chosen goes through the printer there.
@@ -144,7 +145,12 @@ async function glide(to,a,b){
  pauseMotion();
  if(!calm()&&ROOM&&!app.flat){
   turning=true;bound={yaw:a,pitch:b,seat:to};
-  if(!await during(450,k=>{const q=k*k*(3-2*k);seat={turn:turn+(to.turn-turn)*q,tip:tip+(to.tip-tip)*q};yaw=a+by*(1-q);pitch=lean+(b-lean)*q;drawModel()}))return;
+  if(!await during(450,k=>{
+   const q=k*k*(3-2*k);
+   seat={turn:turn+(to.turn-turn)*q,tip:tip+(to.tip-tip)*q};yaw=a+by*(1-q);pitch=lean+(b-lean)*q;
+   // Where a picture takes too long, it is drawn smaller until the reader has arrived.
+   drawModel(heavy)
+  }))return;
   turning=false;bound=null
  }
  seat=to;yaw=a;pitch=b;motionUI();refresh()
@@ -170,12 +176,14 @@ function standMap(view){
  if(!view&&goBack())return;
  if(ROOM&&!app.flat&&isPoly()){const css=model.offsetWidth||600;standInRoom(css*.474/app.net.radius,css)}
 }
+let heavy=false;
 function drawModel(fast=false,blank=false){
+ const since=performance.now();
  if(!app.progress)rest();
  const css=model.offsetWidth||600,close=clamp(view.z,1,3);
- const size=Math.round(fast?410*Math.min(close,2):app.progress>0?clamp(css*(playing?1:close),400,playing?676:1200):clamp(css*devicePixelRatio*close,500,close>1?1400:1100));
+ const size=Math.round(fast?410*Math.min(close,app.mode==='ball'?1.4:2):app.progress>0?clamp(css*(playing?1:close),400,playing?676:1200):clamp(css*devicePixelRatio*close,500,close>1?1400:1100));
  if(model.width!==size)model.width=model.height=size;
- const sample=sampler(close>1.5&&!fast&&!playing?app.source:app.smallSource,app.offset);let scale;
+ const fine=close>1.5&&!fast&&!playing,sample=sampler(fine?app.source:app.smallSource,app.offset);let scale;
  if(app.mode==='ball'){
   scale=size*.388/(app.diameter/2);
   if(app.progress>0)scale=drawUnwrap(model,app.ball,app.progress,yaw,pitch,sample,blank,spin)||scale;
@@ -183,10 +191,11 @@ function drawModel(fast=false,blank=false){
  }else if(app.progress>0)scale=drawUnfold(model,app.net,app.progress,yaw,pitch,sample,blank,spin,step==='build'?{region:guideRanges()[app.stage-1]}:null);
  else{
   scale=size*.474/app.net.radius;
-  projectPaper(model,yaw,pitch,sample,(fast?210:size*.5)*app.net.S/app.net.radius);
+  projectPaper(model,yaw,pitch,sample,(fast?210:size*.5)*app.net.S/app.net.radius,app.net,fine);
   if(app.cutaway)seeCore(model,yaw,pitch);
   else if(step==='build')drawSeamNumbers(model,yaw,pitch,guideRanges()[app.stage-1])
  }
+ if(!fast)heavy=performance.now()-since>45;
  // Behind a flat sheet the mat keeps the scale of the sheet.
  if(app.flat)return;
  stood=[scale*css/size,css];placeRoom()
@@ -312,6 +321,8 @@ function motionUI(){
  el('inside').hidden=app.flat||app.progress>0||support()!=='cross';press('inside',app.cutaway)
 }
 export function pauseMotion(){
+ // What moved was drawn small, and the bar below it may have another height now.
+ if(playing){clearTimeout(settle);settle=setTimeout(()=>{if(!playing&&!turning&&!drag&&app.net)refresh()},60)}
  run++;playing=turning=false;bound=null;
  if(film){if(app.progress){app.progress=0;homeView()}setFilm('');refresh(true)}
  if(printingNow){printingNow=false;refresh(true)}
@@ -351,16 +362,20 @@ async function playMotion(){
  if(roundTrip)goal=1;else if(app.progress===1)goal=0;
  begin();
  if(calm()){if(goal)spin=null;app.progress=goal;pauseMotion();refresh();return}
- if(!await moveTo(goal)||!roundTrip)return;
- playing=true;goal=0;motionUI();
- if(await during(600))await moveTo(0)
+ if(!await moveTo(goal))return;
+ if(roundTrip){
+  playing=true;goal=0;motionUI();
+  if(!await during(600)||!await moveTo(0))return
+ }
+ refresh()
 }
 // Tells the style sheet which part of the film is on, so that the buttons over it are out of the way.
 function setFilm(part){film=part;desk.dataset.film=part;el('skip').hidden=!part}
 // From the photo to the model on the desk. `start` holds the acts that come first.
 async function filmed(photo){
  if(calm())return true;
- el('tipDrag').hidden=true;begin();homeView();app.progress=1;goal=0;setFilm('pictures');motionUI();drawModel();
+ // A hand that still turns the old model lets go of it.
+ drag=null;el('tipDrag').hidden=true;begin();homeView();app.progress=1;goal=0;setFilm('pictures');motionUI();drawModel();
  const css=model.offsetWidth,perPixel=css/model.width,sheets=sheetPlan(),stage=el('stage');
  const scale=parseFloat(desk.style.getPropertyValue('--square'))/matSquare().mm,W=sheets.W*scale/perPixel,H=sheets.H*scale/perPixel;
  const images=sheets.places.map(([x,y])=>{
@@ -433,11 +448,11 @@ function drawShapes(){
   note.textContent=t('time',{n:minutes(m,app.nSheets>2&&m!=='ball'?counts[m]:Math.min(app.nSheets,2))});
   c.setAttribute('aria-hidden','true');label.append(input,c,name,note);return label
  });
- const box=el('shapes');box.replaceChildren(box.querySelector('legend'),...cards)
+ const box=el('shapes');renew(box,[box.querySelector('legend'),...cards])
 }
 function drawSizes(){
  const box=el('sizes').querySelector('div');
- box.replaceChildren(...plans.map(p=>{
+ renew(box,plans.map(p=>{
   const label=document.createElement('label'),input=document.createElement('input'),size=document.createElement('b'),note=document.createElement('small');
   input.type='radio';input.name='size';input.value=p.n;input.checked=p.n===app.nSheets;
   input.onchange=()=>{app.nSheets=p.n;app.page=0;sameView(update)};
@@ -448,7 +463,7 @@ function drawSizes(){
 function drawOrder(){
  el('orderBox').hidden=el('howPaper').hidden=!isPoly();el('howBall').hidden=isPoly();
  if(!isPoly())return;
- el('order').replaceChildren(...guideRanges().map((s,i)=>{
+ renew(el('order'),guideRanges().map((s,i)=>{
   const b=document.createElement('button'),range=document.createElement('span');
   range.textContent=rangeText(s);b.append(range);
   if(s.title){const part=document.createElement('small');part.textContent=s.title;b.append(part)}
@@ -469,6 +484,8 @@ function seamSummary(){
  // It pushes the sliders down, so it waits until they are let go.
  if(!tilting)el('turnFree').hidden=!app.canTurn
 }
+// The value of a slider as it is read aloud: with its unit.
+const tell=(input,out,text)=>{el(out).textContent=text;el(input).setAttribute('aria-valuetext',text)};
 export function updateControls(){
  const sphere=app.mode==='ball',fmt=formatName();
  for(const s of document.querySelectorAll('[data-panel]'))s.hidden=s.dataset.panel!==step;
@@ -486,7 +503,7 @@ export function updateControls(){
  // shape
  for(const i of document.querySelectorAll('input[name=shape]'))i.checked=i.value===app.mode;
  el('format').value=other?'other':app.format;el('otherRow').hidden=!other;el('otherPaper').value=other?other.where+':'+other.id:'';el('sizes').hidden=sphere;el('ballSetting').hidden=!sphere;
- el('diameter').max=ballMax(app.format);el('diameter').value=app.diameter;el('dText').textContent=length(app.diameter);
+ el('diameter').max=ballMax(app.format);el('diameter').value=app.diameter;tell('diameter','dText',length(app.diameter));
  for(const b of el('ballSizes').children){b.hidden=+b.dataset.value>ballMax(app.format);b.setAttribute('aria-pressed',String(+b.dataset.value===app.diameter))}
  el('paperThick').hidden=sphere||isPhotoPaper(app.format);el('paperThick').textContent=t('paper.thick',{weight:isolate(firmPaper())});
  el('ballSheets').textContent=sphere?t('sheets',{n:leaves()}):'';
@@ -494,7 +511,7 @@ export function updateControls(){
  el('setPaper').textContent=t('print.landscape',{paper:fmt});
  el('setDuplex').hidden=!backOn();el('setBorderless').hidden=!isPhotoPaper(app.format);
  el('pdf').textContent=t(app.demo?'print.samplePDF':'print.pdf');el('jpeg').textContent=t(pages()>1?'print.zip':'print.jpeg');
- el('tab').value=app.tabWidth;el('tabValue').textContent=length(app.tabWidth,{digits:1,fine:2});
+ el('tab').value=app.tabWidth;tell('tab','tabValue',length(app.tabWidth,{digits:1,fine:2}));
  el('foldRow').hidden=sphere;choose('fold',app.fold);choose('cutLine',app.hideCut?'none':'normal');
  el('withGuide').checked=app.withGuide;el('guideLabel').textContent=t('print.guide',{n:t('sheets',{n:keyCount()}).replaceAll(' ','\u00a0')});
  el('backInk').checked=app.backInk;el('core').checked=app.core;
@@ -505,7 +522,9 @@ export function updateControls(){
  el('braceTab').hidden=!app.core;el('stage').hidden=app.flat;el('pages').hidden=!app.flat;
  el('movie').hidden=app.flat;zoomUI();
  if(!app.flat)el('pager').hidden=true;
- el('measure').textContent=t(sphere?'diameter':'size')+' '+isolate(length(sphere?app.diameter:app.net.height))+'　'+isolate(fmt)+'　'+t('sheets',{n:leaves()});
+ // Read aloud when it changes, and only then.
+ const now=t(sphere?'diameter':'size')+' '+isolate(length(sphere?app.diameter:app.net.height))+'　'+isolate(fmt)+'　'+t('sheets',{n:leaves()});
+ if(el('measure').textContent!==now)el('measure').textContent=now;
  // next step
  const next={photo:'shape',shape:'print',print:'build'}[step];
  el('forward').parentElement.hidden=!next||step==='photo'&&app.demo;el('pdf').hidden=step!=='print';
@@ -528,9 +547,12 @@ function show(flat,keys=false,braces=false){
 // Each step shows the view that belongs to it. The other views stay one press away.
 function goTo(next){
  if(app.busy||next===step||!app.net)return;
+ const onward=document.activeElement===el('forward');
  step=next;sized||=next==='shape';app.stage=0;el('saveStatus').textContent=el('keyStatus').textContent='';
  sameView(()=>show(next==='print'));el('panel').scrollTop=0;
- if(matchMedia('(max-width:900px)').matches)scrollTo({top:0,behavior:calm()?'auto':'smooth'})
+ if(narrow())scrollTo({top:0,behavior:calm()?'auto':'smooth'});
+ // After the last step there is no way onward, and the keyboard goes to the name of the step.
+ if(onward&&el('forward').parentElement.hidden)document.querySelector('.steps [aria-current]').focus({preventScroll:true})
 }
 function setMode(next){
  if(next===app.mode||app.busy)return;
@@ -560,7 +582,12 @@ async function save(kind,status){
    paperCode(app.printBraces&&app.brace.format||app.format),{keys:'assembly',core:'core'}[kind],app.demo&&kind!=='core'?'sample':'']
    .filter(Boolean).join('-')+(kind==='jpg'?(pages()>1?'.zip':'.jpg'):'.pdf');
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
-  status.textContent=t('print.saved')
+  status.textContent=t('print.saved');
+  // What matters most when it is printed comes into sight now, as it stands far below the button.
+  if(kind==='pdf'||kind==='core'){
+   status.textContent+=' '+t('print.remember',{percent:isolate(percent(1))});
+   el('howToPrint').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})
+  }
  }catch(e){console.error(e);status.textContent=t('error.save')}
  finally{app.printKeys=app.printBraces=app.busy=false;document.body.classList.remove('busy')}
 }
@@ -573,8 +600,20 @@ for(const e of ['dragenter','dragover'])document.addEventListener(e,v=>{v.preven
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dropping')});
 document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dropping');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])});
 const stripAt=e=>{const r=strip.getBoundingClientRect();align(((e.clientX-r.left)/r.width-.5)*360)};
-strip.onpointerdown=e=>{strip.setPointerCapture(e.pointerId);stripAt(e)};
-strip.onpointermove=e=>{if(strip.hasPointerCapture(e.pointerId))stripAt(e)};
+// A finger on the photo may only want to scroll the page. The front goes along once it moves sideways, or to where it taps.
+let touched=null;
+strip.onpointerdown=e=>{strip.setPointerCapture(e.pointerId);if(e.pointerType==='mouse')stripAt(e);else touched={x:e.clientX,y:e.clientY}};
+strip.onpointermove=e=>{
+ if(!strip.hasPointerCapture(e.pointerId))return;
+ if(touched){
+  const dx=Math.abs(e.clientX-touched.x),dy=Math.abs(e.clientY-touched.y);
+  if(dx<8||dx<dy)return;
+  touched=null
+ }
+ stripAt(e)
+};
+strip.onpointerup=e=>{if(touched)stripAt(e);touched=null};
+strip.onpointercancel=()=>{touched=null};
 strip.onkeydown=e=>{
  const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-15,PageUp:15}[e.key];
  if(d){e.preventDefault();align((app.anchorAngle+d+540)%360-180)}
@@ -630,7 +669,7 @@ const flip=by=>{app.page=(shownCount()+app.page+by)%shownCount();refresh()};
 el('prev').onclick=()=>flip(-1);el('next').onclick=()=>flip(1);
 el('closer').onclick=()=>zoomBy(1.4);el('farther').onclick=()=>zoomBy(1/1.4);el('wholeView').onclick=zoomBack;
 // In a narrow window the wheel scrolls the page.
-const scrolls=()=>!matchMedia('(max-width:900px)').matches;
+const scrolls=()=>!narrow();
 pinchZoom(el('stage'),el('stage'),{scale:()=>aim.z,zoom:zoomModel,pan:(x,y)=>aimAt(aim.z,aim.x-x*el('stage').offsetWidth,aim.y-y*el('stage').offsetHeight),cancel(){drag=null},scrolls});
 pinchZoom(el('sheets'),el('sheets'),{scale:()=>paperZoom,zoom:zoomSheet,pan(x,y){const box=el('sheets');box.scrollLeft+=x*box.offsetWidth;box.scrollTop+=y*box.offsetHeight},cancel(){},scrolls});
 // The ball stands on its ring, so it only turns sideways.
@@ -660,7 +699,9 @@ model.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return;
  const speed=3.2/(drag.around?model.offsetWidth:model.getBoundingClientRect().width);
  if(drag.around){sitAt(seat.turn-(e.clientX-drag.x)*speed,seat.tip+(e.clientY-drag.y)*speed);drag.x=e.clientX;drag.y=e.clientY;refresh(true);return}
- turnTo(drag.a-(e.clientX-drag.x)*speed,drag.b+(e.clientY-drag.y)*speed);refresh(true)
+ // Step by step, as the zoom may change on the way.
+ drag.a-=(e.clientX-drag.x)*speed;drag.b+=(e.clientY-drag.y)*speed;drag.x=e.clientX;drag.y=e.clientY;
+ turnTo(drag.a,drag.b);refresh(true)
 };
 model.onlostpointercapture=()=>{drag=null;motionUI();refresh()};
 model.onblur=()=>model.classList.remove('held');

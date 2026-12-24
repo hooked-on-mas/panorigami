@@ -10,14 +10,20 @@ const box=el('sent'),records=window.sentRecords||[],has=(...names)=>names.find(n
 const list=parts=>parts.filter(Boolean).join({ja:'、','zh-Hans':'、','zh-Hant':'、',ar:'، '}[language]||', ');
 const host=url=>{try{return new URL(url).host}catch{return url}};
 const tongue=code=>{try{return new Intl.DisplayNames(language,{type:'language'}).of(code)}catch{return code}};
-const EVENTS=['page_view','scroll','click','user_engagement'];
+const EVENTS=['page_view','click','user_engagement'];
+const event=r=>(EVENTS.includes(r.en)?t('did.'+r.en):r.en)+(r['ep.link_url']?' '+isolate('('+host(r['ep.link_url'])+')'):'');
+// "Google Chrome;143.0.7499.110|Chromium;…": the full version of the browser, where it tells one.
+const version=(list='',name)=>decodeURIComponent(list).split('|').map(b=>b.split(';')).find(([n])=>n.includes(name))?.[1]||'';
 function rows(first){
- const system=has('iPhone','iPad','Android','Windows','Mac','CrOS','Linux'),known={CrOS:'ChromeOS'},browser={Edg:'Edge',FxiOS:'Firefox',CriOS:'Chrome'},name=has('Edg','Firefox','FxiOS','Chrome','CriOS','Safari');
+ const system=has('iPhone','iPad','Android','Windows','Mac','CrOS','Linux'),known={CrOS:'ChromeOS'},browser={Edg:'Edge',FxiOS:'Firefox',CriOS:'Chrome'},tag=has('Edg','Firefox','FxiOS','Chrome','CriOS','Safari'),name=browser[tag]||tag;
+ // Windows 11 calls itself 13 or higher here.
+ const release=first.uap==='Windows'&&first.uapv?parseInt(first.uapv)>=13?'11':'10':first.uapv||'',more=[first.uam,[first.uaa,first.uab].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+ const full=version(first.uafvl,name)||navigator.userAgent.match(new RegExp((tag==='Safari'?'Version':tag)+'\\/([\\d.]+)'))?.[1]||'';
  return [
-  ['sent.page',first.dt],
-  ['sent.did',list([...new Set(records.map(r=>EVENTS.includes(r.en)?t('did.'+r.en):r.en))])],
+  ['sent.page',[first.dt,first.dl?.replace(/^https?:\/\//,'')].filter(Boolean).join('\n')],
+  ['sent.did',list([...new Set(records.map(event))])],
   ['sent.from',first.dr?host(first.dr):t('sent.direct')],
-  ['sent.device',list([(known[system]||system||'')+(first.uam?' ('+first.uam+')':''),browser[name]||name])],
+  ['sent.device',list([[known[system]||system,release,more&&'('+more+')'].filter(Boolean).join(' '),[name,full].filter(Boolean).join(' ')].map(v=>v&&isolate(v)))],
   ['sent.screen',list([isolate((first.sr||'').replace('x','×')),first.ul&&tongue(first.ul)])],
   ['sent.place',t('sent.city')],
   ['sent.cookie',first.cid]
@@ -43,7 +49,7 @@ function draw(){
  ['sentAmount','photoAmount'].forEach((id,i)=>{
   const kb=sizes[i]/1024;
   el(id).querySelector('i').style.width=Math.max(.4,sizes[i]/most*100)+'%';
-  el(id).querySelector('b').textContent=isolate(number(kb,kb<10?1:0)+' KB')
+  el(id).querySelector('b').textContent=isolate(number(kb,kb<10?1:0)+' '+({fr:'Ko',ru:'КБ'}[language]||'KB'))
  })
 }
 export function setupSent(){

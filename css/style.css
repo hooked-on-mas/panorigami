@@ -51,7 +51,7 @@ button.set::before{content:"";display:inline-block;width:.9em;height:.5em;margin
 .icon{display:inline-grid;place-items:center;width:44px;padding:0;font-size:20px}
 .icon svg,.fold svg,.pager svg{width:22px;height:22px;display:block}
 select{padding:0 10px;max-width:100%}
-input[type=range]{width:100%;min-width:0;height:32px;margin:0;accent-color:var(--ink);cursor:pointer}
+input[type=range]{width:100%;min-width:0;height:32px;margin:0;accent-color:var(--ink);cursor:pointer;touch-action:pan-y}
 input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
 /* Still in the page, so that screen readers notice when a message appears */
 .alert:empty,#spStatus:empty,#editStatus:empty{position:absolute}
@@ -68,8 +68,8 @@ details[open]>summary::before{transform:rotate(45deg)}
 .tip.down{inset-inline-start:0;bottom:calc(100% + 14px)}
 .tip.down::after{top:100%;inset-inline-start:12px;border-top-color:#fff}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.slider{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.2em;align-items:center;gap:10px;min-height:44px}
-.slider output{text-align:end;font-variant-numeric:tabular-nums}
+.slider{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px}
+.slider output{min-width:4.2em;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .field{display:grid;grid-template-columns:7.2em minmax(0,1fr);align-items:center;gap:10px;min-height:52px}
 #otherRow select{grid-column:1/3}
 .check{display:flex;gap:10px;padding:10px 0;cursor:pointer}
@@ -110,9 +110,9 @@ p,small,figcaption{text-wrap:pretty}
 #lead{font-weight:700;line-height:1.6;text-wrap:balance}
 .photo{position:relative;background:var(--wash)}
 .photo canvas{width:100%;height:auto;aspect-ratio:2;touch-action:pan-y;cursor:ew-resize}
-.flow{display:flex;align-items:center;justify-content:space-between;margin:0;padding:4px 0;list-style:none}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:21px;margin:0;padding:4px 0;list-style:none}
 .flow li{position:relative;display:grid;justify-items:center;grid-template-rows:84px auto;align-items:center;gap:4px;font-size:14px;font-weight:700;line-height:1.35;text-align:center}
-.flow li+li::before{content:"";position:absolute;inset-inline-start:-15px;top:36px;border:solid transparent;border-width:7px 0 7px 9px;border-left-color:var(--ink)}
+.flow li+li::before{content:"";position:absolute;inset-inline-start:-16px;top:36px;border:solid transparent;border-width:7px 0 7px 9px;border-left-color:var(--ink)}
 .flow canvas{box-shadow:0 0 0 1px var(--line)}
 #flow0{width:104px}
 #flow1{width:96px}
@@ -254,9 +254,11 @@ body:not(.choosing) #earth{pointer-events:none}
 .unit i{width:var(--mark);height:6px;border:solid #fff;border-width:0 1.5px 1.5px}
 .busy{cursor:progress}
 .busy button{pointer-events:none}
-.desk :focus-visible{outline-color:var(--yellow)}
+/* A dark edge on both sides, as the wall behind the buttons is as light as the yellow */
+.desk :focus-visible{outline-color:var(--yellow);box-shadow:0 0 0 7px var(--ink)}
+.views button:focus-visible,.units button:focus-visible{position:relative;z-index:1}
 /* No frame around the model while a mouse or a finger turns it */
-#model.held{outline:none}
+#model.held{outline:none;box-shadow:none}
 
 /* Photo dialogs */
 dialog{width:min(1240px,100vw - 32px);height:min(860px,100dvh - 32px);max-width:none;max-height:none;padding:0;border:0;border-radius:var(--r);color:inherit;background:var(--paper)}
@@ -266,7 +268,8 @@ dialog::backdrop{background:#0f1f1bb3}
 .dhead h2{font-size:18px;line-height:1.4}
 .dhead .icon{border:0}
 .dbody{display:grid;grid-template-columns:minmax(0,1fr) 352px;min-height:0}
-.dphoto{padding:16px 20px;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+/* In a low window the photo is smaller, so that the tools below it stay in sight. */
+.dphoto{padding:16px 20px;overflow:auto;display:grid;grid-template-columns:minmax(0,max(320px,(min(100dvh,892px) - 268px)*2));justify-content:center;gap:12px;align-content:start}
 .dphoto canvas{width:100%;height:auto;aspect-ratio:2;touch-action:none;background:var(--wash)}
 .dtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .zoom{display:flex;align-items:center}
@@ -359,7 +362,7 @@ dialog::backdrop{background:#0f1f1bb3}
 .went{background:var(--yellow)}
 .kept{background:#2f5d52;color:#fff}
 .went dl{display:grid;grid-template-columns:fit-content(45%) minmax(0,1fr);gap:6px 16px}
-.went dd{font-weight:700;overflow-wrap:anywhere}
+.went dd{font-weight:700;overflow-wrap:anywhere;white-space:pre-line}
 .kept ul{list-style:none;font-weight:700}
 .kept li{position:relative;padding-block:3px;padding-inline-start:30px}
 .kept li::before{content:"";position:absolute;inset-inline-start:2px;top:.55em;width:16px;height:16px;background:linear-gradient(45deg,#0000 42%,var(--yellow) 42% 58%,#0000 58%),linear-gradient(-45deg,#0000 42%,var(--yellow) 42% 58%,#0000 58%)}
@@ -398,8 +401,10 @@ dialog::backdrop{background:#0f1f1bb3}
 [dir=rtl] summary::before{transform:rotate(135deg)}
 [dir=rtl] details[open]>summary::before{transform:rotate(45deg)}
 
-/* Phones and narrow windows */
-@media (max-width:900px){
+/* Phones and narrow windows: one column. js/util.js has the same condition. */
+@media (max-width:559px),(max-width:900px) and (min-height:501px){
+ /* What the keyboard reaches must not end up behind the bars that stay at the top and the bottom. */
+ html{scroll-padding-block:70px 92px}
  body{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:visible}
  .head{padding:8px 16px}
  .desk{order:1;height:44svh;min-height:300px}
@@ -425,9 +430,52 @@ dialog::backdrop{background:#0f1f1bb3}
  .units .tabs button{min-height:32px}
  .zoomer button{width:38px;min-height:38px}
  .tip{max-width:92vw;padding:7px 11px;font-size:14px}
- .room .tip.up{bottom:-8px}
+ .room .tip.up{bottom:2px}
  .bar{padding:6px 10px;min-height:56px;gap:6px 10px;font-size:14px}
  .shapes{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+}
+/* A phone that lies on its side, or a page that is enlarged a lot: two columns, with less around everything */
+@media (min-width:560px) and (max-height:500px){
+ body{grid-template-columns:minmax(290px,40%) minmax(0,1fr)}
+ .head{padding:5px 12px 3px}
+ h1{font-size:14px}
+ #lang{min-height:36px;padding:2px 8px;font-size:13px}
+ .steps{padding:0 12px}
+ .steps button{min-height:0;padding:3px 2px 2px;gap:1px;font-size:12px;line-height:1.3;border-bottom-width:3px}
+ .steps b{width:21px;height:21px;font-size:12px}
+ .panel{padding:12px}
+ .foot{padding:7px 12px;gap:6px}
+ .foot button{min-height:38px;padding:5px 6px}
+ [data-step=print] .foot{grid-template-columns:1fr 1fr}
+ #saveStatus{grid-column:1/-1;font-size:14px;line-height:1.45}
+ .languages{padding:10px 12px;grid-auto-rows:minmax(44px,auto)}
+ .languages button{font-size:14px;padding:4px 10px}
+ .spoken{padding:5px 12px;min-height:52px;font-size:14px}
+ #where b{font-size:18px}
+ .top{padding:7px 10px}
+ .views button,.zoomer button{min-height:36px;padding-block:4px;font-size:14px}
+ .views button{padding-inline:10px}
+ .zoomer button{width:36px}
+ .stage,.pages{padding:0 10px}
+ .room .stage{z-index:2}
+ .room .bar:has(#tipPlay:not([hidden])){z-index:3}
+ .bar{padding:5px 10px;min-height:48px;gap:4px 10px;font-size:14px}
+ .bar button{min-height:36px}
+ .bar #measure,.units{order:1}
+ .units .tabs button{min-height:30px}
+ .tip{padding:6px 11px;font-size:14px;line-height:1.4}
+ .room .tip.up{bottom:2px;max-width:calc(100% - 16px)}
+ .shapes canvas{width:68px;height:68px}
+ .flow{gap:20px}
+ .flow li{font-size:12.5px}
+ #flow0{width:82px}
+ #flow1{width:76px}
+ #flow2{width:66px}
+ .line-row{grid-template-columns:5.6em minmax(0,1fr)}
+ .slider{grid-template-columns:5.6em minmax(0,1fr) auto}
+ .panel .tabs button{padding-inline:4px;font-size:14px}
+}
+@media (max-width:900px){
  dialog{width:100%;height:100dvh;border-radius:0}
  #sent{width:100%;height:fit-content;max-height:100dvh}
  .scroller{grid-template-columns:minmax(0,1fr)}
@@ -440,7 +488,7 @@ dialog::backdrop{background:#0f1f1bb3}
 /* Upright: the photo stays in sight above its controls */
 @media (max-width:900px) and (orientation:portrait){
  .dbody{display:block;overflow:auto}
- .dphoto{padding:8px 16px;gap:8px;overflow:visible;position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}
+ .dphoto{padding:8px 16px;gap:8px;grid-template-columns:minmax(0,1fr);overflow:visible;position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}
  .dside{border-inline-start:0;overflow:visible}
  .dside .looks{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
@@ -472,4 +520,18 @@ dialog::backdrop{background:#0f1f1bb3}
  h1{font-size:16px}
  #lang{padding:4px 7px;gap:5px}
 }
+@media (max-width:360px){
+ #flow0{width:88px}
+ #flow1{width:81px}
+ #flow2{width:72px}
+}
 @media (max-width:340px){h1{font-size:14px}}
+/* Colours chosen in the system: what is picked must still show, and the sliders need the system's own look. */
+@media (forced-colors:active){
+ [aria-pressed=true],.steps [aria-current] b,.languages .on{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+ .steps [aria-current]{border-bottom-color:Highlight}
+ .shapes label:has(:checked),.sizes label:has(:checked){outline:3px solid Highlight;outline-offset:-3px}
+ .shapes label:has(:focus-visible),.sizes label:has(:focus-visible){outline:3px solid CanvasText;outline-offset:2px}
+ .dside input[type=range]{appearance:auto}
+ .dside input::-webkit-slider-thumb{appearance:auto}
+}

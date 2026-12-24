@@ -19,15 +19,15 @@ paper:'Бумага',size:'Высота',diameter:'Диаметр шара',ball
 'count':'Посещения этой страницы подсчитываются с помощью Google Аналитики и файлов cookie.','count.google':'Как Google использует эти данные',
 'sent.open':'Посмотреть, что отправлено','sent.title':'Что отправлено в Google','sent.yes':'Отправлено','sent.no':'Не отправлено','sent.none':'Ни одной записи ещё не отправлено.',
 'sent.page':'Страница','sent.did':'Действия','sent.from':'Откуда вы пришли','sent.device':'Устройство','sent.screen':'Экран и язык','sent.place':'Примерное местоположение','sent.cookie':'Номер cookie',
-'sent.direct':'Открыто напрямую','sent.city':'С точностью примерно до города','did.page_view':'Открытие страницы','did.scroll':'Прокрутка до конца','did.click':'Нажатие на ссылку','did.user_engagement':'Время на странице',
-'kept.photo':'Ваше фото','kept.sheet':'Ваша развёртка','kept.name':'Имя файла с фото','kept.address':'Адрес','kept.gps':'Точное местоположение (GPS)','kept.person':'Имя, адрес эл. почты',
-'sent.amount':'Объём отправленного','sent.note':'Google определяет местоположение по IP-адресу подключения. После этого IP-адрес удаляется. Номер cookie показывает только, вернулся ли тот же посетитель. Имя по нему узнать нельзя.',
+'sent.direct':'Открыто напрямую','sent.city':'С точностью примерно до города','did.page_view':'Открытие страницы','did.click':'Нажатие на ссылку','did.user_engagement':'Время на странице',
+'kept.photo':'Ваше фото','kept.sheet':'Ваша развёртка','kept.name':'Имя файла с фото','kept.address':'Домашний адрес','kept.gps':'Точное местоположение (GPS)','kept.person':'Имя, адрес эл. почты',
+'sent.amount':'Объём отправленного','sent.note':'Google определяет местоположение по IP-адресу подключения и, по словам компании, затем удаляет этот адрес. Номер cookie показывает, вернулся ли тот же посетитель. Имя по нему узнать нельзя. Также отправляются число посещений и время, проведённое на странице.',
 'photo.private':'Фото остаётся на {device} и никуда не отправляется.',
 'device.computer':'этом компьютере','device.phone':'этом телефоне','device.tablet':'этом планшете',
 'photo.small':'Изображение маленькое, на печати оно будет нечётким. Если есть оригинал в полном размере, выберите его.',
 'photo.loading':'Фото открывается',
 
-'paper.plain':'Обычные форматы','paper.photo':'Форматы фото','paper.others':'Другие размеры','paper.legal':'Legal','paper.tabloid':'Tabloid','unit.in':'{n} дюймов','unit.cm':'{n} см','paper.choose':'Выберите по стране','region.most':'Большинство стран','paper.letter':'Letter','paper.thick':'Лучше плотная бумага ({weight}). Офисная легко сминается.','paper.weight':'160–200 г/м²','paper.post':'Открытка (Hagaki)','print.borderless':'Без полей','print.off':'Выкл.','print.flipChrome':'В Chrome: «Переплет по короткому краю»','paper.sq':'Квадрат',
+'paper.plain':'Обычные форматы','paper.photo':'Форматы фото','paper.others':'Другие размеры','paper.legal':'Legal','paper.tabloid':'Tabloid','unit.in':'{n} дюйм.','unit.cm':'{n} см','paper.choose':'Выберите по стране','region.most':'Большинство стран','paper.letter':'Letter','paper.thick':'Лучше плотная бумага ({weight}). Офисная легко сминается.','paper.weight':'160–200 г/м²','paper.post':'Открытка (Hagaki)','print.borderless':'Без полей','print.off':'Выкл.','print.flipChrome':'В Chrome: «Переплет по короткому краю»','paper.sq':'Квадрат',
 
 'next.sample':'Попробовать на примере','next.shape':'Выбрать форму','next.print':'Напечатать эту форму','next.build':'Как собрать глобус',
 
@@ -35,7 +35,7 @@ paper:'Бумага',size:'Высота',diameter:'Диаметр шара',ball
 'print.ruler':'Измерьте линейкой шкалу на распечатке. Если её длина {length}, размер верный.',
 'print.landscape':'{paper}, альбомная',
 'print.samplePDF':'Сохранить PDF-пример','print.pdf':'Сохранить в PDF','print.guide':'Добавить в PDF схему сборки ({n})','print.jpeg':'Сохранить в JPEG','print.zip':'Сохранить в JPEG (ZIP)',
-'print.working':'Файл создаётся','print.saved':'Сохранено.',
+'print.working':'Файл создаётся','print.saved':'Сохранено.','print.remember':'При печати выберите масштаб {percent}.',
 
 'lines.tab':'Клапан для клея','lines.fold':'Линии сгиба','lines.cut':'Линии разреза','lines.normal':'Обычные','lines.faint':'Бледные','lines.none':'Нет',
 'lines.back':'Скрыть белые щели на стыках',

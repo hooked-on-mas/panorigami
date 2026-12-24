@@ -43,17 +43,18 @@ export function pickUnit(unit){picked=unit;try{localStorage.setItem('unit',unit)
 export const unitNames=()=>language==='ru'?['см','дюймы']:['cm','inch'];
 // Units are not translated, except in Russian, which writes them in its own letters.
 export const mm=()=>language==='ru'?'мм':'mm';
+const inch=()=>language==='ru'?'дюйм.':'in';
 // "77 mm", or "3.0 in" in the US. `both` adds the millimetres there.
 export function length(v,{both=false,digits=0,fine=1}={}){
  const metric=number(v,digits,digits)+' '+mm();
- return inches()?number(v/25.4,fine,fine)+' in'+(both?' ('+metric+')':''):metric
+ return inches()?number(v/25.4,fine,fine)+' '+inch()+(both?' ('+metric+')':''):metric
 }
 // The line on every sheet that shows whether it was printed at its true size, and the squares of the mat.
-export const checkLine=()=>inches()?{mm:50.8,parts:8,label:'2 in'}:{mm:50,parts:5,label:'50 '+mm()};
+export const checkLine=()=>inches()?{mm:50.8,parts:8,label:'2 '+inch()}:{mm:50,parts:5,label:'50 '+mm()};
 export const matSquare=()=>inches()?{mm:12.7,bold:2}:{mm:10,bold:5};
 // The longest round length that is not wider than `most` pixels, for the mark that tells how large things are shown.
 export function scaleMark(pxPerMm,most){
- const steps=inches()?[[1/8,'1/8'],[1/4,'1/4'],[1/2,'1/2'],[1,'1'],[2,'2'],[5,'5']].map(([n,s])=>[n*25.4,s+' in']):
+ const steps=inches()?[[1/8,'1/8'],[1/4,'1/4'],[1/2,'1/2'],[1,'1'],[2,'2'],[5,'5']].map(([n,s])=>[n*25.4,s+' '+inch()]):
   [[1,1],[2,2],[5,5]].map(([n,s])=>[n,s+' '+mm()]).concat([1,2,5,10].map(n=>[n*10,n+(language==='ru'?' см':' cm')]));
  const fits=steps.filter(([n])=>n*pxPerMm<=most);return fits.at(-1)||steps[0]
 }

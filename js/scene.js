@@ -135,13 +135,14 @@ function desk(back,sheets){
   g.strokeStyle=bold?'#ffffff40':'#ffffff1f';g.lineWidth=1;g.stroke()
  }
 }
-const SCREEN={x0:-446,x1:-154,far:[186,-452],near:[36,-428]};
-function laptop(photo,dz){
- const {x0,x1,far,near}=SCREEN,shift=([y,z])=>[y,z+dz];
- shape(floor(-466,-126,-440+dz,-200+dz),'#0003');
- block(-460,-140,0,11,-430+dz,-212+dz,'#a9adaa','#cfd2cf','#b9bdba');
- shape(floor(-440,-160,-400+dz,-310+dz,11.2),'#33383a');shape(floor(-340,-260,-292+dz,-232+dz,11.2),'#bcc0bd');
- shape([[-460,214,-458+dz],[-140,214,-458+dz],[-140,11,-424+dz],[-460,11,-424+dz]],'#1d1d1b');
+const SCREEN={x0:-446,x1:-154,far:[186,-452],near:[36,-428]},LAPTOP={x0:-460,x1:-140,front:-212};
+// dx: how far it has been moved aside for the mug.
+function laptop(photo,dz,dx){
+ const {far,near}=SCREEN,x0=SCREEN.x0+dx,x1=SCREEN.x1+dx,shift=([y,z])=>[y,z+dz],a=LAPTOP.x0+dx,b=LAPTOP.x1+dx;
+ shape(floor(a-6,b+14,-440+dz,-200+dz),'#0003');
+ block(a,b,0,11,-430+dz,LAPTOP.front+dz,'#a9adaa','#cfd2cf','#b9bdba');
+ shape(floor(a+20,b-20,-400+dz,-310+dz,11.2),'#33383a');shape(floor(a+120,b-120,-292+dz,-232+dz,11.2),'#bcc0bd');
+ shape([[a,214,-458+dz],[b,214,-458+dz],[b,11,-424+dz],[a,11,-424+dz]],'#1d1d1b');
  if(photo&&eye.turn){
   g.save();path(g,seen([[x0,...shift(far)],[x1,...shift(far)],[x1,...shift(near)],[x0,...shift(near)]]));g.clip();
   pictureAside(photo,(u,v)=>[lerp(x0,x1,u),...shift(far.map((a,i)=>lerp(a,near[i],v)))],10,6);g.restore()
@@ -189,7 +190,7 @@ export const BESIDE=23,LEAST=[46,70];
 const layer=canvas(1);let layerOf='';
 // Whether one of them is nearer to the reader than the model: the reader is on its side of the gap between the two.
 function before(x,z,own,radius){const far=Math.hypot(x,z);return eye.turn!==0&&(eye.x*x+eye.z*z)/far>(radius+far-own)/2}
-function things({flat,radius,sheets,reach,sized}){
+function places({flat,radius,sheets,reach}){
  // Next to flat sheets they lie halfway to the edge of the picture.
  const small=eraser(),large=mug(),edge=sheets.width/2,gap=(reach-edge)/2,tight=clamp((radius+58-reach)/34,0,1);
  // apart: 0 next to a model of the usual size … 1 next to a very small one. There the mug goes towards the window and to
@@ -202,6 +203,14 @@ function things({flat,radius,sheets,reach,sized}){
  // The mug stands farther back, behind the scissors, as close to the model as its lettering can be read. In a low picture,
  // on a phone, it does not go back as far: the buttons at the top would cover its lettering.
  const tall=clamp((H-260)/200,0,1),back=lerp(150,lerp(150,340,tall),apart),k=deep(back),left=[-lerp(clamp(reach*k-lerp(50,lerp(3,14,tall),apart),radius*k+14,radius*k+50+100*apart),edge+clamp(gap,large.wide+3,60),flat),-lerp(back,140,flat)];
+ return {small,large,apart,cut,right,left}
+}
+// Next to a very small model, the mug would stand in the computer: how far the computer moves aside for it.
+function makeWay({large,left:[x,z]},dz){
+ const near=Math.max(0,z-LAPTOP.front-dz),r=large.wide+4;
+ return near<r?Math.min(0,x-Math.sqrt(r*r-near*near)-LAPTOP.x1):0
+}
+function things({flat,radius,sized},{small,large,apart,cut,right,left}){
  const all=[{parts:scissors,at:cut,own:24}];
  if(sized)all.push({parts:small.parts,at:right,own:small.wide,thing:small},{parts:large.parts,at:left,own:large.wide,thing:{...large,turn:-.42*apart*(1-flat)}});
  for(const one of all)one.near=before(...one.at,one.own,radius);
@@ -222,12 +231,12 @@ function things({flat,radius,sheets,reach,sized}){
 }
 // flat: 0 with the model standing on the mat … 1 with its sheets lying there, for which things move aside.
 function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,reach=Infinity,sized=false}){
- const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110);
+ const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110),stand=places({flat,radius,sheets,reach}),dx=sized?makeWay(stand,dz):0;
  wall(BACK+dz);desk(BACK+dz);
  // The printer is on the right and the computer on the left: the one on the reader's side comes last.
- if(eye.turn>0){laptop(photo,dz);printer(wide,dz,on)}else{printer(wide,dz,on);laptop(photo,dz)}
+ if(eye.turn>0){laptop(photo,dz,dx);printer(wide,dz,on)}else{printer(wide,dz,on);laptop(photo,dz,dx)}
  shadow(points,lights*(1-part(flat,0,.45)));
- things({flat,radius,sheets,reach,sized})
+ things({flat,radius,sized},stand)
 }
 // The room as it is behind the model. `at` tells where on the page the model is and how it stands.
 export function drawRoom(at,rest){

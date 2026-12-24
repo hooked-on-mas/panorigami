@@ -1,4 +1,5 @@
 import {label} from './draw.js';
+import {language} from './i18n.js';
 import {inches, number, unitNames} from './region.js';
 import {cc, clamp, PI, ss, TAU} from './util.js';
 
@@ -108,17 +109,19 @@ export const scissors=finished([...[-1,1].map((side,i)=>{
 // An eraser and a mug tell the size: they are as high as they say, in the unit that is shown.
 // wide: how far one reaches from its middle. parts: what it is made of. text: its lettering, as [words, height of their
 // middle, size]. front: how far the lettering is from the middle. turn: how it stands.
-const once=make=>{const made={};return ()=>{
- const inch=inches();if(!made[inch]){const thing=made[inch]=make(inch);thing.parts=finished(thing.parts,thing.turn)}
- return made[inch]
+const once=make=>{let made,of='';return ()=>{
+ const inch=inches(),now=inch+language;if(of!==now){of=now;made=make(inch);made.parts=finished(made.parts,made.turn)}
+ return made
 }};
+// "1.5" and "3" take the same form in Russian.
+const unitOn=inch=>inch?language==='ru'?'дюйма':'inch':unitNames()[0];
 export const eraser=once(inch=>{
  const w=18,d=11.5,cut=26,h=inch?38.1:40,paper=y=>pad(w+.9,d+.9,2.1,y);
  return {wide:10,parts:[
   skin([paper(0),paper(8),paper(11.5),paper(cut)],i=>i===1?'#fbf6ea':'#e2583a',{lid:false}),
   skin([paper(cut),pad(w,d,2,cut)],'#f4efe4',{lid:false}),
   skin([pad(w,d,2,cut-1),pad(w,d,2,h-2.4),pad(w-.9,d-.9,1.9,h-.9),pad(w-3,d-3,1.6,h)],'#fbfaf6')
- ],text:[[number(h/(inch?25.4:10),1),18.6,inch?8.4:11],[inch?'inch':unitNames()[0],4.2,4.6]],front:6.3,ink:'#fbf6ea',turn:.38}
+ ],text:[[number(h/(inch?25.4:10),1),18.6,inch?8.4:11],[unitOn(inch),4.2,language==='ru'&&inch?4:4.6]],front:6.3,ink:'#fbf6ea',turn:.38}
 });
 export const mug=once(inch=>{
  const r=35,h=inch?76.2:80,white='#f4efe2',navy='#1f3a42';
@@ -129,7 +132,7 @@ export const mug=once(inch=>{
   skin([ring(r*.86,0),ring(r*.95,2.2),ring(r*.99,6),ring(r,11),ring(r,h*.5),ring(r,h-3.4),ring(r+.5,h-1.6),ring(r+.2,h)],i=>i<5?white:navy,{lid:false,finish:'satin'}),
   // The handle is on the left, where the model does not hide it.
   {...move(bar(Array.from({length:26},(_,i)=>{const a=(i/25-.5)*PI;return [r-3+26*Math.max(0,cc(a))**.8,h*.52+24*ss(a),0]}),()=>4.6,()=>3.2,white,{up:[0,0,1],finish:'satin'}),turned(PI-.8)),side:[-cc(.8),0,ss(.8)]}
- ],text:[[number(h/(inch?25.4:10),1),h*.5,34],[inch?'inch':unitNames()[0],h*.2,13]],front:r,round:true,ink:navy,turn:0}
+ ],text:[[number(h/(inch?25.4:10),1),h*.5,34],[unitOn(inch),h*.2,language==='ru'&&inch?9:13]],front:r,round:true,ink:navy,turn:0}
 });
 // The lettering on the front of a thing that stands at x,z. On a mug, every letter follows the curve.
 export function lettering(g,{see,eye},{text,front,round,ink,turn},x,z){

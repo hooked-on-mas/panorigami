@@ -37,15 +37,16 @@ export function drawRing(g,W,pitch){
    g.save();g.fillStyle=gradient;wall(0,'destination-over');if(hidden<PI/2)wall(hidden,'source-atop');g.restore()
  }
 }
-export function projectPaper(c,yaw,pitch,sample,res,target=app.net){
+// fine: whether `sample` reads the large photo. A face made from it stays when the small one would do.
+export function projectPaper(c,yaw,pitch,sample,res,target=app.net,fine=false){
  const g=context(c),W=c.width,{A,X,Y}=axes(yaw,pitch);
  const scale=W*.474/target.radius,pt=p=>[W/2+dot(p,X)*scale,W/2+dot(p,Y)*scale],quality=res/target.S;
  g.clearRect(0,0,W,W);
  for(const f of target.faces){
    const side=dot(f.normal,A);if(side<.0001)continue;
    const corners=f.space.map(pt),[x,y]=corners[0];
-   if(!f.tex||f.rev!==app.sourceRevision||f.q<quality||f.texAngle!==app.offset||f.texSource!==app.smallSource){
-     f.rev=app.sourceRevision;f.tex=texture(f,sample,quality);f.q=quality;f.texAngle=app.offset;f.texSource=app.smallSource;
+   if(!f.tex||f.rev!==app.sourceRevision||f.q<quality||f.texAngle!==app.offset||f.texSource!==app.smallSource||fine&&!f.fine){
+     f.rev=app.sourceRevision;f.tex=texture(f,sample,quality);f.q=quality;f.texAngle=app.offset;f.texSource=app.smallSource;f.fine=fine;
    }
    const light=-dot(f.normal,X)*.30-dot(f.normal,Y)*.62+side*.55;
    g.save();path(g,corners);g.clip();

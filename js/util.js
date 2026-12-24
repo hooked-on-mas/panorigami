@@ -1,6 +1,8 @@
 export const PI=Math.PI,TAU=2*PI,DEG=PI/180,ss=Math.sin,cc=Math.cos;
 export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 export const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The page in one column, as on a phone held upright. The style sheet has the same condition.
+export const narrow=()=>matchMedia('(max-width:559px),(max-width:900px) and (min-height:501px)').matches;
 export const el=id=>document.getElementById(id);
 export function canvas(w,h=w){let c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);return c}
 export function context(c){return c.getContext('2d')}

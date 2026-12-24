@@ -1,6 +1,6 @@
 import {closeEarth, openEarth, showSpoken} from './earth.js';
 import {LANGUAGES, language} from './i18n.js';
-import {el} from './util.js';
+import {el, narrow} from './util.js';
 
 // The list of languages. While it is open, the globe on the mat shows where the marked one is spoken.
 const list=el('languages'),opener=el('lang');
@@ -9,7 +9,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // Marks a language in the list and on the globe.
 function mark(code){
  marked=code;
- for(const b of list.children)b.classList.toggle('on',b.dataset.code===code);
+ for(const b of list.children){const on=b.dataset.code===code;b.classList.toggle('on',on);b.tabIndex=on?0:-1}
  return showSpoken(code)
 }
 
@@ -20,7 +20,7 @@ export function showCurrent(){
 }
 async function open(){
  list.hidden=el('spoken').hidden=false;document.body.classList.add('choosing');opener.setAttribute('aria-expanded','true');
- if(matchMedia('(max-width:900px)').matches)scrollTo({top:0});
+ if(narrow())scrollTo({top:0});
  mark(language);list.querySelector('[aria-selected=true]').focus({preventScroll:true});
  const view=await host.foldUp();
  if(isChoosing())openEarth(view,marked)
