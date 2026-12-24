@@ -39,7 +39,8 @@ const front=()=>({turn:0,tip:app.mode==='ball'?10*DEG:LOWEST}),MOST=70*DEG;let s
 // bound: where a turn that is on its way will end. posed: angles that the page has chosen, with the ones before them.
 // tilted: how a solid was tilted before the ball, which always stands upright, took its place. left: the view before
 // the languages were opened.
-let bound=null,posed=null,tilted=0,left=null;
+// sized: whether the things that tell the size are on the desk. They come with the choice of the shape and stay.
+let bound=null,posed=null,tilted=0,left=null,sized=false;
 let step='photo',plans=[],yaw=0,pitch=0,spin=null,drag=null,raf=0,settle=0,playing=false,turning=false,printingNow=false,film='',run=0,goal=1,played=false,tilting=false;
 
 // ---------- Photo
@@ -234,7 +235,7 @@ function standInRoom(perMm,css){
  stage.style.setProperty('--near',(near*z).toFixed(4));stage.style.setProperty('--shift',x.toFixed(1)+'px');stage.style.setProperty('--drop',((drop-rise)*z+y).toFixed(1)+'px');stage.style.setProperty('--lying',flat.toFixed(3));
  // Going away, the camera steps back. Coming closer, it only enlarges the picture, as the model has no perspective either.
  if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2+x,cy:stage.offsetTop+stage.offsetHeight/2+(drop+middle)*z+y,scale:perMm*near*z/zoom,zoom,pitch:seen,turn:seat.turn,home:front().tip,height:upright},
-  {flat,radius,sheets,points,photo:onScreen(),reach:half/near});
+  {flat,radius,sheets,points,photo:onScreen(),reach:half/near,sized});
  return near
 }
 const shownCount=()=>app.braceView?app.brace.count:app.keyView?keyCount():pages();
@@ -366,7 +367,7 @@ async function filmed(photo){
   const c=canvas(W,H);context(c).drawImage(model,model.width/2+x*scale/perPixel-W/2,model.height/2-y*scale/perPixel-H/2,W,H,0,0,c.width,c.height);return c
  });
  const end=()=>({at:[0,0,0],pitch:PI/2,scale,cx:stage.offsetLeft+stage.offsetWidth/2,cy:stage.offsetTop+stage.offsetHeight/2});
- for(const [time,draw] of printing(photo,onScreen(),sheets,images,end))if(!await during(time,draw))return false;
+ for(const [time,draw] of printing(photo,onScreen(),sheets,images,end,sized))if(!await during(time,draw))return false;
  setFilm('folding');
  if(!await moveTo(0,1.8)||!await turnIn(1,1600))return false;
  setFilm('');return true
@@ -527,7 +528,7 @@ function show(flat,keys=false,braces=false){
 // Each step shows the view that belongs to it. The other views stay one press away.
 function goTo(next){
  if(app.busy||next===step||!app.net)return;
- step=next;app.stage=0;el('saveStatus').textContent=el('keyStatus').textContent='';
+ step=next;sized||=next==='shape';app.stage=0;el('saveStatus').textContent=el('keyStatus').textContent='';
  sameView(()=>show(next==='print'));el('panel').scrollTop=0;
  if(matchMedia('(max-width:900px)').matches)scrollTo({top:0,behavior:calm()?'auto':'smooth'})
 }

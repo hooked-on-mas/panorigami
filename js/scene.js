@@ -184,11 +184,12 @@ function shadow(points,strength){
 export const BESIDE=23,LEAST=[46,70];
 // Scissors and a mug on the left and an eraser on the right. They are drawn on a sheet of their own, which is kept for
 // as long as they and the camera stay the same.
-// reach: how many millimetres of the desk can be seen on either side of the middle.
+// reach: how many millimetres of the desk can be seen on either side of the middle. sized: whether the eraser and the mug,
+// which tell the size, are there.
 const layer=canvas(1);let layerOf='';
 // Whether one of them is nearer to the reader than the model: the reader is on its side of the gap between the two.
 function before(x,z,own,radius){const far=Math.hypot(x,z);return eye.turn!==0&&(eye.x*x+eye.z*z)/far>(radius+far-own)/2}
-function things({flat,radius,sheets,reach}){
+function things({flat,radius,sheets,reach,sized}){
  // Next to flat sheets they lie halfway to the edge of the picture.
  const small=eraser(),large=mug(),edge=sheets.width/2,gap=(reach-edge)/2,tight=clamp((radius+58-reach)/34,0,1);
  // apart: 0 next to a model of the usual size … 1 next to a very small one. There the mug goes towards the window and to
@@ -201,7 +202,8 @@ function things({flat,radius,sheets,reach}){
  // The mug stands farther back, behind the scissors, as close to the model as its lettering can be read. In a low picture,
  // on a phone, it does not go back as far: the buttons at the top would cover its lettering.
  const tall=clamp((H-260)/200,0,1),back=lerp(150,lerp(150,340,tall),apart),k=deep(back),left=[-lerp(clamp(reach*k-lerp(50,lerp(3,14,tall),apart),radius*k+14,radius*k+50+100*apart),edge+clamp(gap,large.wide+3,60),flat),-lerp(back,140,flat)];
- const all=[{parts:scissors,at:cut,own:24},{parts:small.parts,at:right,own:small.wide,thing:small},{parts:large.parts,at:left,own:large.wide,thing:{...large,turn:-.42*apart*(1-flat)}}];
+ const all=[{parts:scissors,at:cut,own:24}];
+ if(sized)all.push({parts:small.parts,at:right,own:small.wide,thing:small},{parts:large.parts,at:left,own:large.wide,thing:{...large,turn:-.42*apart*(1-flat)}});
  for(const one of all)one.near=before(...one.at,one.own,radius);
  const key=JSON.stringify([W,H,box.width,eye,all.map(({at,near,thing})=>[at,near,thing?.turn]),inches(),language]);
  if(key!==layerOf){
@@ -219,13 +221,13 @@ function things({flat,radius,sheets,reach}){
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(layer,0,0);g.restore()
 }
 // flat: 0 with the model standing on the mat … 1 with its sheets lying there, for which things move aside.
-function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,reach=Infinity}){
+function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,reach=Infinity,sized=false}){
  const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110);
  wall(BACK+dz);desk(BACK+dz);
  // The printer is on the right and the computer on the left: the one on the reader's side comes last.
  if(eye.turn>0){laptop(photo,dz);printer(wide,dz,on)}else{printer(wide,dz,on);laptop(photo,dz)}
  shadow(points,lights*(1-part(flat,0,.45)));
- things({flat,radius,sheets,reach})
+ things({flat,radius,sheets,reach,sized})
 }
 // The room as it is behind the model. `at` tells where on the page the model is and how it stands.
 export function drawRoom(at,rest){
@@ -248,8 +250,8 @@ function print(photo,to,border){
 // Each act is a time in milliseconds and a function that draws it at 0…1.
 // The photo goes into the computer, the printer prints the template, and the sheets are laid on the mat.
 // small: the photo for the screen. sheets: their size, how much room they take and where each of them lies. end: the camera above them.
-export function printing(photo,small,sheets,images,end){
- const wide=Math.max(400,sheets.W+110),slotX=150+wide/2,base={flat:1,sheets,reach:box.clientWidth/2/end().scale};
+export function printing(photo,small,sheets,images,end,sized){
+ const wide=Math.max(400,sheets.W+110),slotX=150+wide/2,base={flat:1,sheets,sized,reach:box.clientWidth/2/end().scale};
  const lay=(img,x,y,z,dark=.25)=>{
   shape(floor(x-sheets.W/2+3+y*.2,x+sheets.W/2+3+y*.2,z-sheets.H/2+3+y*.4,z+sheets.H/2+3+y*.4,.3),'rgba(0,20,15,'+dark+')');
   picture(img,x-sheets.W/2,x+sheets.W/2,[y,z-sheets.H/2],[y,z+sheets.H/2])
