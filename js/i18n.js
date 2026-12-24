@@ -49,11 +49,14 @@ export function preferredLanguage(){
  }
  return localLanguage()||'en'
 }
+// index.html starts this file ahead of main.js, so that the texts arrive together with the rest of the code.
+const load=code=>import('./i18n/'+code+'.js');
+{const code=preferredLanguage();if(code!=='en')load(code).catch(()=>{})}
 let requests=0;
 export async function setLanguage(code,remember=false){
  const mine=++requests;let next=en;
  // If the file does not arrive, the page stays in the language it has.
- if(code!=='en')try{next=(await import('./i18n/'+code+'.js')).default}catch(e){console.error(e);next=words;code=language;remember=false}
+ if(code!=='en')try{next=(await load(code)).default}catch(e){console.error(e);next=words;code=language;remember=false}
  if(mine!==requests)return;
  words=next;language=code;
  const url=new URL(location.href),named=url.searchParams.has('lang');

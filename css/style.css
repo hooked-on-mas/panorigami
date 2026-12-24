@@ -23,6 +23,16 @@ ul{list-style:none}
 canvas{display:block}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 noscript{grid-column:1/-1;padding:16px;background:var(--yellow)}
+/* Until main.js has drawn the first picture and set .ready, buttons have no text and pictures are empty, so the page
+   stays white. If that takes longer, the icon turns in the middle. After 15 seconds the page shows as it is. */
+body:not(.ready)>:not(noscript){visibility:hidden;animation:late 0s 15s forwards}
+body:not(.ready)::before{content:"";position:fixed;inset:0;margin:auto;width:64px;height:64px;background:url(../icon.svg);opacity:0;animation:wait 14.3s linear .7s}
+body.ready{animation:appear .25s}
+@keyframes late{to{visibility:visible}}
+@keyframes wait{0%{opacity:0}2%,100%{opacity:1}to{transform:rotate(5turn)}}
+@keyframes appear{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){body.ready{animation:none}body:not(.ready)::before{animation-timing-function:steps(1)}}
+@media(scripting:none){body::before{display:none}}
 :focus-visible{outline:3px solid #1769c2;outline-offset:2px}
 
 /* Controls */

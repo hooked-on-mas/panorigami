@@ -612,4 +612,5 @@ await setLanguage(preferredLanguage());findRegion();app.format=savedPaper();app.
 showCurrent();fillPapers();
 desk.classList.toggle('room',ROOM);
 {const s=makeSample();setSource(s,s.width,s.height);drawFlow()}
-if(ROOM)turnIn(.4,1100).then(showHow);else printAndFold()
+if(ROOM)turnIn(.4,1100).then(showHow);else printAndFold();
+document.body.classList.add('ready')
