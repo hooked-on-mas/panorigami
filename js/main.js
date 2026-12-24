@@ -13,7 +13,7 @@ import {holdFront, minutes, netFor, planFor, rebuild} from './plan.js';
 import {ballSize, ballSizes, checkLine, degrees, findRegion, firmPaper, inches, length, matSquare, number, percent, pickUnit, regionName, scaleMark, unitNames, usualBall} from './region.js';
 import {guideRanges, rangeText} from './route.js';
 import {makeSample} from './sample.js';
-import {BESIDE, LEAST, LOWEST, drawRoom, printing} from './scene.js';
+import {LEAST, LOWEST, beside, drawRoom, printing} from './scene.js';
 import {subjectPicker} from './seam-picker.js';
 import {setupSent} from './sent.js';
 import {sheet} from './sheet.js';
@@ -238,7 +238,7 @@ function standInRoom(perMm,css){
  const stage=el('stage'),fall=.31*css,sheets=sheetPlan(),half=desk.clientWidth/2/perMm;
  // Leaves room for the things that tell the size, unless the model is there to be looked at closely.
  const close=step==='build'||app.cutaway;
- const small=Math.min(close?.94:Math.min(clamp(1.05-css/1600,.7,.94),half/LEAST[0],stage.offsetHeight/perMm/LEAST[1]),Math.max(.58,half/(radius+BESIDE))),near=small+(1-small)*flat,drop=(1-near)*fall;
+ const small=Math.min(close?.94:Math.min(clamp(1.05-css/1600,.7,.94),half/LEAST[0],stage.offsetHeight/perMm/LEAST[1]),Math.max(.58,half/(radius+beside(radius)))),near=small+(1-small)*flat,drop=(1-near)*fall;
  const middle=(ball?-.063*(1-drawUnfold.ease(0,.25,app.progress)):0)*css*near;
  // Standing on an edge or a corner, the model is a little higher.
  const rise=(height-upright)*(1-flat)*cc(seen)*perMm*near;
