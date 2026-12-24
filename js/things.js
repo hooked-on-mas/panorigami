@@ -20,7 +20,6 @@ function skin(rings,color,{finish='',loop=false,lid=!loop,floor=false,inside=fal
  if(floor)add(row(0),paint(0));
  return {points:rings.flat(),faces}
 }
-const join=(a,b)=>({points:a.points.concat(b.points),faces:a.faces.concat(b.faces.map(f=>({...f,at:f.at.map(i=>i+a.points.length)})))});
 const move=({points,faces},f)=>({points:points.map(f),faces});
 const turned=turn=>{const c=cc(turn),s=ss(turn);return ([x,y,z])=>[x*c-z*s,y,x*s+z*c]};
 const ring=(r,y,n=56)=>Array.from({length:n},(_,i)=>[r*cc(i*TAU/n),y,r*ss(i*TAU/n)]);
@@ -57,8 +56,9 @@ function tone(c,finish,n){
 }
 // Turns the parts of a thing the way it stands and gives every face its middle, its direction and its colour for good:
 // only the camera moves later on.
+// side: which way a part sticks out, if it is painted first when that is the far side, and last when it is the near one.
 const finished=(parts,turn)=>parts.map(part=>{
- const {points,faces}=move(part,turned(turn)),under=new Map();
+ const {points,faces}=move(part,turned(turn)),under=new Map(),side=part.side&&turned(turn)(part.side);
  for(const f of faces){
   const p=f.at.map(i=>points[i]),n=[0,0,0];
   for(let i=1;i<p.length-1;i++)cross(minus(p[i],p[0]),minus(p[i+1],p[0])).forEach((v,j)=>n[j]+=v);
@@ -66,13 +66,14 @@ const finished=(parts,turn)=>parts.map(part=>{
   Object.assign(f,{n:unit(n),mid:[0,1,2].map(j=>p.reduce((s,q)=>s+q[j],0)/p.length),fill:`rgb(${lit})`});
   if(!under.has(f.color))under.set(f.color,[0,0,0,0]);[...lit,1].forEach((v,j)=>under.get(f.color)[j]+=v)
  }
- return {points,faces,under:new Map([...under].map(([c,[r,g,b,n]])=>[c,`rgb(${[r,g,b].map(v=>Math.round(v/n))})`]))}
+ return {points,faces,side,under:new Map([...under].map(([c,[r,g,b,n]])=>[c,`rgb(${[r,g,b].map(v=>Math.round(v/n))})`]))}
 });
 const trace=(g,at,on)=>{at.forEach((i,j)=>j?g.lineTo(...on[i]):g.moveTo(...on[i]));g.closePath()};
 // Draws a thing that stands at x,z: its parts one after the other, and the faces of each from the back to the front.
 // see: a point on the page. away: how far it is. eye: where the reader is.
 export function paint(g,{see,away,eye},parts,x,z){
- for(const {points,faces,under} of parts){
+ const order=({side})=>side?Math.sign((eye[0]-x)*side[0]+(eye[2]-z)*side[2]):0;
+ for(const {points,faces,under} of parts.slice().sort((a,b)=>order(a)-order(b))){
   const on=points.map(p=>see([p[0]+x,p[1],p[2]+z])),show=[];
   for(const f of faces){
    const [a,b,c]=f.mid;if((eye[0]-a-x)*f.n[0]+(eye[1]-b)*f.n[1]+(eye[2]-c-z)*f.n[2]>0)show.push([away([a+x,b,c+z]),f])
@@ -101,7 +102,7 @@ export const scissors=finished([...[-1,1].map((side,i)=>{
  const blade=plate([[-14,3.2],[-6,6.4],[8,7],[34,6],[58,4],[74,1.8],[79,.2],[78,-.9],[40,-1.6],[0,-2.4],[-14,-4]].map(([a,d])=>[a,s*d]),y,2.4,'#d3dad9','#aab5b4','steel');
  const shank=bar([[-8,y+1,s],[-20,y+1.4,side*1.5],[-30,4.4,side*4.5],[-37,4.6,side*8]],k=>3.4+1.4*k,k=>2.2+2.2*k,grip,{finish:'satin'});
  const bow=bar(Array.from({length:44},(_,j)=>{const a=j*TAU/44;return [-57+23*cc(a)-2*cc(2*a),4.2,side*(15.8+(13-i)*ss(a)+1.5*cc(a))]}),()=>2.9,()=>3.9,grip,{finish:'satin',loop:true});
- return [blade,join(shank,bow)].map(part=>move(part,at))
+ return [blade,shank,bow].map(part=>({...move(part,at),side:part===bow?[0,0,side]:null}))
 }).flat(),skin([ring(3.3,4.4,24),ring(3.3,5.3,24),ring(2.4,5.9,24)],'#aab4b3',{finish:'steel'})],-PI/2-.32);
 
 // What stands next to the model tells the size: it is as high as it says, in the unit that is shown.
@@ -131,7 +132,7 @@ const mug=once(inch=>{
   skin([ring(r+.2,h),ring(r-1.1,h+.6),ring(r-2.2,h)],navy,{lid:false}),
   skin([ring(r*.86,0),ring(r*.95,2.2),ring(r*.99,6),ring(r,11),ring(r,h*.5),ring(r,h-3.4),ring(r+.5,h-1.6),ring(r+.2,h)],i=>i<5?white:navy,{lid:false,finish:'satin'}),
   // The handle comes to the front, where the model does not hide it.
-  move(bar(Array.from({length:26},(_,i)=>{const a=(i/25-.5)*PI;return [r-3+26*Math.max(0,cc(a))**.8,h*.52+24*ss(a),0]}),()=>4.6,()=>3.2,white,{up:[0,0,1],finish:'satin'}),turned(.8))
+  {...move(bar(Array.from({length:26},(_,i)=>{const a=(i/25-.5)*PI;return [r-3+26*Math.max(0,cc(a))**.8,h*.52+24*ss(a),0]}),()=>4.6,()=>3.2,white,{up:[0,0,1],finish:'satin'}),turned(.8)),side:[cc(.8),0,ss(.8)]}
  ],text:[[number(h/(inch?25.4:10),1),h*.5,34],[inch?'inch':unitNames()[0],h*.2,13]],front:r,round:true,ink:navy,turn:0,behind:60}
 });
 export const sizeThing=tall=>tall<40?cube():tall<90?eraser():mug();

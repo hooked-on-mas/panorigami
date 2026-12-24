@@ -33,6 +33,8 @@ const press=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
 const choose=(id,value)=>{for(const b of el(id).children)b.setAttribute('aria-pressed',String(b.dataset.value===value))};
 const pickFrom=(id,pick)=>{el(id).onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.value)}};
 let paperZoom=1,view={z:1,x:0,y:0},aim=view,gliding=0,stood=null;
+// Where the reader is: turn to the right of the model, and tip above it. yaw and pitch are how the model is seen from there.
+const front=()=>({turn:0,tip:app.mode==='ball'?10*DEG:LOWEST}),MOST=70*DEG;let seat={turn:0,tip:LOWEST};
 let step='photo',plans=[],yaw=0,pitch=0,spin=null,drag=null,raf=0,settle=0,playing=false,turning=false,printingNow=false,film='',run=0,goal=1,played=false,tilting=false;
 
 // ---------- Photo
@@ -101,7 +103,7 @@ function align(v){
  app.anchorAngle=clamp(Math.round(v),-180,180);app.held=null;realign()
 }
 function realign(){
- app.sourceRevision++;yaw=0;pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:0;update(true)
+ app.sourceRevision++;seat=front();yaw=0;pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:0;update(true)
 }
 
 // ---------- Preview
@@ -109,7 +111,25 @@ function realign(){
 function homeView(){
  cancelAnimationFrame(gliding);gliding=0;view=aim={z:1,x:0,y:0};zoomUI();
  spin=null;yaw=app.mode==='ball'?0:app.mode==='cube'?-23*DEG:-12*DEG;
- pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:12*DEG
+ pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:12*DEG;seat=front()
+}
+// Moves the reader around the model, who sees another side of it then. A model that has been tilted by hand stays
+// tilted toward the reader.
+function sitAt(turn,tip){
+ turn=clamp(turn,-MOST,MOST);tip=clamp(tip,3*DEG,80*DEG);
+ yaw+=turn-seat.turn;pitch=app.mode==='ball'?tip:clamp(pitch+tip-seat.tip,-PI/2,PI/2);seat={turn,tip}
+}
+const moved=()=>Math.hypot(seat.turn,seat.tip-front().tip);
+// Brings the reader back to the front, and the model to these two angles.
+async function sitInFront(a,b){
+ const {turn,tip}=seat,to=front(),from=Math.atan2(ss(yaw),cc(yaw)),lean=pitch;
+ pauseMotion();
+ if(!calm()&&ROOM&&!app.flat){
+  turning=true;
+  if(!await during(450,k=>{const q=k*k*(3-2*k);seat={turn:turn*(1-q),tip:tip+(to.tip-tip)*q};yaw=from+(a-from)*q;pitch=lean+(b-lean)*q;drawModel()}))return;
+  turning=false
+ }
+ seat=to;yaw=a;pitch=b;motionUI();refresh()
 }
 // One square of the mat is always 1 cm (half an inch in the US) of paper, at whatever size the model is drawn.
 function setMat(pxPerMm){
@@ -160,10 +180,10 @@ function onScreen(){
  if(screenOf!==app.smallSource){screenOf=app.smallSource;screenPhoto=canvas(700,350);context(screenPhoto).drawImage(toCanvas(screenOf),0,0,700,350)}
  return screenPhoto
 }
-// Puts the desk under the model. The room keeps still while the model is tilted by hand: a room that
-// swings up and down makes people dizzy. Returns how much smaller the model is shown to leave some room around it.
+// Puts the desk under the model. The room keeps still while the model itself is turned by hand: a room that
+// swings up and down with it makes people dizzy. Returns how much smaller the model is shown to leave some room around it.
 function standInRoom(perMm,css){
- const flat=drawUnfold.ease(.025,.9,app.progress),ball=app.mode==='ball',seen=ball?pitch:LOWEST,points=[];
+ const flat=drawUnfold.ease(.025,.9,app.progress),ball=app.mode==='ball',seen=seat.tip,points=[],c=cc(seat.turn*(1-flat)),s=ss(seat.turn*(1-flat));
  const [byHand,nod]=spin||[0,0],around=mapView?mapView.yaw:yaw+byHand,lean=(mapView?mapView.pitch:pitch+nod)-seen;
  let height,radius,upright;
  if(ball){
@@ -177,7 +197,8 @@ function standInRoom(perMm,css){
   // As it stands without a hand on it: what lies next to it must not move while it is tilted.
   radius=Math.max(...app.net.faces.flatMap(f=>f.space.map(p=>Math.hypot(p[0],p[2]))));
   upright=-Math.min(...app.net.faces.flatMap(f=>f.space.map(p=>p[1])));
-  for(const p of points)p[1]+=height
+  // From the way the reader looks to the way the desk stands.
+  for(const p of points){const [x,,z]=p;p[0]=x*c+z*s;p[1]+=height;p[2]=z*c-x*s}
  }
  const stage=el('stage'),fall=.31*css,sheets=sheetPlan(),half=desk.clientWidth/2/perMm;
  // Leaves room for the thing that tells the size, if that does not make the model too small.
@@ -188,7 +209,7 @@ function standInRoom(perMm,css){
  const {z,x,y}=view,zoom=Math.max(1,z);
  stage.style.setProperty('--near',(near*z).toFixed(4));stage.style.setProperty('--shift',x.toFixed(1)+'px');stage.style.setProperty('--drop',((drop-rise)*z+y).toFixed(1)+'px');stage.style.setProperty('--lying',flat.toFixed(3));
  // Going away, the camera steps back. Coming closer, it only enlarges the picture, as the model has no perspective either.
- if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2+x,cy:stage.offsetTop+stage.offsetHeight/2+(drop+middle)*z+y,scale:perMm*near*z/zoom,zoom,pitch:seen,height:upright},
+ if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2+x,cy:stage.offsetTop+stage.offsetHeight/2+(drop+middle)*z+y,scale:perMm*near*z/zoom,zoom,pitch:seen,turn:seat.turn,home:front().tip,height:upright},
   {flat,radius,sheets,points,photo:onScreen(),reach:half/near});
  return near
 }
@@ -262,7 +283,7 @@ function motionUI(){
  el('playIcon').setAttribute('d',playing?'M7 5h4v14H7ZM13 5h4v14h-4Z':'M8 5v14l11-7Z');
  const label=t(playing?'view.pause':'view.unfold');el('play').title=label;el('play').setAttribute('aria-label',label);
  const [a,b]=app.progress?spin||[0,0]:[yaw,pitch];
- el('straight').hidden=app.flat||playing||Math.abs(Math.sin(a))<.4&&Math.cos(a)>0&&Math.abs(b)<.3;
+ el('straight').hidden=app.flat||playing||Math.abs(Math.sin(a))<.4&&Math.cos(a)>0&&Math.abs(b)<.3&&(app.progress>0||moved()<.2);
  el('inside').hidden=app.flat||app.progress>0||support()!=='cross';press('inside',app.cutaway)
 }
 export function pauseMotion(){
@@ -571,7 +592,7 @@ el('key').onclick=()=>show(true,true);el('braceTab').onclick=()=>show(true,false
 el('play').onclick=()=>{played=true;el('tipPlay').hidden=true;playMotion()};
 el('unfold').oninput=e=>{played=true;el('tipPlay').hidden=true;app.cutaway=false;app.progress=+e.target.value/1000;pauseMotion();goal=1;refresh()};
 el('skip').onclick=()=>{homeView();pauseMotion();model.focus({preventScroll:true});el('tipDrag').hidden=step!=='photo'||app.flat};
-el('straight').onclick=()=>{if(app.progress){spin=null;motionUI();refresh();return}yaw=0;pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:0;motionUI();refresh()};
+el('straight').onclick=()=>{if(app.progress){spin=null;motionUI();refresh();return}sitInFront(0,app.mode==='ball'?10*DEG:ROOM?LOWEST:0)};
 el('inside').onclick=()=>{app.cutaway=!app.cutaway;if(app.cutaway){yaw=34*DEG;pitch=23*DEG}motionUI();refresh()};
 const flip=by=>{app.page=(shownCount()+app.page+by)%shownCount();refresh()};
 el('prev').onclick=()=>flip(-1);el('next').onclick=()=>flip(1);
@@ -586,16 +607,27 @@ function turnTo(a,b){
  if(app.progress)spin=[a,ball?0:clamp(pitch+b,-PI/2,PI/2)-pitch];
  else{yaw=a;if(!ball)pitch=clamp(b,-PI/2,PI/2)}
 }
-model.onpointerdown=e=>{
- if(app.busy)return;
+// Whether the pointer is on the model itself, or close enough for a finger.
+const probe=canvas(8);
+function onModel({clientX,clientY,pointerType}){
+ const b=model.getBoundingClientRect(),k=model.width/b.width,r=pointerType==='mouse'?2:12,g=probe.getContext('2d',{willReadFrequently:true});
+ g.clearRect(0,0,8,8);g.drawImage(model,(clientX-b.left-r)*k,(clientY-b.top-r)*k,2*r*k,2*r*k,0,0,8,8);
+ return g.getImageData(0,0,8,8).data.some((v,i)=>i%4===3&&v>20)
+}
+// Dragging the model turns the model. Dragging the room around it moves the reader. Open paper turns either way.
+desk.onpointerdown=e=>{
+ const top=e.pointerType==='mouse'&&e.target.matches('.top');
+ if(app.busy||e.button||e.target!==model&&(!ROOM||app.flat||isChoosing()||e.target!==el('stage')&&!top))return;
  // Stopped halfway, the model is turned as it is. The film of a new photo ends first.
  if(film&&app.progress)resetMotion();else if(playing||turning)pauseMotion();
  const [a,b]=app.progress?spin||[0,0]:[yaw,pitch];
- el('tipDrag').hidden=true;e.preventDefault();model.classList.add('held');model.focus({preventScroll:true});model.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a,b,id:e.pointerId}
+ el('tipDrag').hidden=true;e.preventDefault();model.classList.add('held');model.focus({preventScroll:true});model.setPointerCapture(e.pointerId);
+ drag={x:e.clientX,y:e.clientY,a,b,id:e.pointerId,around:ROOM&&!app.progress&&!onModel(e)}
 };
 model.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return;
- const speed=3.2/model.getBoundingClientRect().width;
+ const speed=3.2/(drag.around?model.offsetWidth:model.getBoundingClientRect().width);
+ if(drag.around){sitAt(seat.turn-(e.clientX-drag.x)*speed,seat.tip+(e.clientY-drag.y)*speed);drag.x=e.clientX;drag.y=e.clientY;refresh(true);return}
  turnTo(drag.a-(e.clientX-drag.x)*speed,drag.b+(e.clientY-drag.y)*speed);refresh(true)
 };
 model.onlostpointercapture=()=>{drag=null;motionUI();refresh()};
@@ -605,7 +637,9 @@ model.onkeydown=e=>{
  model.classList.remove('held');if(turning)pauseMotion();
  const d={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
  if(!d||app.busy)return;
- e.preventDefault();if(playing)pauseMotion();const [a,b]=app.progress?spin||[0,0]:[yaw,pitch];turnTo(a+d[0]*DEG*12,b+d[1]*DEG*12);motionUI();refresh()
+ e.preventDefault();if(playing)pauseMotion();
+ if(e.shiftKey&&ROOM&&!app.progress){sitAt(seat.turn+d[0]*DEG*10,seat.tip+d[1]*DEG*10);motionUI();refresh();return}
+ const [a,b]=app.progress?spin||[0,0]:[yaw,pitch];turnTo(a+d[0]*DEG*12,b+d[1]*DEG*12);motionUI();refresh()
 };
 {
  const box=el('sheets');let from=null,moved=false;
@@ -664,7 +698,11 @@ setupLanguages({
   if(app.progress&&!app.flat&&!calm()){begin();await moveTo(0,8)}
   if(!isChoosing())return;
   if(aim.z!==1||aim.x||aim.y){cancelAnimationFrame(gliding);gliding=0;view=aim={z:1,x:0,y:0};zoomUI()}
-  resetMotion();clearTimeout(settle);cancelAnimationFrame(raf);drawModel();return {yaw,pitch,stand:standMap}
+  resetMotion();
+  // The map is looked at from the front, and the room keeps still under it.
+  if(moved())await sitInFront(yaw-seat.turn,clamp(pitch-seat.tip+front().tip,-PI/2,PI/2));
+  if(!isChoosing())return;
+  clearTimeout(settle);cancelAnimationFrame(raf);drawModel();return {yaw,pitch,stand:standMap}
  }
 });
 

@@ -6,8 +6,8 @@ import {canvas, cc, clamp, context, DEG, el, path, PI, ss, TAU} from './util.js'
 // The room behind the model, and the film that shows how a chosen photo is printed there and laid on
 // the desk. ROOM in main.js switches all of it off.
 // Lengths are in millimetres: x to the right, y up, z toward the reader. The model stands at 0,0,0.
-const box=el('scene'),g=context(box);
-const LENS=3.4,BACK=-480,FRONT=430,SLOT=-235;
+const box=el('scene'),g=context(box),front=el('front');
+const LENS=3.4,BACK=-480,FRONT=430,SLOT=-235,SIDE=1500,FLOOR=-720;
 export const LOWEST=8*DEG;
 const lerp=(a,b,k)=>a+(b-a)*k,smooth=k=>k*k*(3-2*k),part=(k,a,b)=>smooth(clamp((k-a)/(b-a),0,1));
 let W=1,H=1,eye;
@@ -20,19 +20,17 @@ function clear(){
  g.setTransform(box.width/W,0,0,box.height/H,0,0);g.clearRect(0,0,W,H)
 }
 // at: the point in the middle of the picture, which is at cx,cy on the page. scale: pixels per millimetre there.
+// pitch and turn: how far the camera is above that point and to its right. home: the pitch it starts from.
 // zoom enlarges the picture and leaves the camera where it is.
-function look({at,pitch,scale,cx,cy,zoom=1}){
- const D=LENS*H/scale,s=ss(pitch),c=cc(pitch);
- eye={at,pitch,scale:scale*zoom,cx,cy,D,s,c,x:at[0],y:at[1]+D*s,z:at[2]+D*c}
+function look({at,pitch,turn=0,home=pitch,scale,cx,cy,zoom=1}){
+ const D=LENS*H/scale,s=ss(pitch),c=cc(pitch),a=ss(turn),b=cc(turn),out=[a*c,s,b*c],[x,y,z]=out.map((v,i)=>at[i]+D*v);
+ eye={at,pitch,turn,scale:scale*zoom,cx,cy,D,out,right:[b,0,-a],up:[-a*s,c,-b*s],x,y,z,first:[at[0],at[1]+D*ss(home),at[2]+D*cc(home)]}
 }
 const between=(a,b,k)=>({
  at:a.at.map((v,i)=>lerp(v,b.at[i],k)),pitch:lerp(a.pitch,b.pitch,k),scale:a.scale*(b.scale/a.scale)**k,cx:lerp(a.cx,b.cx,k),cy:lerp(a.cy,b.cy,k)
 });
-const away=([,y,z])=>eye.D-(y-eye.at[1])*eye.s-(z-eye.at[2])*eye.c;
-function see(p){
- const k=eye.scale*eye.D/away(p),y=p[1]-eye.at[1],z=p[2]-eye.at[2];
- return [eye.cx+(p[0]-eye.at[0])*k,eye.cy-(y*eye.c-z*eye.s)*k]
-}
+const along=([x,y,z],[a,b,c])=>(x-eye.at[0])*a+(y-eye.at[1])*b+(z-eye.at[2])*c,away=p=>eye.D-along(p,eye.out);
+function see(p){const k=eye.scale*eye.D/away(p);return [eye.cx+along(p,eye.right)*k,eye.cy-along(p,eye.up)*k]}
 // The part of a shape in front of the camera, on the page.
 function seen(points){
  const near=eye.D*.05,out=[];
@@ -52,7 +50,7 @@ function block(x0,x1,y0,y1,z0,z1,front,top,side){
  if(eye.y>y1)shape(floor(x0,x1,z0,z1,y1),top);
  if(eye.z>z1)shape(upright(x0,x1,y0,y1,z1),front)
 }
-// Part of a picture (from,to: 0 top … 1 bottom) between a far and a near edge. The camera never turns sideways, so rows stay level.
+// Part of a picture (from,to: 0 top … 1 bottom) between a far and a near edge, for a camera that is not turned: its rows stay level.
 function picture(img,x0,x1,far,near,from=0,to=1){
  const a=see([x0,...far])[1],b=see([x0,...near])[1],n=clamp(Math.ceil(Math.abs(b-a)/2),1,400),row=img.height*(to-from)/n;
  for(let i=0;i<n;i++){
@@ -60,6 +58,20 @@ function picture(img,x0,x1,far,near,from=0,to=1){
   if(away([0,...q])<eye.D*.05)break;
   const [x,y]=see([x0,...p]),y2=see([x0,...q])[1],m=at((i+.5)/n),l=see([x0,...m])[0],r=see([x1,...m])[0];
   if(y2>y&&y<H&&y2>0)g.drawImage(img,0,img.height*from+row*i,img.width,row,l,y,r-l,y2-y+.7)
+ }
+}
+
+// A whole picture for a camera that is turned. at(u,v): where a point of it is, 0 … 1 across and down.
+function pictureAside(img,at,across,down){
+ const w=img.width/across,h=img.height/down,near=eye.D*.05,on=[];
+ for(let j=0;j<=down;j++)for(let i=0;i<=across;i++){const p=at(i/across,j/down);on.push(away(p)<near?null:see(p))}
+ for(let j=0;j<down;j++)for(let i=0;i<across;i++){
+  const k=j*(across+1)+i,all=[on[k],on[k+1],on[k+across+1],on[k+across+2]],[a,b,c]=all;
+  if(all.includes(null)||all.every(p=>p[0]<0)||all.every(p=>p[0]>W)||all.every(p=>p[1]<0)||all.every(p=>p[1]>H))continue;
+  // Each piece reaches a little under the next one, so that no seam shows.
+  const l=Math.hypot(b[0]-a[0],b[1]-a[1]),t=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l<.01||t<.01)continue;
+  g.save();g.transform((b[0]-a[0])/w,(b[1]-a[1])/w,(c[0]-a[0])/h,(c[1]-a[1])/h,...a);
+  g.drawImage(img,w*i,h*j,w,h,0,0,w*(1+.8/l),h*(1+.8/t));g.restore()
  }
 }
 
@@ -84,17 +96,32 @@ function outside(){
   }
  return c
 }
+// The town is far behind the window: seen from the side, other parts of it come into view. It is as large
+// as if it were painted on the pane for a reader who sits right in front.
+function scenery(back){
+ if(!eye.turn&&eye.y===eye.first[1]){picture(outside(),-520,520,[760,back],[20,back]);return}
+ const pane=seen(upright(-520,520,20,760,back));if(pane.length<3)return;
+ const [x,y,z]=eye.first,far=1500,k=(z-back+far)/(z-back),now=(eye.z-back+far)/(eye.z-back);
+ // From higher up it moves only a little, as there is nothing below its roofs.
+ const at=(a,b)=>[x+(a-x)*k,lerp(eye.y+(b-eye.y)*now,y+(b-y)*k,.15),back-far];
+ g.save();path(g,pane);g.clip();
+ shape([at(-6000,4000),at(6000,4000),at(6000,400),at(-6000,400)],'#5f8ea6');shape([at(-6000,24),at(6000,24),at(6000,-4000),at(-6000,-4000)],'#43595d');
+ // Its neighbours are the same town the other way round.
+ for(let i=-3;i<=3;i++)pictureAside(outside(),(u,v)=>at(i*1040+(i%2?.5-u:u-.5)*1040,760-740*v),10,5);
+ g.restore()
+}
 function wall(back){
- shape(upright(-5000,5000,-3000,4000,back),'#cfc6b2');
- picture(outside(),-520,520,[760,back],[20,back]);
+ shape(upright(-SIDE,SIDE,FLOOR,4000,back),'#cfc6b2');
+ for(const [x,color] of [[-SIDE,'#c3b9a4'],[SIDE,'#c3b9a4']])if(x<0?eye.x>x:eye.x<x)shape([[x,FLOOR,back],[x,4000,back],[x,4000,6000],[x,FLOOR,6000]],color);
+ shape(floor(-SIDE,SIDE,back,6000,FLOOR),'#5b4a3c');
+ scenery(back);
  for(const x of [-520,-181,169,508])shape(upright(x,x+12,20,760,back+4),'#f4efe2');
  for(const y of [748,330])shape(upright(-520,520,y,y+12,back+4),'#f4efe2')
 }
 function desk(back,sheets){
- shape(upright(-5000,5000,-3000,0,FRONT-60),'#5b4a3c');
- shape(floor(-900,900,back,FRONT),'#b98b61');
+ block(-860,860,FLOOR,-34,back,FRONT-60,'#4d3e32','#4d3e32','#46382d');
+ block(-900,900,-34,0,back,FRONT,'#94693f','#b98b61','#8a6139');
  for(let i=0;i<9;i++)shape(floor(-900,900,back+i*100+34,back+i*100+36.5),'#a67a52');
- block(-900,900,-34,0,FRONT-2,FRONT,'#94693f','#b98b61','#94693f');
  block(-545,545,0,20,back,back+24,'#e6dfcd','#f4efe2','#d8d0bc');
  // The last light of the day comes in through the panes.
  for(const [a,b] of [[-508,-181],[-169,169],[181,508]])
@@ -115,7 +142,11 @@ function laptop(photo,dz){
  block(-460,-140,0,11,-430+dz,-212+dz,'#a9adaa','#cfd2cf','#b9bdba');
  shape(floor(-440,-160,-400+dz,-310+dz,11.2),'#33383a');shape(floor(-340,-260,-292+dz,-232+dz,11.2),'#bcc0bd');
  shape([[-460,214,-458+dz],[-140,214,-458+dz],[-140,11,-424+dz],[-460,11,-424+dz]],'#1d1d1b');
- if(photo)picture(photo,x0,x1,shift(far),shift(near));
+ if(photo&&eye.turn){
+  g.save();path(g,seen([[x0,...shift(far)],[x1,...shift(far)],[x1,...shift(near)],[x0,...shift(near)]]));g.clip();
+  pictureAside(photo,(u,v)=>[lerp(x0,x1,u),...shift(far.map((a,i)=>lerp(a,near[i],v)))],10,6);g.restore()
+ }
+ else if(photo)picture(photo,x0,x1,shift(far),shift(near));
  else shape([[x0,...shift(far)],[x1,...shift(far)],[x1,...shift(near)],[x0,...shift(near)]],'#2c3335')
 }
 function printer(wide,dz,on){
@@ -154,33 +185,43 @@ export function besideModel(tall){const {left,right}=sizeThing(tall);return .7*l
 // sheet of their own, which is kept for as long as they and the camera stay the same.
 // reach: how many millimetres of the desk can be seen on either side of the middle.
 const layer=canvas(1);let layerOf='';
+// Whether one of them is nearer to the reader than the model: the reader is on its side of the gap between the two.
+function before(x,z,own,radius){const far=Math.hypot(x,z);return eye.turn!==0&&(eye.x*x+eye.z*z)/far>(radius+far-own)/2}
 function things({flat,radius,sheets,reach}){
  // Next to flat sheets they lie halfway to the edge of the picture.
  const thing=sizeThing(sheets.tall),edge=sheets.width/2,gap=(reach-edge)/2,tight=clamp((radius+58-reach)/34,0,1);
  const cut=[-lerp(radius+31-24*tight,edge+clamp(gap,29,60),flat),lerp(-30-46*tight,0,flat)];
  const near=clamp(reach-thing.right-6,radius*(thing.behind>0?.7:1)+thing.left+3,radius+thing.left+15);
- const spot=[lerp(near,edge+clamp(gap,thing.left+3,thing.left+40),flat),lerp(-thing.behind,0,flat)],key=JSON.stringify([W,H,box.width,eye,cut,spot,thing.right,inches(),language]);
+ const spot=[lerp(near,edge+clamp(gap,thing.left+3,thing.left+40),flat),lerp(-thing.behind,0,flat)];
+ const all=[{parts:scissors,at:cut,near:before(...cut,24,radius)},{parts:thing.parts,at:spot,near:before(...spot,thing.left,radius),thing}];
+ const key=JSON.stringify([W,H,box.width,eye,all.map(({at,near})=>[at,near]),thing.right,inches(),language]);
  if(key!==layerOf){
-  layerOf=key;layer.width=box.width;layer.height=box.height;
-  const l=context(layer),view={see,away,eye:[eye.x,eye.y,eye.z]};l.setTransform(box.width/W,0,0,box.height/H,0,0);
-  const all=[[scissors,...cut],[thing.parts,...spot]];
-  for(const one of all)shade(l,see,...one);
-  for(const one of all)paint(l,view,...one);
-  lettering(l,view,thing,...spot)
+  layerOf=key;front.hidden=!all.some(one=>one.near);
+  const view={see,away,eye:[eye.x,eye.y,eye.z]},[l,f]=[layer,front].map(c=>{
+   if(c.hidden)return null;
+   c.width=box.width;c.height=box.height;const q=context(c);q.setTransform(box.width/W,0,0,box.height/H,0,0);return q
+  });
+  for(const {parts,at} of all)shade(l,see,parts,...at);
+  // The one farther away comes first.
+  for(const {parts,at,near,thing} of all.sort((a,b)=>away([b.at[0],0,b.at[1]])-away([a.at[0],0,a.at[1]]))){
+   const q=near?f:l;paint(q,view,parts,...at);if(thing)lettering(q,view,thing,...at)
+  }
  }
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(layer,0,0);g.restore()
 }
 // flat: 0 with the model standing on the mat … 1 with its sheets lying there, for which things move aside.
 function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,reach=Infinity}){
  const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110);
- wall(BACK+dz);desk(BACK+dz);printer(wide,dz,on);laptop(photo,dz);
+ wall(BACK+dz);desk(BACK+dz);
+ // The printer is on the right and the computer on the left: the one on the reader's side comes last.
+ if(eye.turn>0){laptop(photo,dz);printer(wide,dz,on)}else{printer(wide,dz,on);laptop(photo,dz)}
  shadow(points,lights*(1-part(flat,0,.45)));
  things({flat,radius,sheets,reach})
 }
 // The room as it is behind the model. `at` tells where on the page the model is and how it stands.
 export function drawRoom(at,rest){
  clear();
- look({at:[0,at.height*(1-rest.flat),0],pitch:lerp(at.pitch,PI/2,rest.flat),scale:at.scale,cx:at.cx,cy:at.cy,zoom:at.zoom});
+ look({at:[0,at.height*(1-rest.flat),0],pitch:lerp(at.pitch,PI/2,rest.flat),turn:at.turn*(1-rest.flat),home:at.home,scale:at.scale,cx:at.cx,cy:at.cy,zoom:at.zoom});
  room(rest)
 }
 

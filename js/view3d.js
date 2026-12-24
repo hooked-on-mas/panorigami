@@ -22,17 +22,19 @@ export function projectBall(c,yaw,pitch,sample,gores=12){
  }
  g.clearRect(0,0,W,W);g.putImageData(b,0,0);drawRing(g,W,pitch)
 }
-// Ring: diameter 0.56D and height 0.19D. Only its near wall can occlude the ball.
+// Ring: diameter 0.56D and height 0.19D. Only its near wall can occlude the ball, and from higher up less of it does.
 export function drawRing(g,W,pitch){
  const rad=W*.388,cy=W*.437,q=cc(pitch);
- if(pitch>-.06&&pitch<.9){
+ if(pitch>-.06){
    const rw=rad*.56,ry=rw*ss(pitch),top=cy+rad*Math.sqrt(1-.56*.56)*q,base=top+rad*.38*q;
    let gradient=g.createLinearGradient(W/2-rw,0,W/2+rw,0);
    ['#7b9392','#c4d4cc','#e4e9d9','#acbdb6','#6c8280'].forEach((v,i)=>gradient.addColorStop(i/4,v));
    const h=t=>[W/2+rw*cc(t),ry*ss(t)];
-   const a=[];for(let i=0;i<=48;i++){let [x,y]=h(PI*i/48);a.push([x,top+y])}
-   for(let i=48;i>=0;i--){let [x,y]=h(PI*i/48);a.push([x,base+y])}
-   g.fillStyle=gradient;path(g,a);g.fill();
+   const hidden=Math.asin(clamp(Math.tan(pitch)/.676,0,1)),wall=(from,over)=>{
+     const arc=Array.from({length:49},(_,i)=>h(from+(PI-2*from)*i/48));
+     g.globalCompositeOperation=over;path(g,[...arc.map(([x,y])=>[x,top+y]),...arc.reverse().map(([x,y])=>[x,base+y])]);g.fill()
+   };
+   g.save();g.fillStyle=gradient;wall(0,'destination-over');if(hidden<PI/2)wall(hidden,'source-atop');g.restore()
  }
 }
 export function projectPaper(c,yaw,pitch,sample,res,target=app.net){

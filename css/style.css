@@ -182,13 +182,20 @@ p,small,figcaption{text-wrap:pretty}
  background-image:linear-gradient(var(--mat-bold) 1px,transparent 1px),linear-gradient(90deg,var(--mat-bold) 1px,transparent 1px),linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
  background-size:calc(var(--square)*var(--bold)) calc(var(--square)*var(--bold)),calc(var(--square)*var(--bold)) calc(var(--square)*var(--bold)),var(--square) var(--square),var(--square) var(--square);background-position:50% 50%}
 /* The room around the model. Without .room there is only the mat. */
-#scene,#skip{display:none}
+#scene,#front,#skip{display:none}
 .room{position:relative;isolation:isolate}
 .room{overflow:hidden}
 .room>*{position:relative;z-index:1}
 /* The model is drawn beyond its stage when it is shown larger, so these stay above it. */
 .room :is(.top,.bar,.spoken){z-index:3}
-.room:not(:has(>.stage[hidden])) #scene{display:block;position:absolute;inset:0;z-index:0;width:100%;height:100%}
+.room:not(:has(>.stage[hidden])) :is(#scene,#front:not([hidden])){display:block;position:absolute;inset:0;z-index:0;width:100%;height:100%}
+/* What stands nearer to the reader than the model */
+.room #front{z-index:2!important;pointer-events:none}
+/* Next to the model, dragging moves the reader around it. */
+.room .stage{touch-action:none}
+.room:not(:has(>.stage[hidden])) :is(.stage,.top){cursor:grab}
+.room:not(:has(>.stage[hidden])) :is(.stage,.top):active{cursor:grabbing}
+.choosing .room :is(.stage,.top){cursor:default!important}
 .room .stage canvas{transform:translate(var(--shift,0),var(--drop,0)) scale(var(--near,1));filter:drop-shadow(0 calc(6px*var(--lying,0)) calc(8px*var(--lying,0)) #0005)}
 /* Next to the flat sheets there is no room, and the map globe lies on the mat. */
 .room .stage[hidden] canvas{transform:none;filter:drop-shadow(0 6px 8px #0005)}
