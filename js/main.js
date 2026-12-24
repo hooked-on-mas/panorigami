@@ -14,6 +14,7 @@ import {guideRanges, rangeText} from './route.js';
 import {makeSample} from './sample.js';
 import {LOWEST, besideModel, drawRoom, printing} from './scene.js';
 import {subjectPicker} from './seam-picker.js';
+import {setupSent} from './sent.js';
 import {sheet} from './sheet.js';
 import {counts, cutLetter, faceCount} from './solids.js';
 import {app, backOn, dims, formatName, isPoly, keyCount, leaves, pages, support} from './state.js';
@@ -26,7 +27,7 @@ import {drawSeamNumbers, projectBall, projectPaper, seeCore, viewOf} from './vie
 const ROOM=true;
 const model=el('model'),strip=el('strip'),desk=el('desk'),file=el('file');
 const SOLIDS=['cube','dodeca','ico','paper','soccer','geo'];
-const dialogActive=()=>photoEditor.isOpen()||subjectPicker.isOpen();
+const dialogActive=()=>photoEditor.isOpen()||subjectPicker.isOpen()||el('sent').open;
 const option=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o};
 const press=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
 // A row of buttons of which one is on.
@@ -65,7 +66,7 @@ async function load(f){
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
   const w=img.naturalWidth,h=img.naturalHeight;
   if(w<2||h<1||Math.abs(w/h-2)>.02){fail('error.ratio',{w,h});return}
-  setSource(img,w,h,f.name);if(app.flat)show(false);
+  setSource(img,w,h,f.name);app.photoBytes=f.size;if(app.flat)show(false);
   presentPhoto()
  }catch{fail('error.read')}
  finally{URL.revokeObjectURL(url);app.loading=false;document.body.classList.remove('busy')}
@@ -689,6 +690,7 @@ function fillPapers(){
 function rewrite(){fillPapers();if(app.net){drawSizes();updateControls();refresh()}}
 async function changeLanguage(code,remember){await setLanguage(code,remember);showCurrent();rewrite()}
 pickFrom('unitPick',unit=>{if(!app.busy){pickUnit(unit);rewrite()}});
+setupSent();
 setupLanguages({
  change:code=>changeLanguage(code,true),
  isFlat:()=>app.flat,
@@ -712,3 +714,4 @@ desk.classList.toggle('room',ROOM);
 {const s=makeSample();setSource(s,s.width,s.height);drawFlow()}
 if(ROOM)turnIn(.4,1100).then(showHow);else printAndFold();
 document.body.classList.add('ready')
+window.countVisit?.();

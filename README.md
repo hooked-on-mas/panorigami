@@ -28,7 +28,7 @@ The photo must be a JPEG, PNG or WebP file exactly twice as wide as it is tall, 
 
 ## Privacy
 
-Your photo is processed in your browser and is never uploaded. The page has no analytics, ads or cookies. The country for paper sizes is guessed inside your browser, from the time zone or, if that is hidden, from the browser's language. The page does not send it anywhere. If you pick a language, a unit or one of the other paper sizes, that choice is saved in your browser.
+Your photo is processed in your browser and is never uploaded. The published page counts visits with Google Analytics, which uses cookies and sends information such as the page viewed to Google. Your photo and its file name are not part of that; “See what was sent” in the first step shows what was. Visits from Europe are not counted: if the browser's time zone is European or hidden, the page loads nothing from Google and sets no cookies. There are no ads, and a copy you run yourself does not count anything. The country for paper sizes is guessed inside your browser, from the time zone or, if that is hidden, from the browser's language. The page does not send it anywhere. If you pick a language, a unit or one of the other paper sizes, that choice is saved in your browser.
 
 The site is hosted on GitHub Pages, and GitHub may log visitors' IP addresses.
 

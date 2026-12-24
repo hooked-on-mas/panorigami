@@ -70,6 +70,7 @@ export async function setLanguage(code,remember=false){
  own.href=document.querySelector(`link[hreflang="${named?code:'x-default'}"]`).href;
  document.documentElement.lang=code;document.documentElement.dir=code==='ar'?'rtl':'ltr';document.title=t('title')+' Panorigami';
  document.querySelector('meta[name=description]').content=t('description');
+ document.getElementById('googleUse').href='https://policies.google.com/technologies/partner-sites?hl='+({'zh-Hans':'zh-CN','zh-Hant':'zh-TW'}[code]||code);
  const vars={device:t('device.'+device())};
  for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t,vars);
  for(const e of document.querySelectorAll('[data-label]')){

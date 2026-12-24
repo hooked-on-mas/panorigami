@@ -8,7 +8,7 @@ export const app={
  mode:'paper',format:'a4',nSheets:1,diameter:75,requestD:75,tabWidth:5,chosen:null,
  hideCut:false,fold:'normal',backInk:false,core:false,withGuide:true,stage:0,
  flat:false,keyView:false,braceView:false,page:0,printKeys:false,printBraces:false,
- demo:true,busy:false,loading:false,cutaway:false,progress:0,
+ demo:true,photoBytes:0,busy:false,loading:false,cutaway:false,progress:0,
  ball:null,net:null,brace:null
 };
 
