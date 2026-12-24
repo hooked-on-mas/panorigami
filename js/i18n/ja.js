@@ -16,6 +16,7 @@ paper:'用紙',size:'高さ',diameter:'球の直径',ball:'球に貼る',cut:'�
 'photo.choose':'写真を選ぶ','photo.change':'別の写真を選ぶ',
 'photo.edit':'写真を加工する','photo.seams':'切る位置を調整する',
 'photo.level':'傾きを直す','photo.pitch':'前後の傾き','photo.roll':'左右の傾き',
+'count':'訪問者数を数えるために、Googleアナリティクスを使っています。Cookieを使って、見たページなどの情報がGoogleに送られます。','count.google':'Googleでの情報の扱い',
 'photo.private':'写真は{device}の中だけで処理し、どこにも送りません。',
 'device.computer':'このパソコン','device.phone':'このスマートフォン','device.tablet':'このタブレット',
 'photo.small':'画像が小さいため、印刷すると粗く見えます。元のサイズの写真があれば選び直してください。',

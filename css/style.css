@@ -124,6 +124,7 @@ p,small,figcaption{text-wrap:pretty}
 .pic{position:relative;padding-inline:44px}
 .pic svg{position:absolute;inset-inline-start:max(14px,50% - 160px);top:50%;width:22px;height:22px;margin-top:-11px}
 .pic.main svg{display:none}
+#googleUse{display:table;color:inherit;text-underline-offset:3px}
 .private{border-top:1px solid var(--line);padding-top:12px}
 
 /* 2 Shape */

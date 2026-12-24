@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; base-uri 'none'; form-action 'none'">
 <title>360°写真ペーパークラフト Panorigami</title>
 <meta name="description" content="360°写真から、手のひらにのるペーパークラフトの型紙を作ります。印刷して、切って貼ると完成します。">
 <link rel="alternate" hreflang="en" href="https://hooked-on-mas.github.io/panorigami/?lang=en">
@@ -65,6 +65,7 @@
 <link rel="modulepreload" href="js/unfold.js">
 <link rel="modulepreload" href="js/util.js">
 <link rel="modulepreload" href="js/view3d.js">
+<script defer src="js/count.js"></script>
 <script type="module" src="js/i18n.js"></script>
 <script type="module" src="js/main.js"></script>
 </head>
@@ -111,6 +112,7 @@
    </details>
   </div>
   <p class="private" data-t="photo.private"></p>
+  <p><span data-t="count"></span> <a id="googleUse" data-t="count.google" target="_blank" rel="noopener"></a></p>
  </section>
 
  <section data-panel="shape" hidden>

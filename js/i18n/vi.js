@@ -16,6 +16,7 @@ paper:'Khổ giấy',size:'Chiều cao',diameter:'Đường kính',ball:'Dán l�
 'photo.choose':'Chọn ảnh','photo.change':'Chọn ảnh khác',
 'photo.edit':'Chỉnh sửa ảnh','photo.seams':'Chọn vị trí đường cắt',
 'photo.level':'Chỉnh thẳng ảnh','photo.pitch':'Nghiêng dọc','photo.roll':'Nghiêng ngang',
+'count':'Trang này dùng Google Analytics để đếm lượt truy cập. Công cụ này dùng cookie và gửi cho Google các thông tin như trang đã xem.','count.google':'Cách Google sử dụng thông tin này',
 'photo.private':'Ảnh chỉ được xử lý trên {device}, không gửi đi đâu.',
 'device.computer':'máy tính này','device.phone':'điện thoại này','device.tablet':'máy tính bảng này',
 'photo.small':'Ảnh này nhỏ, in ra sẽ bị vỡ nét. Hãy dùng ảnh gốc kích thước đầy đủ nếu có.',

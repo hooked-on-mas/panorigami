@@ -16,6 +16,7 @@ paper:'용지',size:'높이',diameter:'공 지름',ball:'공에 붙이기',cut:'
 'photo.choose':'사진 선택','photo.change':'다른 사진 선택',
 'photo.edit':'사진 편집','photo.seams':'자르는 위치 조정',
 'photo.level':'기울기 맞추기','photo.pitch':'앞뒤 기울기','photo.roll':'좌우 기울기',
+'count':'방문자 수를 세기 위해 Google 애널리틱스를 사용합니다. 쿠키를 사용하며, 조회한 페이지 등의 정보가 Google로 전송됩니다.','count.google':'Google의 정보 사용 방식',
 'photo.private':'사진은 {device} 안에서만 처리되며 어디로도 전송되지 않습니다.',
 'device.computer':'이 컴퓨터','device.phone':'이 스마트폰','device.tablet':'이 태블릿',
 'photo.small':'이미지가 작아서 인쇄하면 거칠게 보입니다. 원본 크기 사진이 있으면 다시 선택하세요.',

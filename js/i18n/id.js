@@ -16,6 +16,7 @@ paper:'Kertas',size:'Tinggi',diameter:'Diameter bola',ball:'Tempel di bola',cut:
 'photo.choose':'Pilih foto','photo.change':'Pilih foto lain',
 'photo.edit':'Edit foto','photo.seams':'Atur letak garis potong',
 'photo.level':'Luruskan','photo.pitch':'Miring depan-belakang','photo.roll':'Miring kiri-kanan',
+'count':'Halaman ini menghitung kunjungan dengan Google Analytics. Cookie digunakan, dan informasi seperti halaman yang dilihat dikirim ke Google.','count.google':'Cara Google menggunakan informasi ini',
 'photo.private':'Foto tetap di {device} dan tidak dikirim ke mana pun.',
 'device.computer':'komputer ini','device.phone':'ponsel ini','device.tablet':'tablet ini',
 'photo.small':'Gambar ini kecil dan akan tampak kasar saat dicetak. Gunakan foto ukuran asli jika ada.',

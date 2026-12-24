@@ -16,6 +16,7 @@ paper:'紙張',size:'高度',diameter:'球的直徑',ball:'貼在球上',cut:'�
 'photo.choose':'選擇照片','photo.change':'換一張照片',
 'photo.edit':'編輯照片','photo.seams':'調整剪開的位置',
 'photo.level':'校正傾斜','photo.pitch':'前後傾斜','photo.roll':'左右傾斜',
+'count':'本頁面使用 Google Analytics 統計造訪次數，會使用 Cookie，並將瀏覽的頁面等資訊傳送給 Google。','count.google':'Google 如何使用這些資訊',
 'photo.private':'照片只在{device}上處理，不會上傳。',
 'device.computer':'這台電腦','device.phone':'這支手機','device.tablet':'這台平板電腦',
 'photo.small':'圖片較小，列印出來會顯得粗糙。如有原始檔，請改用原始檔。',
