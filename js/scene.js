@@ -181,7 +181,7 @@ function shadow(points,strength){
 }
 // How much room the model has to leave at its side for the eraser, and how many millimetres are seen on either side of
 // the middle, and from top to bottom, at least: next to a very small model there is still room for the mug.
-export const BESIDE=23,LEAST=[60,64];
+export const BESIDE=23,LEAST=[46,70];
 // Scissors and a mug on the left and an eraser on the right. They are drawn on a sheet of their own, which is kept for
 // as long as they and the camera stay the same.
 // reach: how many millimetres of the desk can be seen on either side of the middle.
@@ -191,13 +191,19 @@ function before(x,z,own,radius){const far=Math.hypot(x,z);return eye.turn!==0&&(
 function things({flat,radius,sheets,reach}){
  // Next to flat sheets they lie halfway to the edge of the picture.
  const small=eraser(),large=mug(),edge=sheets.width/2,gap=(reach-edge)/2,tight=clamp((radius+58-reach)/34,0,1);
- const cut=[-lerp(radius+31-24*tight,edge+clamp(gap,29,60),flat),lerp(-30-22*tight,0,flat)];
- const near=clamp(reach-small.wide-6,radius+small.wide+3,radius+small.wide+15),right=[lerp(near,edge+clamp(gap,small.wide+3,small.wide+40),flat),lerp(14,0,flat)];
- // The mug stands farther back, behind the scissors, as close to the model as its lettering can be read.
- const back=150,k=1+back*W/2/(LENS*H*reach),left=[-lerp(clamp(reach*k-50,radius*k+14,radius*k+50),edge+clamp(gap,large.wide+3,60),flat),-lerp(back,140,flat)];
- const all=[{parts:scissors,at:cut,own:24},{parts:small.parts,at:right,own:small.wide,thing:small},{parts:large.parts,at:left,own:large.wide,thing:large}];
+ // apart: 0 next to a model of the usual size … 1 next to a very small one. There the mug goes towards the window and to
+ // the edge of the picture, which may cut it, with its lettering towards the model, so that it does not tower over it.
+ // The eraser moves away a little too.
+ const apart=clamp((46-radius)/24,0,1),deep=back=>1+back*W/2/(LENS*H*reach);
+ const cut=[-lerp(radius+31-lerp(24,14,apart)*tight,edge+clamp(gap,29,60),flat),lerp(-30-22*tight,0,flat)];
+ const aside=lerp(-14,50,apart),r=deep(aside),near=clamp(reach*r-lerp(small.wide+6,9,apart),radius+small.wide+3,radius+small.wide+15+15*apart);
+ const right=[lerp(near,edge+clamp(gap,small.wide+3,small.wide+40),flat),-lerp(aside,0,flat)];
+ // The mug stands farther back, behind the scissors, as close to the model as its lettering can be read. In a low picture,
+ // on a phone, it does not go back as far: the buttons at the top would cover its lettering.
+ const tall=clamp((H-260)/200,0,1),back=lerp(150,lerp(150,340,tall),apart),k=deep(back),left=[-lerp(clamp(reach*k-lerp(50,lerp(3,14,tall),apart),radius*k+14,radius*k+50+100*apart),edge+clamp(gap,large.wide+3,60),flat),-lerp(back,140,flat)];
+ const all=[{parts:scissors,at:cut,own:24},{parts:small.parts,at:right,own:small.wide,thing:small},{parts:large.parts,at:left,own:large.wide,thing:{...large,turn:-.42*apart*(1-flat)}}];
  for(const one of all)one.near=before(...one.at,one.own,radius);
- const key=JSON.stringify([W,H,box.width,eye,all.map(({at,near})=>[at,near]),inches(),language]);
+ const key=JSON.stringify([W,H,box.width,eye,all.map(({at,near,thing})=>[at,near,thing?.turn]),inches(),language]);
  if(key!==layerOf){
   layerOf=key;front.hidden=!all.some(one=>one.near);
   const view={see,away,eye:[eye.x,eye.y,eye.z]},[l,f]=[layer,front].map(c=>{
