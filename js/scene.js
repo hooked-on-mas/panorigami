@@ -1,6 +1,6 @@
 import {language} from './i18n.js';
 import {inches, matSquare} from './region.js';
-import {lettering, paint, scissors, shade, sizeThing} from './things.js';
+import {eraser, lettering, mug, paint, scissors, shade} from './things.js';
 import {canvas, cc, clamp, context, DEG, el, path, PI, ss, TAU} from './util.js';
 
 // The room behind the model, and the film that shows how a chosen photo is printed there and laid on
@@ -179,22 +179,25 @@ function shadow(points,strength){
  g.globalAlpha=strength*.4;if(low.length>2)shape(low.map(([x,z])=>[x*1.05,.4,z*1.05]),'#04140f');
  g.restore()
 }
-// How much room the model has to leave at its side for the thing that tells its size, which may be partly behind it.
-export function besideModel(tall){const {left,right}=sizeThing(tall);return .7*left+right+6}
-// Scissors on the left, and on the right something that tells how large the model is. They are drawn on a
-// sheet of their own, which is kept for as long as they and the camera stay the same.
+// How much room the model has to leave at its side for the eraser, and how many millimetres are seen on either side of
+// the middle, and from top to bottom, at least: next to a very small model there is still room for the mug.
+export const BESIDE=23,LEAST=[60,64];
+// Scissors and a mug on the left and an eraser on the right. They are drawn on a sheet of their own, which is kept for
+// as long as they and the camera stay the same.
 // reach: how many millimetres of the desk can be seen on either side of the middle.
 const layer=canvas(1);let layerOf='';
 // Whether one of them is nearer to the reader than the model: the reader is on its side of the gap between the two.
 function before(x,z,own,radius){const far=Math.hypot(x,z);return eye.turn!==0&&(eye.x*x+eye.z*z)/far>(radius+far-own)/2}
 function things({flat,radius,sheets,reach}){
  // Next to flat sheets they lie halfway to the edge of the picture.
- const thing=sizeThing(sheets.tall),edge=sheets.width/2,gap=(reach-edge)/2,tight=clamp((radius+58-reach)/34,0,1);
- const cut=[-lerp(radius+31-24*tight,edge+clamp(gap,29,60),flat),lerp(-30-46*tight,0,flat)];
- const near=clamp(reach-thing.right-6,radius*(thing.behind>0?.7:1)+thing.left+3,radius+thing.left+15);
- const spot=[lerp(near,edge+clamp(gap,thing.left+3,thing.left+40),flat),lerp(-thing.behind,0,flat)];
- const all=[{parts:scissors,at:cut,near:before(...cut,24,radius)},{parts:thing.parts,at:spot,near:before(...spot,thing.left,radius),thing}];
- const key=JSON.stringify([W,H,box.width,eye,all.map(({at,near})=>[at,near]),thing.right,inches(),language]);
+ const small=eraser(),large=mug(),edge=sheets.width/2,gap=(reach-edge)/2,tight=clamp((radius+58-reach)/34,0,1);
+ const cut=[-lerp(radius+31-24*tight,edge+clamp(gap,29,60),flat),lerp(-30-22*tight,0,flat)];
+ const near=clamp(reach-small.wide-6,radius+small.wide+3,radius+small.wide+15),right=[lerp(near,edge+clamp(gap,small.wide+3,small.wide+40),flat),lerp(14,0,flat)];
+ // The mug stands farther back, behind the scissors, as close to the model as its lettering can be read.
+ const back=150,k=1+back*W/2/(LENS*H*reach),left=[-lerp(clamp(reach*k-50,radius*k+14,radius*k+50),edge+clamp(gap,large.wide+3,60),flat),-lerp(back,140,flat)];
+ const all=[{parts:scissors,at:cut,own:24},{parts:small.parts,at:right,own:small.wide,thing:small},{parts:large.parts,at:left,own:large.wide,thing:large}];
+ for(const one of all)one.near=before(...one.at,one.own,radius);
+ const key=JSON.stringify([W,H,box.width,eye,all.map(({at,near})=>[at,near]),inches(),language]);
  if(key!==layerOf){
   layerOf=key;front.hidden=!all.some(one=>one.near);
   const view={see,away,eye:[eye.x,eye.y,eye.z]},[l,f]=[layer,front].map(c=>{
