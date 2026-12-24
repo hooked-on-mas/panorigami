@@ -57,6 +57,7 @@
 <link rel="modulepreload" href="js/scene.js">
 <link rel="modulepreload" href="js/seam-picker.js">
 <link rel="modulepreload" href="js/seams.js">
+<link rel="modulepreload" href="js/sent.js">
 <link rel="modulepreload" href="js/sheet.js">
 <link rel="modulepreload" href="js/solids.js">
 <link rel="modulepreload" href="js/state.js">
@@ -112,7 +113,7 @@
    </details>
   </div>
   <p class="private" data-t="photo.private"></p>
-  <p id="countNote" hidden><span data-t="count"></span> <a id="googleUse" data-t="count.google" target="_blank" rel="noopener"></a></p>
+  <p id="countNote" hidden><span data-t="count"></span> <button id="sentOpen" class="link" data-t="sent.open"></button></p>
  </section>
 
  <section data-panel="shape" hidden>
@@ -321,6 +322,17 @@
  <div class="dfoot"><button id="spCancel" data-t="cancel"></button><button id="spApply" class="main" data-t="apply"></button></div>
 </dialog>
 
+<dialog id="sent" aria-labelledby="sentTitle">
+ <div class="dhead"><h2 id="sentTitle" data-t="sent.title"></h2><button id="sentClose" data-t="close"></button></div>
+ <div class="scroller">
+  <section class="went"><h3 data-t="sent.yes"></h3><p id="sentNone" data-t="sent.none"></p><dl id="sentList"></dl></section>
+  <section class="kept"><h3 data-t="sent.no"></h3>
+   <div id="keptPictures"><figure><canvas id="keptPhoto"></canvas><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M11 11 53 53M53 11 11 53"/><path d="M11 11 53 53M53 11 11 53"/></svg><figcaption data-t="kept.photo"></figcaption></figure><figure><canvas id="keptSheet"></canvas><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M11 11 53 53M53 11 11 53"/><path d="M11 11 53 53M53 11 11 53"/></svg><figcaption data-t="kept.sheet"></figcaption></figure></div>
+   <ul><li class="unseen" data-t="kept.photo"></li><li class="unseen" data-t="kept.sheet"></li><li data-t="kept.name"></li><li data-t="kept.address"></li><li data-t="kept.gps"></li><li data-t="kept.person"></li></ul></section>
+  <div id="sentSizes"><p id="sentAmount"><span data-t="sent.amount"></span><i></i><b></b></p><p id="photoAmount"><span data-t="kept.photo"></span><i></i><b></b></p></div>
+  <p class="how"><span data-t="sent.note"></span> <a id="googleUse" data-t="count.google" target="_blank" rel="noopener"></a></p>
+ </div>
+</dialog>
 <dialog id="ask" aria-labelledby="askTitle"><h2 id="askTitle"></h2></dialog>
 <p class="drop" aria-hidden="true" data-t="photo.drop"></p>
 </body>
