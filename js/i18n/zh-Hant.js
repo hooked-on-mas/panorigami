@@ -25,7 +25,7 @@ paper:'紙張',size:'高度',diameter:'球的直徑',ball:'貼在球上',cut:'�
 
 'next.sample':'先用範例試試','next.shape':'選擇形狀','next.print':'列印這個形狀','next.build':'查看組裝方法',
 
-'print.dialog':'開啟儲存的PDF，列印時這樣選擇','print.scale':'縮放比例','print.chrome':'在 Chrome 中選「預設」','print.actual':'實際大小','print.duplex':'雙面列印','print.shortEdge':'短邊翻頁',
+'print.dialog':'開啟儲存的PDF，列印時這樣選擇','print.scale':'縮放比例','units':'長度單位','print.actual':'實際大小','print.duplex':'雙面列印','print.shortEdge':'短邊翻頁',
 'print.ruler':'用尺量列印出來的刻度，剛好{length}就表示尺寸正確。',
 'print.landscape':'{paper} 橫向',
 'print.samplePDF':'儲存範例PDF','print.pdf':'儲存PDF','print.guide':'PDF中附上組裝圖（{n}）','print.jpeg':'儲存為JPEG','print.zip':'儲存為JPEG（ZIP）',

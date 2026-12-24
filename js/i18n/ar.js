@@ -25,7 +25,7 @@ paper:'الورق',size:'الارتفاع',diameter:'قطر الكرة',ball:'ت
 
 'next.sample':'التجربة بصورة جاهزة','next.shape':'اختيار الشكل','next.print':'طباعة هذا الشكل','next.build':'عرض طريقة التجميع',
 
-'print.dialog':'افتح ملف PDF المحفوظ واطبعه بهذه الإعدادات:','print.scale':'تغيير الحجم','print.chrome':'في Chrome: «التلقائي»','print.actual':'الحجم الفعلي','print.duplex':'الطباعة على الوجهين','print.shortEdge':'القلب عند الحافة القصيرة',
+'print.dialog':'افتح ملف PDF المحفوظ واطبعه بهذه الإعدادات:','print.scale':'تغيير الحجم','units':'وحدة القياس','print.actual':'الحجم الفعلي','print.duplex':'الطباعة على الوجهين','print.shortEdge':'القلب عند الحافة القصيرة',
 'print.ruler':'قِس بالمسطرة الخط المدرّج على الورقة المطبوعة. إذا كان طوله {length} فالمقاس صحيح.',
 'print.landscape':'{paper}، أفقي',
 'print.samplePDF':'حفظ PDF للصورة الجاهزة','print.pdf':'حفظ PDF','print.guide':'إضافة دليل التجميع إلى ملف PDF‏ ({n})','print.jpeg':'حفظ بصيغة JPEG','print.zip':'حفظ بصيغة JPEG‏ (ZIP)',

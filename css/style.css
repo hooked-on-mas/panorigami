@@ -2,7 +2,7 @@
  --ink:#1d1d1b;--line:#d6d6cf;--wash:#f3f3ee;--paper:#fff;
  --mat:#2f5d52;--mat-line:#ffffff1f;--mat-bold:#ffffff40;
  --yellow:#ffd21f;--yellow-dark:#f3c300;--red:#b3261e;
- --square:40px;--bold:5;--unit:1;--r:4px;
+ --square:40px;--bold:5;--mark:40px;--r:4px;
 }
 [lang]{--font:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;font-family:var(--font)}
 [lang=ja]{--font:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Yu Gothic Medium","Noto Sans JP",Meiryo,system-ui,sans-serif}
@@ -88,7 +88,7 @@ h1 [translate]{white-space:nowrap}
 .languages [aria-selected=true]::after{content:"";display:inline-block;width:.75em;height:.4em;margin-inline-start:.6em;border:solid;border-width:0 0 2.5px 2.5px;transform:translateY(-.3em) rotate(-45deg)}
 .choosing :is(.steps,.panel,.foot,.pages,.tip){display:none!important}
 /* These keep their place, so that nothing behind the globe moves. */
-.choosing :is(.views,.bar){visibility:hidden}
+.choosing :is(.top,.bar){visibility:hidden}
 .choosing .stage[hidden]{display:grid!important}
 .steps{grid-area:2/1;display:grid;grid-template-columns:repeat(4,1fr);padding:0 20px;border-bottom:1px solid var(--line)}
 .steps button{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;padding:8px 2px 6px;display:grid;justify-items:center;align-content:start;gap:3px;font-size:13px;min-width:0}
@@ -184,18 +184,22 @@ p,small,figcaption{text-wrap:pretty}
 /* The room around the model. Without .room there is only the mat. */
 #scene,#skip{display:none}
 .room{position:relative;isolation:isolate}
+.room{overflow:hidden}
 .room>*{position:relative;z-index:1}
+/* The model is drawn beyond its stage when it is shown larger, so these stay above it. */
+.room :is(.top,.bar,.spoken){z-index:3}
 .room:not(:has(>.stage[hidden])) #scene{display:block;position:absolute;inset:0;z-index:0;width:100%;height:100%}
-.room .stage canvas{transform:translateY(var(--drop,0)) scale(var(--near,1));filter:drop-shadow(0 calc(6px*var(--lying,0)) calc(8px*var(--lying,0)) #0005)}
+.room .stage canvas{transform:translate(var(--shift,0),var(--drop,0)) scale(var(--near,1));filter:drop-shadow(0 calc(6px*var(--lying,0)) calc(8px*var(--lying,0)) #0005)}
 /* Next to the flat sheets there is no room, and the map globe lies on the mat. */
 .room .stage[hidden] canvas{transform:none;filter:drop-shadow(0 6px 8px #0005)}
 .room[data-film=pictures] #model{opacity:0}
-.room :is(.views,.bar){transition:opacity .4s,visibility .4s}
-.room:is([data-film=pictures],[data-film=folding]) :is(.views,.bar){opacity:0;visibility:hidden;transition:none}
+.room :is(.top,.bar){transition:opacity .4s,visibility .4s}
+.room:is([data-film=pictures],[data-film=folding]) :is(.top,.bar){opacity:0;visibility:hidden;transition:none}
 .room .tip.up{bottom:0}
 #skip:not([hidden]){display:block;position:absolute;z-index:3;inset-block-end:14px;inset-inline-end:16px;background:var(--mat);border-color:#fff;color:#fff}
 #skip:hover{background:#264c43}
-.views{grid-row:1;display:flex;flex-wrap:wrap;padding:14px 16px}
+.top{grid-row:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;padding:14px 16px}
+.views,.zoomer{display:flex;flex-wrap:wrap}
 .views button{border-color:#fff;border-radius:0;margin-inline-start:-1px;background:var(--mat);color:#fff}
 .views button:first-child{border-start-start-radius:var(--r);border-end-start-radius:var(--r)}
 .views button:not(:has(~:not([hidden]))){border-start-end-radius:var(--r);border-end-end-radius:var(--r)}
@@ -209,6 +213,10 @@ p,small,figcaption{text-wrap:pretty}
 .on-earth #model{opacity:0}
 .choosing .on-earth #model{visibility:hidden}
 body:not(.choosing) #earth{pointer-events:none}
+.zoomer{gap:6px;margin-inline-start:auto}
+.zoomer button{width:44px;padding:0;display:grid;place-items:center;border-color:#fff;background:var(--mat);color:#fff}
+.zoomer button:hover{background:#264c43}
+.zoomer button:disabled{opacity:.45;cursor:default}
 /* A long caption grows upward over the mat, so that the room keeps its size. */
 .spoken{grid-area:2/1/4/2;align-self:end;background:#24483f;padding:12px 16px;min-height:68px;display:grid;align-items:center}
 #where{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 16px;text-align:center}
@@ -216,6 +224,7 @@ body:not(.choosing) #earth{pointer-events:none}
 #sheets{width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
 #sheets canvas{background:#fff;box-shadow:0 2px 5px #0005;cursor:zoom-in}
 #sheets.zoomed{overflow:auto;place-items:start}
+#sheets.zoomed canvas{margin:auto}
 #sheets.zoomed canvas{cursor:zoom-out}
 .bar{grid-area:3/1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;background:#24483f;min-height:68px}
 .bar #measure{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -230,8 +239,12 @@ body:not(.choosing) #earth{pointer-events:none}
 .pager{display:flex;align-items:center;gap:10px}
 .pager button{width:44px;padding:0;display:grid;place-items:center}
 .pager span{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums}
-.unit{margin-inline-start:auto;font-size:13px;display:grid;justify-items:center;line-height:1.3}
-.unit i{width:calc(var(--square)*var(--unit));height:6px;border:solid #fff;border-width:0 1.5px 1.5px}
+.units{margin-inline-start:auto;display:flex;align-items:center;gap:14px}
+.units .tabs button{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.unit{font-size:13px;display:grid;justify-items:center;line-height:1.3}
+/* In the room, the gauge next to the model tells the size. */
+.room:not(:has(>.stage[hidden])) .unit{display:none}
+.unit i{width:var(--mark);height:6px;border:solid #fff;border-width:0 1.5px 1.5px}
 .busy{cursor:progress}
 .busy button{pointer-events:none}
 .desk :focus-visible{outline-color:var(--yellow)}
@@ -357,7 +370,7 @@ dialog::backdrop{background:#0f1f1bb3}
  .languages{order:2;overflow:visible;padding:12px 16px 24px;grid-auto-rows:minmax(48px,auto)}
  .spoken{padding:5px 16px;font-size:14px}
  #where b{font-size:20px}
- .demo[data-step=photo] .desk{height:38svh;min-height:250px}
+ .demo[data-step=photo] .desk{height:42svh;min-height:270px}
  .steps{order:2;padding:4px 16px 0;position:sticky;top:0;z-index:2;background:var(--paper)}
  .panel{order:3;padding:16px;overflow:visible;flex:1}
  [data-step=print] .foot{grid-template-columns:1fr 1fr}
@@ -366,13 +379,15 @@ dialog::backdrop{background:#0f1f1bb3}
  .foot{order:4;position:sticky;bottom:0;z-index:2;background:var(--paper);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
  .steps button{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 2px}
  .steps b{width:24px;height:24px;font-size:13px;flex:none}
- .views{padding:8px 10px}
+ .top{padding:8px 10px}
  .views button{padding:6px 11px;font-size:14px}
  .stage,.pages{padding:0 10px}
  .room .stage{z-index:2}
  .room .bar:has(#tipPlay:not([hidden])){z-index:3}
  /* The balloons stand over the desk, so the line with the size goes below the buttons. */
- .bar #measure{order:1}
+ .bar #measure,.units{order:1}
+ .units .tabs button{min-height:32px}
+ .zoomer button{width:38px;min-height:38px}
  .tip{max-width:92vw;padding:7px 11px;font-size:14px}
  .room .tip.up{bottom:-8px}
  .bar{padding:6px 10px;min-height:56px;gap:6px 10px;font-size:14px}
@@ -382,6 +397,8 @@ dialog::backdrop{background:#0f1f1bb3}
  .dphoto,.dside{padding:12px 16px}
  .dfoot{padding:8px 16px}
 }
+/* Two fingers do it there. */
+@media (max-width:900px) and (pointer:coarse){.zoomer{display:none}}
 /* Upright: the photo stays in sight above its controls */
 @media (max-width:900px) and (orientation:portrait){
  .dbody{display:block;overflow:auto}

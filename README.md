@@ -19,6 +19,7 @@ The photo must be a JPEG, PNG or WebP file exactly twice as wide as it is tall, 
 
 - **Shapes:** solids with 6, 12, 20, 26, 32 or 80 faces, or strips that cover a ball 40 to 102 mm (1.6 to 4 in) across.
 - **Paper:** the list shows what people in your country mostly use, such as A4 in Japan or Letter and 4 × 6 inches in the US. "Other sizes" holds the rest, 19 in all, from 3.5 × 5 in to 11 × 17 in.
+- **Size at a glance:** a height gauge next to the model shows how tall it will be, in centimeters or inches. Scroll or pinch to zoom in and out.
 - **Cut placement:** mark a face or anything else you want to keep whole, and the page turns the photo to keep cuts away from it where possible.
 - **Photo editing:** adjust colors, straighten the horizon, and blur, pixelate or cover parts of the photo.
 - **Color test:** print six versions on one sheet and pick the one that looks best on your paper.
@@ -27,7 +28,7 @@ The photo must be a JPEG, PNG or WebP file exactly twice as wide as it is tall, 
 
 ## Privacy
 
-Your photo is processed in your browser and is never uploaded. The page has no analytics, ads or cookies. The country for paper sizes is guessed inside your browser, from the time zone or, if that is hidden, from the browser's language. The page does not send it anywhere. If you pick a language or one of the other paper sizes, that choice is saved in your browser.
+Your photo is processed in your browser and is never uploaded. The page has no analytics, ads or cookies. The country for paper sizes is guessed inside your browser, from the time zone or, if that is hidden, from the browser's language. The page does not send it anywhere. If you pick a language, a unit or one of the other paper sizes, that choice is saved in your browser.
 
 The site is hosted on GitHub Pages, and GitHub may log visitors' IP addresses.
 

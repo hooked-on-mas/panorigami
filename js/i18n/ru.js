@@ -25,7 +25,7 @@ paper:'Бумага',size:'Высота',diameter:'Диаметр шара',ball
 
 'next.sample':'Попробовать на примере','next.shape':'Выбрать форму','next.print':'Напечатать эту форму','next.build':'Как собрать глобус',
 
-'print.dialog':'Откройте сохранённый PDF и напечатайте так:','print.scale':'Масштаб','print.chrome':'В Chrome: «По умолчанию»','print.actual':'Фактический размер','print.duplex':'Двусторонняя печать','print.shortEdge':'Перевернуть по короткому краю',
+'print.dialog':'Откройте сохранённый PDF и напечатайте так:','print.scale':'Масштаб','units':'Единицы измерения','print.actual':'Фактический размер','print.duplex':'Двусторонняя печать','print.shortEdge':'Перевернуть по короткому краю',
 'print.ruler':'Измерьте линейкой шкалу на распечатке. Если её длина {length}, размер верный.',
 'print.landscape':'{paper}, альбомная',
 'print.samplePDF':'Сохранить PDF-пример','print.pdf':'Сохранить в PDF','print.guide':'Добавить в PDF схему сборки ({n})','print.jpeg':'Сохранить в JPEG','print.zip':'Сохранить в JPEG (ZIP)',

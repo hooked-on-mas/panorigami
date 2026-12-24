@@ -25,7 +25,7 @@ paper:'용지',size:'높이',diameter:'공 지름',ball:'공에 붙이기',cut:'
 
 'next.sample':'샘플로 해 보기','next.shape':'모양 고르기','next.print':'이 모양으로 인쇄','next.build':'조립 방법 보기',
 
-'print.dialog':'저장한 PDF를 열고 인쇄 창에서 이렇게 선택하세요','print.scale':'배율','print.chrome':'Chrome에서는 ‘기본값’','print.actual':'실제 크기','print.duplex':'양면 인쇄','print.shortEdge':'짧은 쪽으로 넘기기',
+'print.dialog':'저장한 PDF를 열고 인쇄 창에서 이렇게 선택하세요','print.scale':'배율','units':'길이 단위','print.actual':'실제 크기','print.duplex':'양면 인쇄','print.shortEdge':'짧은 쪽으로 넘기기',
 'print.ruler':'인쇄한 종이의 눈금을 자로 재어 {length}면 크기가 맞습니다.',
 'print.landscape':'{paper} 가로',
 'print.samplePDF':'샘플 PDF 저장','print.pdf':'PDF 저장','print.guide':'PDF에 조립도도 넣기 ({n})','print.jpeg':'JPEG로 저장','print.zip':'JPEG로 저장(ZIP)',

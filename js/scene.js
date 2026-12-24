@@ -1,4 +1,5 @@
-import {matSquare} from './region.js';
+import {label} from './draw.js';
+import {inches, length, matSquare, unitNames} from './region.js';
 import {canvas, cc, clamp, context, DEG, el, path, PI, ss, TAU} from './util.js';
 
 // The room behind the model, and the film that shows how a chosen photo is printed there and laid on
@@ -18,9 +19,10 @@ function clear(){
  g.setTransform(box.width/W,0,0,box.height/H,0,0);g.clearRect(0,0,W,H)
 }
 // at: the point in the middle of the picture, which is at cx,cy on the page. scale: pixels per millimetre there.
-function look({at,pitch,scale,cx,cy}){
+// zoom enlarges the picture and leaves the camera where it is.
+function look({at,pitch,scale,cx,cy,zoom=1}){
  const D=LENS*H/scale,s=ss(pitch),c=cc(pitch);
- eye={at,pitch,scale,cx,cy,D,s,c,x:at[0],y:at[1]+D*s,z:at[2]+D*c}
+ eye={at,pitch,scale:scale*zoom,cx,cy,D,s,c,x:at[0],y:at[1]+D*s,z:at[2]+D*c}
 }
 const between=(a,b,k)=>({
  at:a.at.map((v,i)=>lerp(v,b.at[i],k)),pitch:lerp(a.pitch,b.pitch,k),scale:a.scale*(b.scale/a.scale)**k,cx:lerp(a.cx,b.cx,k),cy:lerp(a.cy,b.cy,k)
@@ -137,6 +139,47 @@ function scissors(x,z){
  }
  flat(Array.from({length:12},(_,i)=>[3*cc(i*TAU/12),3*ss(i*TAU/12)]),'#7d8786')
 }
+const stout=tall=>clamp(tall/77,.75,2.6)**.55;
+// How far it reaches to the side of a model of that height.
+export const besideModel=tall=>19+15.6*stout(tall);
+// A height gauge, as in a workshop: a scale that stands by itself, and a slider whose arm lies on top of the
+// model and shows how tall it is. A ball stands in a ring, so there a second arm marks its lowest point.
+// tall, low: top and bottom of the model. up: 0 while nothing stands there and the arms are drawn in … 1.
+function gauge(x,z,{tall,low=0},reach,up){
+ const u=stout(tall),half=5.5*u,foot=8*u,inch=inches(),every=inch?25.4:10,small=inch?25.4/8:1;
+ const top=Math.ceil((tall+9*u)/(inch?12.7:5))*(inch?12.7:5),end=top+3*u,back=z-5*u,y=tall;
+ // Things on its front are drawn in millimetres, from the point px,py on.
+ const front=(px,py,draw)=>{
+  const [ox,oy]=see([px,py,z]),a=see([px+1,py,z]),b=see([px,py-1,z]);
+  g.save();g.transform(a[0]-ox,a[1]-oy,b[0]-ox,b[1]-oy,ox,oy);draw();g.restore()
+ };
+ const part=(x0,x1,y0,y1,color,over=0)=>shape(upright(x+x0,x+x1,y0,y1,z+over),color);
+ shape([[x-half,.3,z],[x+half,.3,z],[x+half+end*.24,.3,z+end*.62],[x-half+end*.24,.3,z+end*.62]],'#04140f2b');
+ shape(floor(x-17*u,x+17*u,z-13*u,z+15*u,.3),'#04140f40');
+ block(x-15*u,x+15*u,0,foot,z-14*u,z+9*u,'#24292a','#3c4446','#14181a');
+ shape(upright(x-15*u,x+15*u,foot-2*u,foot-1.1*u,z+9*u+.1),'#ffd21f');
+ block(x-half,x+half,foot,end,back,z,'#e6ebe9','#f7f9f8','#aeb8b6');
+ if(eye.pitch>70*DEG)return;
+ const size=see([x,0,z])[0]-see([x-1,0,z])[0];
+ for(const [step,long,wide] of [[small,.3,.8],[small*(inch?4:5),.46,1],[every,.62,1.3]]){
+  if(step*size<2.4)continue;
+  g.beginPath();
+  for(let i=Math.ceil(foot/step);i*step<=top+.01;i++){const a=see([x-half,i*step,z]),b=see([x-half+2*half*long,i*step,z]);g.moveTo(...a);g.lineTo(...b)}
+  g.strokeStyle='#1d1d1b';g.lineWidth=clamp(size*.16,.6,2)*wide;g.stroke()
+ }
+ const skip=every*size<11?5:1;
+ for(let i=Math.ceil((foot+2*u)/every);i*every<=top;i++)if(i%skip===0&&Math.abs(i*every-y)>9*u)front(x+half*.94,i*every,()=>label(g,String(i),0,0,3.9*u,'#1d1d1b',700,'right'));
+ // The arms
+ const tip=lerp(half+15*u,reach,up),arm=(at,over)=>shape([[x+half,at,z],[x+tip,at,z],[x+tip,at+(over?.8:-.8)*u,z],[x+half+9*u,at+(over?3:-3)*u,z],[x+half,at+(over?3:-3)*u,z]],'#c9d2d0');
+ arm(y,true);if(low)arm(low,false);
+ // The slider with its display
+ const wide=11.5*u;
+ shape(upright(x-wide+1.2*u,x+wide+1.2*u,y-9*u,y+5*u,z+.4),'#04140f30');
+ block(x-wide,x+wide,y-8*u,y+6*u,back-1.5*u,z+1.6*u,'#1d2223','#4a5355','#0f1213');
+ part(-wide+1.3*u,wide-1.3*u,y-3.4*u,y+4.6*u,'#d3e2d6',1.7*u);
+ front(x,y+.5*u,()=>label(g,length(y-low),0,0,5*u,'#1d1d1b',700,'center',2*wide-4*u));
+ part(-wide+1.6*u,-wide+4.6*u,y-6.9*u,y-4.6*u,'#ffd21f',1.7*u);part(wide-9.2*u,wide-1.6*u,y-6.2*u,y-5.2*u,'#5c6668',1.7*u)
+}
 function outline(points){
  const p=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=list=>{
   const out=[];
@@ -158,17 +201,19 @@ function shadow(points,strength){
  g.restore()
 }
 // flat: 0 with the model standing on the mat … 1 with its sheets lying there, for which things move aside.
-function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1}){
+function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,up=0}){
  const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110);
  wall(BACK+dz);desk(BACK+dz);printer(wide,dz,on);laptop(photo,dz);
  const side=lerp(radius,sheets.width/2+34,flat);
  scissors(side+52,lerp(radius*.3,40,flat));
- shadow(points,lights*(1-part(flat,0,.45)))
+ shadow(points,lights*(1-part(flat,0,.45)));
+ const away=lerp(radius+19,sheets.width/2+34,flat);
+ gauge(-away,-lerp(0,46,flat),sheets,away,up)
 }
 // The room as it is behind the model. `at` tells where on the page the model is and how it stands.
 export function drawRoom(at,rest){
  clear();
- look({at:[0,at.height*(1-rest.flat),0],pitch:lerp(at.pitch,PI/2,rest.flat),scale:at.scale,cx:at.cx,cy:at.cy});
+ look({at:[0,at.height*(1-rest.flat),0],pitch:lerp(at.pitch,PI/2,rest.flat),scale:at.scale,cx:at.cx,cy:at.cy,zoom:at.zoom});
  room(rest)
 }
 

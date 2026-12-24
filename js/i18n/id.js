@@ -25,7 +25,7 @@ paper:'Kertas',size:'Tinggi',diameter:'Diameter bola',ball:'Tempel di bola',cut:
 
 'next.sample':'Coba dengan contoh','next.shape':'Pilih bentuk','next.print':'Cetak bentuk ini','next.build':'Lihat cara merakit',
 
-'print.dialog':'Buka PDF yang disimpan, lalu cetak dengan setelan ini:','print.scale':'Skala','print.chrome':'Di Chrome: Default','print.actual':'Ukuran sebenarnya (Actual size)','print.duplex':'Dua sisi','print.shortEdge':'Balik di sisi pendek',
+'print.dialog':'Buka PDF yang disimpan, lalu cetak dengan setelan ini:','print.scale':'Skala','units':'Satuan ukuran','print.actual':'Ukuran sebenarnya (Actual size)','print.duplex':'Dua sisi','print.shortEdge':'Balik di sisi pendek',
 'print.ruler':'Ukur garis skala di lembar hasil cetak. Jika panjangnya {length}, ukurannya sudah benar.',
 'print.landscape':'{paper}, lanskap',
 'print.samplePDF':'Simpan PDF contoh','print.pdf':'Simpan PDF','print.guide':'Sertakan panduan merakit di PDF ({n})','print.jpeg':'Simpan sebagai JPEG','print.zip':'Simpan sebagai JPEG (ZIP)',

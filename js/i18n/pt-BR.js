@@ -25,7 +25,7 @@ paper:'Papel',size:'Altura',diameter:'Diâmetro',ball:'Forrar uma bola',cut:'Rec
 
 'next.sample':'Testar com o exemplo','next.shape':'Escolher o formato','next.print':'Imprimir este formato','next.build':'Ver como montar',
 
-'print.dialog':'Abra o PDF salvo e imprima assim:','print.scale':'Escala','print.chrome':'No Chrome: Padrão','print.actual':'Tamanho real','print.duplex':'Frente e verso','print.shortEdge':'Virar na borda curta',
+'print.dialog':'Abra o PDF salvo e imprima assim:','print.scale':'Escala','units':'Unidades','print.actual':'Tamanho real','print.duplex':'Frente e verso','print.shortEdge':'Virar na borda curta',
 'print.ruler':'Meça com uma régua a linha graduada impressa na folha. Se der {length}, o tamanho está certo.',
 'print.landscape':'{paper}, paisagem',
 'print.samplePDF':'Salvar o PDF de exemplo','print.pdf':'Salvar PDF','print.guide':'Incluir o guia de montagem no PDF ({n})','print.jpeg':'Salvar como JPEG','print.zip':'Salvar como JPEG (ZIP)',

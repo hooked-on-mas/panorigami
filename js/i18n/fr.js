@@ -25,7 +25,7 @@ paper:'Papier',size:'Hauteur',diameter:'Diamètre',ball:'Habiller une boule',cut
 
 'next.sample':'Essayer avec l’exemple','next.shape':'Choisir la forme','next.print':'Imprimer cette forme','next.build':'Voir le montage',
 
-'print.dialog':'Ouvrez le PDF enregistré et imprimez-le ainsi :','print.scale':'Mise à l’échelle','print.chrome':'Dans Chrome : Par défaut','print.actual':'Taille réelle','print.duplex':'Recto verso','print.shortEdge':'Retourner sur les bords courts',
+'print.dialog':'Ouvrez le PDF enregistré et imprimez-le ainsi :','print.scale':'Mise à l’échelle','units':'Unités','print.actual':'Taille réelle','print.duplex':'Recto verso','print.shortEdge':'Retourner sur les bords courts',
 'print.ruler':'Mesurez la réglette imprimée sur la feuille. Si elle fait {length}, la taille est bonne.',
 'print.landscape':'{paper}, paysage',
 'print.samplePDF':'Enregistrer le PDF d’exemple','print.pdf':'Enregistrer le PDF','print.guide':'Ajouter le plan de montage au PDF ({n})','print.jpeg':'Enregistrer en JPEG','print.zip':'Enregistrer en JPEG (ZIP)',

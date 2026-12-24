@@ -25,7 +25,7 @@ paper:'กระดาษ',size:'ความสูง',diameter:'ขนาด�
 
 'next.sample':'ลองกับภาพตัวอย่าง','next.shape':'เลือกรูปทรง','next.print':'พิมพ์รูปทรงนี้','next.build':'ดูวิธีประกอบ',
 
-'print.dialog':'เปิด PDF ที่บันทึกไว้ แล้วพิมพ์โดยเลือกดังนี้','print.scale':'ปรับขนาด','print.chrome':'ใน Chrome: ค่าเริ่มต้น','print.actual':'ขนาดจริง (Actual size)','print.duplex':'พิมพ์สองด้าน','print.shortEdge':'พลิกตามขอบด้านสั้น',
+'print.dialog':'เปิด PDF ที่บันทึกไว้ แล้วพิมพ์โดยเลือกดังนี้','print.scale':'ปรับขนาด','units':'หน่วยวัด','print.actual':'ขนาดจริง (Actual size)','print.duplex':'พิมพ์สองด้าน','print.shortEdge':'พลิกตามขอบด้านสั้น',
 'print.ruler':'ใช้ไม้บรรทัดวัดสเกลบนแผ่นที่พิมพ์ออกมา ถ้ายาว {length} แสดงว่าขนาดถูกต้อง',
 'print.landscape':'{paper} แนวนอน',
 'print.samplePDF':'บันทึก PDF ตัวอย่าง','print.pdf':'บันทึก PDF','print.guide':'แนบวิธีประกอบใน PDF ด้วย ({n})','print.jpeg':'บันทึกเป็น JPEG','print.zip':'บันทึกเป็น JPEG (ZIP)',

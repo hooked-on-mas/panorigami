@@ -2,18 +2,23 @@ import {clamp} from './util.js';
 
 // Pinching or scrolling over the picture zooms and moves the picture.
 // Left alone, the browser would zoom the whole page instead.
-export function pinchZoom(dialog,surface,{scale,zoom,pan,cancel}){
+// With `scrolls`, every kind of scrolling zooms for as long as it returns true.
+export function pinchZoom(dialog,surface,{scale,zoom,pan,cancel,scrolls}){
  const at=(x,y)=>{const b=surface.getBoundingClientRect();return {x:(x-b.left)/b.width,y:(y-b.top)/b.height}};
  let last=-Infinity,touchpad=false,pinch=null,from=1;
  // Browsers report a touchpad pinch as a wheel event with Ctrl held.
  dialog.addEventListener('wheel',e=>{
-  const over=e.target===surface;
+  const over=surface.contains(e.target);
   if(e.ctrlKey){
    e.preventDefault();
    if(over)zoom(scale()*Math.exp(clamp(-e.deltaY*.01,-.4,.4)),at(e.clientX,e.clientY));
    return
   }
   if(!over)return;
+  if(scrolls){
+   if(scrolls()){e.preventDefault();zoom(scale()*Math.exp(clamp(-e.deltaY*(e.deltaMode?33:1)*.002,-.25,.25)),at(e.clientX,e.clientY))}
+   return
+  }
   // A mouse wheel turns in large steps. Two fingers send small ones, sideways too.
   if(e.timeStamp-last>250)touchpad=e.deltaMode===0&&(e.deltaX!==0||Math.abs(e.deltaY)<50);
   last=e.timeStamp;
@@ -26,7 +31,7 @@ export function pinchZoom(dialog,surface,{scale,zoom,pan,cancel}){
  // Safari on a Mac has its own pinch events.
  dialog.addEventListener('gesturestart',e=>{e.preventDefault();from=scale()});
  dialog.addEventListener('gesturechange',e=>{
-  e.preventDefault();if(!pinch&&e.target===surface)zoom(from*e.scale,at(e.clientX,e.clientY))
+  e.preventDefault();if(!pinch&&surface.contains(e.target))zoom(from*e.scale,at(e.clientX,e.clientY))
  });
  dialog.addEventListener('gestureend',e=>e.preventDefault());
  // Two fingers on a touch screen.

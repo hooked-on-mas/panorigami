@@ -25,7 +25,7 @@ paper:'कागज़',size:'ऊँचाई',diameter:'गेंद का व
 
 'next.sample':'सैंपल से आज़माएँ','next.shape':'आकार चुनें','next.print':'यह आकार प्रिंट करें','next.build':'बनाने का तरीका देखें',
 
-'print.dialog':'सेव किया हुआ PDF खोलें और प्रिंट में ये चुनें:','print.scale':'स्केल','print.chrome':'Chrome में: डिफ़ॉल्ट','print.actual':'असल साइज़ (Actual size)','print.duplex':'दोनों तरफ़ प्रिंट करें','print.shortEdge':'छोटे किनारे की तरफ़ पलटें',
+'print.dialog':'सेव किया हुआ PDF खोलें और प्रिंट में ये चुनें:','print.scale':'स्केल','units':'माप की इकाई','print.actual':'असल साइज़ (Actual size)','print.duplex':'दोनों तरफ़ प्रिंट करें','print.shortEdge':'छोटे किनारे की तरफ़ पलटें',
 'print.ruler':'प्रिंट हुई शीट पर बना पैमाना नापें। {length} हो तो साइज़ सही है।',
 'print.landscape':'{paper}, लैंडस्केप',
 'print.samplePDF':'सैंपल PDF सेव करें','print.pdf':'PDF सेव करें','print.guide':'PDF में बनाने की गाइड भी डालें ({n})','print.jpeg':'JPEG में सेव करें','print.zip':'JPEG में सेव करें (ZIP)',

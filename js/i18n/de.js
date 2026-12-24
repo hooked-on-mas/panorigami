@@ -25,7 +25,7 @@ paper:'Papier',size:'Höhe',diameter:'Durchmesser',ball:'Kugel bekleben',cut:'Sc
 
 'next.sample':'Mit dem Beispiel testen','next.shape':'Form auswählen','next.print':'Diese Form drucken','next.build':'Bauanleitung ansehen',
 
-'print.dialog':'Gespeichertes PDF öffnen und so drucken:','print.scale':'Skalieren','print.chrome':'In Chrome: Standard','print.actual':'Tatsächliche Größe','print.duplex':'Beidseitig','print.shortEdge':'An kurzer Kante spiegeln',
+'print.dialog':'Gespeichertes PDF öffnen und so drucken:','print.scale':'Skalieren','units':'Maßeinheit','print.actual':'Tatsächliche Größe','print.duplex':'Beidseitig','print.shortEdge':'An kurzer Kante spiegeln',
 'print.ruler':'Miss die Skala auf dem Ausdruck nach. Bei {length} stimmt die Größe.',
 'print.landscape':'{paper}, Querformat',
 'print.samplePDF':'Beispiel-PDF speichern','print.pdf':'PDF speichern','print.guide':'Klebeplan mit ins PDF nehmen ({n})','print.jpeg':'Als JPEG speichern','print.zip':'Als JPEG speichern (ZIP)',

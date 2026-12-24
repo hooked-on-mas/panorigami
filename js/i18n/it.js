@@ -25,7 +25,7 @@ paper:'Carta',size:'Altezza',diameter:'Diametro',ball:'Rivesti una sfera',cut:'T
 
 'next.sample':'Prova con l’esempio','next.shape':'Scegli la forma','next.print':'Stampa questa forma','next.build':'Guarda come si monta',
 
-'print.dialog':'Apri il PDF salvato e stampalo così:','print.scale':'Scala','print.chrome':'In Chrome: Predefinito','print.actual':'Dimensioni effettive','print.duplex':'Fronte/retro','print.shortEdge':'Capovolgi sul lato corto',
+'print.dialog':'Apri il PDF salvato e stampalo così:','print.scale':'Scala','units':'Unità di misura','print.actual':'Dimensioni effettive','print.duplex':'Fronte/retro','print.shortEdge':'Capovolgi sul lato corto',
 'print.ruler':'Misura col righello la barretta stampata sul foglio. Se è lunga {length}, le dimensioni sono giuste.',
 'print.landscape':'{paper}, orizzontale',
 'print.samplePDF':'Salva il PDF di esempio','print.pdf':'Salva PDF','print.guide':'Aggiungi al PDF la guida al montaggio ({n})','print.jpeg':'Salva come JPEG','print.zip':'Salva come JPEG (ZIP)',

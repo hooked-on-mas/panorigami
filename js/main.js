@@ -7,11 +7,12 @@ import {isolate, language, preferredLanguage, setLanguage, t} from './i18n.js';
 import {closeLanguages, isChoosing, setupLanguages, showCurrent} from './language-picker.js';
 import {drawOptionPictures} from './option-pictures.js';
 import {isPhotoPaper, other, otherPapers, paperCode, paperLabel, papers, pickPaper, placePaper, savedPaper} from './paper.js';
+import {pinchZoom} from './pinch.js';
 import {holdFront, minutes, netFor, planFor, rebuild} from './plan.js';
-import {ballSize, ballSizes, checkLine, degrees, findRegion, firmPaper, length, matSquare, number, percent, regionName, usualBall} from './region.js';
+import {ballSize, ballSizes, checkLine, degrees, findRegion, firmPaper, inches, length, matSquare, number, percent, pickUnit, regionName, scaleMark, unitNames, usualBall} from './region.js';
 import {guideRanges, rangeText} from './route.js';
 import {makeSample} from './sample.js';
-import {LOWEST, drawRoom, printing} from './scene.js';
+import {LOWEST, besideModel, drawRoom, printing} from './scene.js';
 import {subjectPicker} from './seam-picker.js';
 import {sheet} from './sheet.js';
 import {counts, cutLetter, faceCount} from './solids.js';
@@ -31,7 +32,8 @@ const press=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
 // A row of buttons of which one is on.
 const choose=(id,value)=>{for(const b of el(id).children)b.setAttribute('aria-pressed',String(b.dataset.value===value))};
 const pickFrom=(id,pick)=>{el(id).onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.value)}};
-let step='photo',plans=[],yaw=0,pitch=0,spin=null,drag=null,raf=0,settle=0,playing=false,turning=false,printingNow=false,film='',run=0,goal=1,zoomed=false,played=false,tilting=false;
+let paperZoom=1,view={z:1,x:0,y:0},aim=view,gliding=0,stood=null;
+let step='photo',plans=[],yaw=0,pitch=0,spin=null,drag=null,raf=0,settle=0,playing=false,turning=false,printingNow=false,film='',run=0,goal=1,played=false,tilting=false;
 
 // ---------- Photo
 
@@ -105,11 +107,16 @@ function realign(){
 // ---------- Preview
 
 function homeView(){
+ cancelAnimationFrame(gliding);gliding=0;view=aim={z:1,x:0,y:0};zoomUI();
  spin=null;yaw=app.mode==='ball'?0:app.mode==='cube'?-23*DEG:-12*DEG;
  pitch=app.mode==='ball'?10*DEG:ROOM?LOWEST:12*DEG
 }
 // One square of the mat is always 1 cm (half an inch in the US) of paper, at whatever size the model is drawn.
-function setMat(pxPerMm){desk.style.setProperty('--square',(pxPerMm*matSquare().mm).toFixed(2)+'px')}
+function setMat(pxPerMm){
+ desk.style.setProperty('--square',(pxPerMm*matSquare().mm).toFixed(2)+'px');
+ const [long,name]=scaleMark(pxPerMm,96);desk.style.setProperty('--mark',(pxPerMm*long).toFixed(1)+'px');
+ if(el('matUnit').textContent!==name)el('matUnit').textContent=name
+}
 // While the model is partly open, turning it by hand is kept in `spin`: the way it opens starts from yaw and pitch.
 function rest(){if(spin){yaw+=spin[0];pitch=clamp(pitch+spin[1],-PI/2,PI/2);spin=null}}
 // While a language is chosen, the map globe is turned instead: {yaw, pitch, lift}. lift is 1 when it floats
@@ -121,10 +128,10 @@ function standMap(view){
 }
 function drawModel(fast=false,blank=false){
  if(!app.progress)rest();
- const css=model.offsetWidth||600;
- const size=Math.round(fast?410:app.progress>0?clamp(css,400,676):clamp(css*devicePixelRatio,500,1100));
+ const css=model.offsetWidth||600,close=clamp(view.z,1,3);
+ const size=Math.round(fast?410*Math.min(close,2):app.progress>0?clamp(css*(playing?1:close),400,playing?676:1200):clamp(css*devicePixelRatio*close,500,close>1?1400:1100));
  if(model.width!==size)model.width=model.height=size;
- const sample=sampler(app.smallSource,app.offset);let scale;
+ const sample=sampler(close>1.5&&!fast&&!playing?app.source:app.smallSource,app.offset);let scale;
  if(app.mode==='ball'){
   scale=size*.388/(app.diameter/2);
   if(app.progress>0)scale=drawUnwrap(model,app.ball,app.progress,yaw,pitch,sample,blank,spin)||scale;
@@ -137,13 +144,16 @@ function drawModel(fast=false,blank=false){
   else if(step==='build')drawSeamNumbers(model,yaw,pitch,guideRanges()[app.stage-1])
  }
  // Behind a flat sheet the mat keeps the scale of the sheet.
- if(!app.flat)setMat(scale*css/size*(ROOM?standInRoom(scale*css/size,css):1))
+ if(app.flat)return;
+ stood=[scale*css/size,css];placeRoom()
 }
+function placeRoom(){if(stood&&!app.flat)setMat(stood[0]*(ROOM?standInRoom(...stood)*view.z:1))}
 // How the sheets lie on the desk when the model is flat.
 function sheetPlan(){
  const net=app.mode==='ball'?{W:app.ball.w||app.ball.W,H:app.ball.h||app.ball.H,count:app.ball.sheets.length}:app.net;
  const places=drawUnfold.layout(net,1,1).points,reach=i=>Math.max(...places.map(p=>Math.abs(p[i])))*2;
- return {W:net.W,H:net.H,places,width:reach(0)+net.W,depth:reach(1)+net.H}
+ const r=app.diameter/2,size=app.mode==='ball'?{tall:r*2.2085,low:r*.2085}:{tall:net.height};
+ return {W:net.W,H:net.H,places,width:reach(0)+net.W,depth:reach(1)+net.H,...size}
 }
 // The photo as the computer on the desk shows it.
 let screenPhoto=null,screenOf=null;
@@ -169,30 +179,73 @@ function standInRoom(perMm,css){
   upright=-Math.min(...app.net.faces.flatMap(f=>f.space.map(p=>p[1])));
   for(const p of points)p[1]+=height
  }
- const small=step==='build'||app.cutaway?.94:clamp(1.05-css/1600,.7,.94),near=small+(1-small)*flat,drop=(1-near)*.17*css;
+ const sheets=sheetPlan(),fits=(desk.clientWidth/2-6)/(radius+besideModel(sheets.tall))/perMm;
+ const small=Math.min(step==='build'||app.cutaway?.94:clamp(1.05-css/1600,.7,.94),Math.max(.55,fits)),near=small+(1-small)*flat,drop=(1-near)*.17*css;
  const stage=el('stage'),middle=(ball?-.063*(1-drawUnfold.ease(0,.25,app.progress)):0)*css*near;
  // Standing on an edge or a corner, the model is a little higher.
  const rise=(height-upright)*(1-flat)*cc(seen)*perMm*near;
- stage.style.setProperty('--near',near.toFixed(4));stage.style.setProperty('--drop',(drop-rise).toFixed(1)+'px');stage.style.setProperty('--lying',flat.toFixed(3));
- if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2,cy:stage.offsetTop+stage.offsetHeight/2+drop+middle,scale:perMm*near,pitch:seen,height:upright},
-  {flat,radius,sheets:sheetPlan(),points,photo:onScreen()});
+ const {z,x,y}=view,zoom=Math.max(1,z);
+ stage.style.setProperty('--near',(near*z).toFixed(4));stage.style.setProperty('--shift',x.toFixed(1)+'px');stage.style.setProperty('--drop',((drop-rise)*z+y).toFixed(1)+'px');stage.style.setProperty('--lying',flat.toFixed(3));
+ // Going away, the camera steps back. Coming closer, it only enlarges the picture, as the model has no perspective either.
+ if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2+x,cy:stage.offsetTop+stage.offsetHeight/2+(drop+middle)*z+y,scale:perMm*near*z/zoom,zoom,pitch:seen,height:upright},
+  {flat,radius,sheets,points,photo:onScreen(),up:1-flat});
  return near
 }
 const shownCount=()=>app.braceView?app.brace.count:app.keyView?keyCount():pages();
 function drawSheet(fast=false){
  const count=shownCount(),box=el('sheets');app.page=clamp(app.page,0,count-1);
  const [w,h]=app.braceView?[app.brace.W,app.brace.H]:dims(app.format);
- const fit=Math.min(box.clientWidth,box.clientHeight*w/h),width=zoomed?Math.max(fit*2.2,900):fit;
- const c=sheet(fast?2:clamp(Math.ceil(width*devicePixelRatio/w),3,10),app.page,app.keyView,app.braceView);
- c.style.width=width+'px';box.replaceChildren(c);setMat(width/w);
+ const width=sheetWidth(w,h),c=sheet(fast?2:clamp(Math.ceil(width*devicePixelRatio/w),3,10),app.page,app.keyView,app.braceView),{scrollLeft,scrollTop}=box;
+ c.style.width=width+'px';box.replaceChildren(c);box.scrollLeft=scrollLeft;box.scrollTop=scrollTop;setMat(width/w);
  el('pager').hidden=count<2;el('pnum').textContent=(app.page+1)+' / '+count
 }
-function zoomSheet(on,u=.5,v=.5){
- const box=el('sheets');zoomed=on;box.classList.toggle('zoomed',on);
- if(on)box.tabIndex=0;else box.removeAttribute('tabindex');
- press('sheetZoom',on);el('sheetZoom').textContent=t(on?'zoom.fit':'zoom.in');drawSheet();
- if(on){box.scrollLeft=u*box.scrollWidth-box.clientWidth/2;box.scrollTop=v*box.scrollHeight-box.clientHeight/2}
+const sheetWidth=(w,h)=>{const box=el('sheets');return Math.min(box.offsetWidth,box.offsetHeight*w/h)*paperZoom};
+
+// ---------- Zoom
+
+// The model and its room are shown view.z times as large, with their middle x and y pixels aside. `aim` is where
+// that is going, and stood is how the model was drawn last. The sheets have a zoom of their own.
+const middle={x:.5,y:.5};
+function zoomUI(){
+ const now=app.flat?paperZoom:aim.z,[least,most]=app.flat?[1,8]:[.32,5];
+ el('zoomer').hidden=!ROOM&&!app.flat;el('wholeView').hidden=app.flat?now===1:now===1&&!aim.x&&!aim.y;
+ el('closer').disabled=now>=most;el('farther').disabled=now<=least
 }
+// `at` is the point of the picture, 0 … 1 across and down, that stays where it is.
+function zoomModel(z,at=middle){
+ if(!ROOM||film||app.busy||isChoosing())return;
+ const stage=el('stage'),px=(at.x-.5)*stage.offsetWidth,py=(at.y-.5)*stage.offsetHeight,k=clamp(z,.32,5)/aim.z;
+ aimAt(aim.z*k,px-(px-aim.x)*k,py-(py-aim.y)*k)
+}
+function aimAt(z,x,y){
+ if(Math.abs(z-1)<.03)z=1;
+ const most=Math.max(0,z-1)*model.offsetWidth*.55;
+ aim={z,x:clamp(x,-most,most),y:clamp(y,-most,most)};el('tipDrag').hidden=true;zoomUI();
+ if(gliding)return;
+ let last=performance.now();
+ const step=now=>{
+  const k=calm()?1:1-Math.exp(-Math.max(1,now-last)/55),there=k===1||Math.abs(aim.z/view.z-1)<.003&&Math.hypot(aim.x-view.x,aim.y-view.y)<.6;last=now;
+  view=there?aim:{z:view.z*(aim.z/view.z)**k,x:view.x+(aim.x-view.x)*k,y:view.y+(aim.y-view.y)*k};
+  placeRoom();gliding=there?0:requestAnimationFrame(step);
+  if(!there)return;
+  clearTimeout(settle);settle=setTimeout(()=>{if(!playing&&!turning&&!drag&&!app.flat)refresh()},150)
+ };
+ gliding=requestAnimationFrame(step)
+}
+function zoomSheet(z,at=middle){
+ const box=el('sheets'),c=box.firstElementChild;if(!c||app.busy)return;
+ z=clamp(z,1,8);if(z<1.03)z=1;
+ const b=box.getBoundingClientRect(),r=c.getBoundingClientRect(),px=b.left+at.x*b.width,py=b.top+at.y*b.height,u=clamp((px-r.left)/r.width,0,1),v=clamp((py-r.top)/r.height,0,1);
+ paperZoom=z;box.classList.toggle('zoomed',z>1);
+ if(z>1)box.tabIndex=0;else box.removeAttribute('tabindex');
+ const [w,h]=app.braceView?[app.brace.W,app.brace.H]:dims(app.format),width=sheetWidth(w,h);
+ c.style.width=width+'px';setMat(width/w);zoomUI();
+ const n=c.getBoundingClientRect();box.scrollLeft+=n.left+u*n.width-px;box.scrollTop+=n.top+v*n.height-py;
+ clearTimeout(settle);settle=setTimeout(()=>{if(app.flat)drawSheet()},150)
+}
+const zoomBy=k=>app.flat?zoomSheet(paperZoom*k):zoomModel(aim.z*k);
+const zoomBack=()=>app.flat?zoomSheet(1):aimAt(1,0,0);
+
 const redraw=fast=>app.flat&&!isChoosing()?drawSheet(fast):drawModel(fast);
 export function refresh(fast=false){
  clearTimeout(settle);cancelAnimationFrame(raf);
@@ -403,9 +456,9 @@ export function updateControls(){
  // preview
  press('solid',!app.flat);press('flat',app.flat&&!app.keyView&&!app.braceView);press('key',app.keyView);press('braceTab',app.braceView);
  el('braceTab').hidden=!app.core;el('stage').hidden=app.flat;el('pages').hidden=!app.flat;
- el('movie').hidden=app.flat;el('sheetZoom').hidden=!app.flat;el('sheetZoom').textContent=t(zoomed?'zoom.fit':'zoom.in');
+ el('movie').hidden=app.flat;zoomUI();
  if(!app.flat)el('pager').hidden=true;
- el('measure').textContent=t(sphere?'diameter':'size')+' '+isolate(length(sphere?app.diameter:app.net.height,{both:true}))+'　'+isolate(fmt)+'　'+t('sheets',{n:leaves()});
+ el('measure').textContent=t(sphere?'diameter':'size')+' '+isolate(length(sphere?app.diameter:app.net.height))+'　'+isolate(fmt)+'　'+t('sheets',{n:leaves()});
  // next step
  const next={photo:'shape',shape:'print',print:'build'}[step];
  el('forward').parentElement.hidden=!next||step==='photo'&&app.demo;el('pdf').hidden=step!=='print';
@@ -422,7 +475,7 @@ function update(fast=false){
 }
 function show(flat,keys=false,braces=false){
  if(app.busy)return;
- if(zoomed)zoomSheet(false);
+ if(paperZoom>1){paperZoom=1;el('sheets').classList.remove('zoomed');el('sheets').removeAttribute('tabindex')}
  app.flat=flat;app.keyView=keys;app.braceView=braces;app.page=0;resetMotion();updateControls();refresh()
 }
 // Each step shows the view that belongs to it. The other views stay one press away.
@@ -521,7 +574,11 @@ el('straight').onclick=()=>{if(app.progress){spin=null;motionUI();refresh();retu
 el('inside').onclick=()=>{app.cutaway=!app.cutaway;if(app.cutaway){yaw=34*DEG;pitch=23*DEG}motionUI();refresh()};
 const flip=by=>{app.page=(shownCount()+app.page+by)%shownCount();refresh()};
 el('prev').onclick=()=>flip(-1);el('next').onclick=()=>flip(1);
-el('sheetZoom').onclick=()=>zoomSheet(!zoomed);
+el('closer').onclick=()=>zoomBy(1.4);el('farther').onclick=()=>zoomBy(1/1.4);el('wholeView').onclick=zoomBack;
+// In a narrow window the wheel scrolls the page.
+const scrolls=()=>!matchMedia('(max-width:900px)').matches;
+pinchZoom(el('stage'),el('stage'),{scale:()=>aim.z,zoom:zoomModel,pan:(x,y)=>aimAt(aim.z,aim.x-x*el('stage').offsetWidth,aim.y-y*el('stage').offsetHeight),cancel(){drag=null},scrolls});
+pinchZoom(el('sheets'),el('sheets'),{scale:()=>paperZoom,zoom:zoomSheet,pan(x,y){const box=el('sheets');box.scrollLeft+=x*box.offsetWidth;box.scrollTop+=y*box.offsetHeight},cancel(){},scrolls});
 // The ball stands on its ring, so it only turns sideways.
 function turnTo(a,b){
  const ball=app.mode==='ball';
@@ -543,6 +600,7 @@ model.onpointermove=e=>{
 model.onlostpointercapture=()=>{drag=null;motionUI();refresh()};
 model.onblur=()=>model.classList.remove('held');
 model.onkeydown=e=>{
+ if({'+':1,'=':1,'-':1,'0':1}[e.key]&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.key==='0'?zoomBack():zoomBy(e.key==='-'?1/1.4:1.4);return}
  model.classList.remove('held');if(turning)pauseMotion();
  const d={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
  if(!d||app.busy)return;
@@ -550,7 +608,7 @@ model.onkeydown=e=>{
 };
 {
  const box=el('sheets');let from=null,moved=false;
- box.onpointerdown=e=>{moved=false;from=zoomed&&e.pointerType==='mouse'&&e.button===0?{x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop}:null};
+ box.onpointerdown=e=>{moved=false;from=paperZoom>1&&e.pointerType==='mouse'&&e.button===0?{x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop}:null};
  box.onpointermove=e=>{
   if(!from)return;
   if(!(e.buttons&1)){from=null;return}
@@ -560,7 +618,7 @@ model.onkeydown=e=>{
  box.onpointerup=()=>{from=null};
  box.onclick=e=>{
   if(app.busy||moved||e.target.tagName!=='CANVAS')return;
-  const r=e.target.getBoundingClientRect();zoomSheet(!zoomed,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+  const b=box.getBoundingClientRect();zoomSheet(paperZoom>1?1:2.4,{x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height})
  }
 }
 new ResizeObserver(()=>{if(!playing&&app.net)refresh(true)}).observe(desk);
@@ -588,14 +646,14 @@ function fillPapers(){
  el('ballSizes').replaceChildren(...ballSizes().map(d=>{
   const b=document.createElement('button');b.dataset.value=d;b.textContent=ballSize(d);b.onclick=()=>{app.requestD=d;update()};return b
  }));
- el('percent').textContent=percent(1);el('matUnit').textContent=matSquare().label;desk.style.setProperty('--bold',matSquare().bold);desk.style.setProperty('--unit',matSquare().wide);
+ el('percent').textContent=percent(1);desk.style.setProperty('--bold',matSquare().bold);
+ choose('unitPick',inches()?'inch':'cm');[...el('unitPick').children].forEach((b,i)=>{b.textContent=unitNames()[i]});
  const {label,mm,parts}=checkLine();el('rulerText').textContent=label;el('rulerWhy').textContent=t('print.ruler',{length:isolate(label)});
  el('rulerLine').setAttribute('d','M6 26H206'+Array.from({length:parts+1},(_,i)=>'M'+(6+200*i/parts)+(i%parts?' 19':' 14')+'V26').join(''))
 }
-async function changeLanguage(code,remember){
- await setLanguage(code,remember);showCurrent();fillPapers();
- if(app.net){drawSizes();updateControls();refresh()}
-}
+function rewrite(){fillPapers();if(app.net){drawSizes();updateControls();refresh()}}
+async function changeLanguage(code,remember){await setLanguage(code,remember);showCurrent();rewrite()}
+pickFrom('unitPick',unit=>{if(!app.busy){pickUnit(unit);rewrite()}});
 setupLanguages({
  change:code=>changeLanguage(code,true),
  isFlat:()=>app.flat,
@@ -604,6 +662,7 @@ setupLanguages({
  async foldUp(){
   if(app.progress&&!app.flat&&!calm()){begin();await moveTo(0,8)}
   if(!isChoosing())return;
+  if(aim.z!==1||aim.x||aim.y){cancelAnimationFrame(gliding);gliding=0;view=aim={z:1,x:0,y:0};zoomUI()}
   resetMotion();clearTimeout(settle);cancelAnimationFrame(raf);drawModel();return {yaw,pitch,stand:standMap}
  }
 });

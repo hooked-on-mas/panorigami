@@ -25,7 +25,7 @@ paper:'Paper',size:'Height',diameter:'Ball diameter',ball:'Cover a ball',cut:'Cu
 
 'next.sample':'Try a sample photo','next.shape':'Pick a shape','next.print':'Print this shape','next.build':'See how to build it',
 
-'print.dialog':'Open the saved PDF, print it, and choose:','print.scale':'Scale','print.chrome':'In Chrome: Default','print.actual':'Actual size','print.duplex':'Two-sided','print.shortEdge':'Flip on short edge',
+'print.dialog':'Open the saved PDF, print it, and choose:','print.scale':'Scale','units':'Units','print.actual':'Actual size','print.duplex':'Two-sided','print.shortEdge':'Flip on short edge',
 'print.ruler':'Measure the ruler line on the printed sheet. If it is {length} long, the size is right.',
 'print.landscape':'{paper}, landscape',
 'print.samplePDF':'Save the sample PDF','print.pdf':'Save PDF','print.guide':'Add the assembly guide to the PDF ({n})','print.jpeg':'Save as JPEG','print.zip':'Save as JPEG (ZIP)',

@@ -142,7 +142,7 @@
   <h2 data-t="print.dialog"></h2>
   <dl class="settings">
    <div><dt data-t="paper"></dt><dd id="setPaper"></dd></div>
-   <div><dt data-t="print.scale"></dt><dd><b id="percent"></b> <span data-t="print.actual"></span><small data-t="print.chrome"></small></dd></div>
+   <div><dt data-t="print.scale"></dt><dd><b id="percent"></b> <span data-t="print.actual"></span></dd></div>
    <div id="setDuplex" hidden><dt data-t="print.duplex"></dt><dd><b data-t="print.shortEdge"></b><small data-t="print.flipChrome"></small></dd></div>
    <div id="setBorderless" hidden><dt data-t="print.borderless"></dt><dd data-t="print.off"></dd></div>
   </dl>
@@ -173,11 +173,18 @@
 <div class="desk" id="desk">
  <canvas id="scene" aria-hidden="true"></canvas>
  <button id="skip" data-t="film.skip" hidden></button>
+ <div class="top">
  <div class="views" role="group" data-label="views">
   <button id="solid" aria-pressed="true" data-t="view.solid"></button>
   <button id="flat" aria-pressed="false" data-t="view.sheet"></button>
   <button id="key" aria-pressed="false" data-t="view.key"></button>
   <button id="braceTab" aria-pressed="false" data-t="view.core" hidden></button>
+ </div>
+ <div class="zoomer" id="zoomer">
+  <button id="wholeView" class="icon" data-label="zoom.fit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button id="farther" class="icon" data-label="zoom.out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  <button id="closer" class="icon" data-label="zoom.in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+ </div>
  </div>
  <div class="stage" id="stage"><canvas width="824" height="824" id="model" tabindex="0" role="application" data-label="view.drag"></canvas><canvas id="earth" aria-hidden="true" hidden></canvas><p class="tip up" id="tipDrag" role="status" hidden data-t="tip.drag"></p></div>
  <div class="pages" id="pages" hidden><div id="sheets"></div></div>
@@ -193,10 +200,9 @@
   <div class="pager" id="pager" hidden>
    <button id="prev" data-label="page.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span id="pnum"></span><button id="next" data-label="page.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
-  <button id="sheetZoom" aria-pressed="false" hidden></button>
   <button id="straight" data-t="view.front" hidden></button>
   <button id="inside" aria-pressed="false" data-t="view.inside" hidden></button>
-  <p class="unit"><i></i><span id="matUnit"></span></p>
+  <div class="units"><p class="unit"><i></i><span id="matUnit"></span></p><div class="tabs" id="unitPick" role="group" data-label="units"><button data-value="cm"></button><button data-value="inch"></button></div></div>
  </div>
  <div class="spoken" id="spoken" hidden><p id="where" aria-hidden="true"><b></b><span></span></p></div>
 </div>

@@ -25,7 +25,7 @@ paper:'用紙',size:'高さ',diameter:'球の直径',ball:'球に貼る',cut:'�
 
 'next.sample':'見本のまま試す','next.shape':'形を選ぶ','next.print':'この形で印刷する','next.build':'組み立て方を見る',
 
-'print.dialog':'保存したPDFを開き、印刷画面でこう選びます','print.scale':'倍率','print.chrome':'Chromeでは「既定」','print.actual':'実際のサイズ','print.duplex':'両面印刷','print.shortEdge':'短辺とじ',
+'print.dialog':'保存したPDFを開き、印刷画面でこう選びます','print.scale':'倍率','units':'長さの単位','print.actual':'実際のサイズ','print.duplex':'両面印刷','print.shortEdge':'短辺とじ',
 'print.ruler':'印刷した紙の目盛りを定規で測り、{length}なら正しい大きさです。',
 'print.landscape':'{paper} 横',
 'print.samplePDF':'見本のPDFを保存','print.pdf':'PDFを保存','print.guide':'PDFに組み立て図も付ける（{n}）','print.jpeg':'JPEGで保存','print.zip':'JPEGで保存（ZIP）',

@@ -25,7 +25,7 @@ paper:'Khổ giấy',size:'Chiều cao',diameter:'Đường kính',ball:'Dán l�
 
 'next.sample':'Thử với ảnh mẫu','next.shape':'Chọn hình khối','next.print':'In hình khối này','next.build':'Xem cách lắp ráp',
 
-'print.dialog':'Mở PDF đã lưu và in với các cài đặt sau:','print.scale':'Tỷ lệ','print.chrome':'Trong Chrome: Mặc định','print.actual':'Kích thước thực (Actual size)','print.duplex':'Hai mặt','print.shortEdge':'Lật trên cạnh ngắn',
+'print.dialog':'Mở PDF đã lưu và in với các cài đặt sau:','print.scale':'Tỷ lệ','units':'Đơn vị đo','print.actual':'Kích thước thực (Actual size)','print.duplex':'Hai mặt','print.shortEdge':'Lật trên cạnh ngắn',
 'print.ruler':'Đo vạch thước trên tờ đã in. Nếu vạch dài {length} thì kích thước đã đúng.',
 'print.landscape':'{paper}, khổ ngang',
 'print.samplePDF':'Lưu PDF ảnh mẫu','print.pdf':'Lưu PDF','print.guide':'Thêm hướng dẫn lắp ráp vào PDF ({n})','print.jpeg':'Lưu dạng JPEG','print.zip':'Lưu dạng JPEG (ZIP)',

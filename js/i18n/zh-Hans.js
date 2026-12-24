@@ -25,7 +25,7 @@ paper:'纸张',size:'高度',diameter:'球的直径',ball:'贴在球上',cut:'�
 
 'next.sample':'先用示例试试','next.shape':'选择形状','next.print':'打印这个形状','next.build':'查看组装方法',
 
-'print.dialog':'打开保存的PDF，打印时这样选择','print.scale':'缩放','print.chrome':'在 Chrome 中选“默认”','print.actual':'实际大小','print.duplex':'双面打印','print.shortEdge':'短边翻转',
+'print.dialog':'打开保存的PDF，打印时这样选择','print.scale':'缩放','units':'长度单位','print.actual':'实际大小','print.duplex':'双面打印','print.shortEdge':'短边翻转',
 'print.ruler':'用尺子量打印出来的刻度，正好{length}就说明尺寸正确。',
 'print.landscape':'{paper} 横向',
 'print.samplePDF':'保存示例PDF','print.pdf':'保存PDF','print.guide':'PDF中附上组装图（{n}）','print.jpeg':'保存为JPEG','print.zip':'保存为JPEG（ZIP）',

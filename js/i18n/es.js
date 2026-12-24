@@ -25,7 +25,7 @@ paper:'Papel',size:'Altura',diameter:'Diámetro',ball:'Forrar una bola',cut:'Cor
 
 'next.sample':'Probar con un ejemplo','next.shape':'Elegir la forma','next.print':'Imprimir esta forma','next.build':'Ver cómo se arma',
 
-'print.dialog':'Abre el PDF guardado e imprímelo así:','print.scale':'Escala','print.chrome':'En Chrome: Predeterminado','print.actual':'Tamaño real','print.duplex':'Doble cara','print.shortEdge':'Voltear por el borde corto',
+'print.dialog':'Abre el PDF guardado e imprímelo así:','print.scale':'Escala','units':'Unidades','print.actual':'Tamaño real','print.duplex':'Doble cara','print.shortEdge':'Voltear por el borde corto',
 'print.ruler':'Mide con una regla la línea graduada de la hoja impresa. Si mide {length}, el tamaño es correcto.',
 'print.landscape':'{paper}, horizontal',
 'print.samplePDF':'Guardar PDF de ejemplo','print.pdf':'Guardar PDF','print.guide':'Incluir la guía de armado en el PDF ({n})','print.jpeg':'Guardar como JPEG','print.zip':'Guardar como JPEG (ZIP)',
