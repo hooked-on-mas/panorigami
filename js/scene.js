@@ -1,6 +1,6 @@
 import {language} from './i18n.js';
 import {inches, matSquare} from './region.js';
-import {eraser, lettering, mug, paint, scissors, shade} from './things.js';
+import {eraser, lettering, LYING, mug, paint, scissors, scissorsAt, shade} from './things.js';
 import {canvas, cc, clamp, context, DEG, el, path, PI, ss, TAU} from './util.js';
 
 // The room behind the model, and the film that shows how a chosen photo is printed there and laid on
@@ -213,18 +213,24 @@ function makeWay({large,left:[x,z]},dz){
  // Once the mug has passed the computer's front edge, the computer comes back little by little.
  return Math.min(0,x-Math.sqrt(Math.max(0,r*r-near*near))-LAPTOP.x1)*clamp((r+30-near)/30,0,1)
 }
-function things({flat,radius,sized},{small,large,apart,cut,right,left}){
+// snip: where the scissors are while they cut out the net, as cuttingOut() in opening.js tells it.
+function things({flat,radius,sized,snip},{small,large,apart,cut,right,left}){
  const all=[{parts:scissors,at:cut,own:24}];
+ if(snip){
+  const {x,z,turn,open,home,under}=snip,parts=scissorsAt(lerp(turn,LYING.turn,home),lerp(open,LYING.open,home)),at=[lerp(x,cut[0],home),lerp(z,cut[1],home)];
+  // They are above the paper, and the lower blade is below it for as long as they cut.
+  all.splice(0,1,...under?[{parts:parts.slice(0,1),at,own:24}]:[],{parts:parts.slice(under?1:0),at,own:24,above:true})
+ }
  if(sized)all.push({parts:small.parts,at:right,own:small.wide,thing:small},{parts:large.parts,at:left,own:large.wide,thing:{...large,turn:-.42*apart*(1-flat)}});
- for(const one of all)one.near=before(...one.at,one.own,radius);
- const key=JSON.stringify([W,H,box.width,eye,all.map(({at,near,thing})=>[at,near,thing?.turn]),inches(),language]);
+ for(const one of all)one.near=one.above||before(...one.at,one.own,radius);
+ const key=JSON.stringify([W,H,box.width,eye,all.map(({at,near,thing})=>[at,near,thing?.turn]),snip,inches(),language]);
  if(key!==layerOf){
   layerOf=key;front.hidden=!all.some(one=>one.near);
   const view={see,away,eye:[eye.x,eye.y,eye.z]},[l,f]=[layer,front].map(c=>{
    if(c.hidden)return null;
    c.width=box.width;c.height=box.height;const q=context(c);q.setTransform(box.width/W,0,0,box.height/H,0,0);return q
   });
-  for(const {parts,at} of all)shade(l,see,parts,...at);
+  for(const {parts,at,above} of all)shade(above?f:l,see,parts,...at);
   // The one farther away comes first.
   for(const {parts,at,near,thing} of all.sort((a,b)=>away([b.at[0],0,b.at[1]])-away([a.at[0],0,a.at[1]]))){
    const q=near?f:l;paint(q,view,parts,...at);if(thing)lettering(q,view,thing,...at)
@@ -233,13 +239,13 @@ function things({flat,radius,sized},{small,large,apart,cut,right,left}){
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(layer,0,0);g.restore()
 }
 // flat: 0 with the model standing on the mat … 1 with its sheets lying there, for which things move aside.
-function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,reach=Infinity,sized=false}){
+function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,reach=Infinity,sized=false,snip=null}){
  const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110),stand=places({flat,radius,sheets,reach}),dx=sized?makeWay(stand,dz):0;
  wall(BACK+dz);desk(BACK+dz);
  // The printer is on the right and the computer on the left: the one on the reader's side comes last.
  if(eye.turn>0){laptop(photo,dz,dx);printer(wide,dz,on)}else{printer(wide,dz,on);laptop(photo,dz,dx)}
  shadow(points,lights*(1-part(flat,0,.45)));
- things({flat,radius,sized},stand)
+ things({flat,radius,sized,snip},stand)
 }
 // The room as it is behind the model. `at` tells where on the page the model is and how it stands.
 export function drawRoom(at,rest){

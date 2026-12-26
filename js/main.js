@@ -7,6 +7,7 @@ import {renew} from './focus.js';
 import {isolate, language, preferredLanguage, setLanguage, t} from './i18n.js';
 import {closeLanguages, isChoosing, setupLanguages, showCurrent} from './language-picker.js';
 import {drawOptionPictures} from './option-pictures.js';
+import {cuttingOut} from './opening.js';
 import {isPhotoPaper, other, otherPapers, paperCode, paperLabel, papers, pickPaper, placePaper, savedPaper} from './paper.js';
 import {pinchZoom} from './pinch.js';
 import {holdFront, minutes, netFor, planFor, rebuild} from './plan.js';
@@ -43,7 +44,9 @@ const front=()=>({turn:0,tip:app.mode==='ball'?10*DEG:LOWEST}),MOST=70*DEG;let s
 // tilted: how a solid was tilted before the ball, which always stands upright, took its place. left: the view before
 // the languages were opened.
 // sized: whether the things that tell the size are on the desk. They come with the choice of the shape and stay.
-let bound=null,posed=null,tilted=0,left=null,sized=false;
+// snip: where the scissors are while they cut out the net as the page opens. alone: whether the net has no sheet around it
+// any more, until it is folded up.
+let bound=null,posed=null,tilted=0,left=null,sized=false,snip=null,alone=false;
 let step='photo',plans=[],yaw=0,pitch=0,spin=null,drag=null,raf=0,settle=0,playing=false,turning=false,printingNow=false,film='',run=0,goal=1,played=false,tilting=false;
 
 // ---------- Photo
@@ -190,7 +193,7 @@ function drawModel(fast=false,blank=false){
   scale=size*.388/(app.diameter/2);
   if(app.progress>0)scale=drawUnwrap(model,app.ball,app.progress,yaw,pitch,sample,blank,spin)||scale;
   else projectBall(model,yaw,pitch,sample,app.ball.gores)
- }else if(app.progress>0)scale=drawUnfold(model,app.net,app.progress,yaw,pitch,sample,blank,spin,step==='build'?{region:guideRanges()[app.stage-1]}:null);
+ }else if(app.progress>0)scale=drawUnfold(model,app.net,app.progress,yaw,pitch,sample,blank,spin,step==='build'?{region:guideRanges()[app.stage-1]}:null,alone);
  else{
   scale=size*.474/app.net.radius;
   projectPaper(model,yaw,pitch,sample,(fast?210:size*.5)*app.net.S/app.net.radius,app.net,fine);
@@ -246,7 +249,7 @@ function standInRoom(perMm,css){
  stage.style.setProperty('--near',(near*z).toFixed(4));stage.style.setProperty('--shift',x.toFixed(1)+'px');stage.style.setProperty('--drop',((drop-rise)*z+y).toFixed(1)+'px');stage.style.setProperty('--lying',flat.toFixed(3));
  // Going away, the camera steps back. Coming closer, it only enlarges the picture, as the model has no perspective either.
  if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2+x,cy:stage.offsetTop+stage.offsetHeight/2+(drop+middle)*z+y,scale:perMm*near*z/zoom,zoom,pitch:seen,turn:seat.turn,home:front().tip,height:upright},
-  {flat,radius,sheets,points,photo:onScreen(),reach:half/near,sized});
+  {flat,radius,sheets,points,photo:onScreen(),reach:half/near,sized,snip});
  return near
 }
 const shownCount=()=>app.braceView?app.brace.count:app.keyView?keyCount():pages();
@@ -314,7 +317,7 @@ export function refresh(fast=false){
 // ---------- Folding and unfolding
 
 function motionUI(){
- if(!app.progress)rest();
+ if(!app.progress){rest();alone=false}
  el('unfold').value=Math.round(app.progress*1000);el('unfold').setAttribute('aria-valuetext',percent(app.progress));
  el('playIcon').setAttribute('d',playing?'M7 5h4v14H7ZM13 5h4v14h-4Z':'M8 5v14l11-7Z');
  const label=t(playing?'view.pause':'view.unfold');el('play').title=label;el('play').setAttribute('aria-label',label);
@@ -326,6 +329,8 @@ export function pauseMotion(){
  // What moved was drawn small, and the bar below it may have another height now.
  if(playing){clearTimeout(settle);settle=setTimeout(()=>{if(!playing&&!turning&&!drag&&app.net)refresh()},60)}
  run++;playing=turning=false;bound=null;
+ // Stopped while it is being cut out, the sheet is whole again.
+ if(snip){snip=null;alone=false}
  if(film){if(app.progress){app.progress=0;homeView()}setFilm('');refresh(true)}
  if(printingNow){printingNow=false;refresh(true)}
  motionUI()
@@ -390,7 +395,19 @@ async function filmed(photo){
  if(!await moveTo(0,1.8)||!await turnIn(1,1600))return false;
  setFilm('');return true
 }
-// Turns the model into its place: once around after a photo is printed, less when the page opens.
+// The page opens: the net is cut out of its sheet and folds up into the model.
+async function cutAndFold(){
+ if(calm())return true;
+ app.progress=1;goal=0;alone=true;drawModel();
+ const acts=cuttingOut(model,app.net,stood[0]*model.width/stood[1]),show=draw=>k=>{snip=draw(k);stood=[stood[0]*model.offsetWidth/stood[1],model.offsetWidth];placeRoom()};
+ begin();show(acts[0][1])(0);
+ for(const [time,draw] of acts)if(!await during(time,show(draw)))return false;
+ snip=null;
+ // The first bend shows at once, and the last one closes gently.
+ if(!await during(1800,k=>{app.progress=.965*(1-k)**1.3;drawModel();motionUI()}))return false;
+ playing=false;motionUI();refresh();return true
+}
+// Turns the model into its place.
 async function turnIn(turns,time){
  if(calm())return true;
  const end=yaw;turning=true;bound={yaw,pitch,seat};
@@ -693,8 +710,8 @@ function onModel({clientX,clientY,pointerType}){
 desk.onpointerdown=e=>{
  const top=e.pointerType==='mouse'&&e.target.matches('.top');
  if(app.busy||e.button||e.target!==model&&(!ROOM||app.flat||isChoosing()||e.target!==el('stage')&&!top))return;
- // Stopped halfway, the model is turned as it is. The film of a new photo ends first.
- if(film&&app.progress)resetMotion();else if(playing||turning)pauseMotion();
+ // Stopped halfway, the model is turned as it is. The film of a new photo and the one at the start end first.
+ if((film||alone&&playing)&&app.progress){resetMotion();refresh(true)}else if(playing||turning)pauseMotion();
  const [a,b]=app.progress?spin||[0,0]:[yaw,pitch];
  el('tipDrag').hidden=true;e.preventDefault();model.classList.add('held');model.focus({preventScroll:true});model.setPointerCapture(e.pointerId);
  drag={x:e.clientX,y:e.clientY,a,b,id:e.pointerId,around:ROOM&&!app.progress&&!onModel(e)}
@@ -789,6 +806,6 @@ await setLanguage(preferredLanguage());findRegion();app.format=savedPaper();app.
 showCurrent();fillPapers();
 desk.classList.toggle('room',ROOM);
 {const s=makeSample();setSource(s,s.width,s.height);drawFlow()}
-if(ROOM)turnIn(.4,1100).then(showHow);else printAndFold();
+if(ROOM)cutAndFold().then(showHow);else printAndFold();
 document.body.classList.add('ready')
 window.countVisit?.();

@@ -200,7 +200,7 @@ export const drawUnfold=(()=>{
   const {rgba,ids,Z}=buf;Z.fill(-Infinity);ids.fill(0);rgba.fill(0);
   return buf
  }
- function finish(c,buf,net,pack,scale,cx,cy,t,patches=[],spin=null){
+ function finish(c,buf,net,pack,scale,cx,cy,t,patches=[],spin=null,alone=false){
   const {ids,rgba,w,h}=buf,g=context(c);
   const stride=patches.length+1,hinges=new Uint8Array(stride*stride);
   const index=new Map();
@@ -215,7 +215,7 @@ export const drawUnfold=(()=>{
     for(let i=4*k;i<4*k+3;i++)rgba[i]=hinge?rgba[i]*.9+3:rgba[i]*.72+10
   }
   g.putImageData(buf.image,0,0);
-  if(t>.76){
+  if(t>.76&&!alone){
    g.save();g.globalCompositeOperation='destination-over';g.globalAlpha=ease(.76,.985,t);
    for(const [x,y] of pack.points){
     if(spin){
@@ -229,7 +229,8 @@ export const drawUnfold=(()=>{
    g.restore()
   }
  }
- function drawUnfold(c,net,progress,yaw,pitch,sample,blank=false,turned=null,numbers=null){
+ // alone: without the sheet that the net is printed on.
+ function drawUnfold(c,net,progress,yaw,pitch,sample,blank=false,turned=null,numbers=null,alone=false){
   const g=context(c),w=c.width,h=c.height,t=clamp(progress,0,1),pack=layout(net,w,h);
   let groups=cache.get(net);
   if(!groups){groups=setup(net);cache.set(net,groups)}
@@ -259,7 +260,7 @@ export const drawUnfold=(()=>{
    part.corners=part.corners.map(([x,y,z])=>[w/2+scale*(x-cx),h/2-scale*(y-cy),scale*z]);
    part.scale=scale;part.blank=blank;raster(buf,part,j+1,w,h,fade,behind)
   }
-  finish(c,buf,net,pack,scale,cx,cy,t,patches,spin);
+  finish(c,buf,net,pack,scale,cx,cy,t,patches,spin,alone);
   if(numbers)drawSplitNumbers(c,net,patches,buf.ids,scale,[ease(0,.1,t),ease(0,.05,t)],numbers.region);
   return scale
  }

@@ -96,15 +96,20 @@ export function shade(g,see,parts,x,z){
 
 // ---------- Things
 
-// Scissors, 12 cm long. The screw is at 0,0 and the points are at the back.
-const SIZE=.74,OPEN=.1;
-export const scissors=finished([...[-1,1].map((side,i)=>{
- const s=-side,y=1.2+i*2.6,grip='#24292b',turn=side*OPEN,at=([a,b,d])=>[(a*cc(turn)-d*ss(turn))*SIZE,b*SIZE,(a*ss(turn)+d*cc(turn))*SIZE];
+// Scissors, 12 cm long, with the screw at 0,0. open: how far each blade is turned. The first part is the lower blade.
+const SIZE=.74;
+export const scissorsAt=(turn,open)=>finished([...[-1,1].map((side,i)=>{
+ const s=-side,y=1.2+i*2.6,grip='#24292b',c=cc(open),q=side*ss(open),at=([a,b,d])=>[(a*c-d*q)*SIZE,b*SIZE,(a*q+d*c)*SIZE];
  const blade=plate([[-14,3.2],[-6,6.4],[8,7],[34,6],[58,4],[74,1.8],[79,.2],[78,-.9],[40,-1.6],[0,-2.4],[-14,-4]].map(([a,d])=>[a,s*d]),y,2.4,'#d3dad9','#aab5b4','steel');
  const shank=bar([[-8,y+1,s],[-20,y+1.4,side*1.5],[-30,4.4,side*4.5],[-37,4.6,side*8]],k=>3.4+1.4*k,k=>2.2+2.2*k,grip,{finish:'satin'});
  const bow=bar(Array.from({length:44},(_,j)=>{const a=j*TAU/44;return [-57+23*cc(a)-2*cc(2*a),4.2,side*(15.8+(13-i)*ss(a)+1.5*cc(a))]}),()=>2.9,()=>3.9,grip,{finish:'satin',loop:true});
  return [blade,shank,bow].map(part=>({...move(part,at),side:part===bow?[0,0,side]:null}))
-}).flat(),skin([ring(3.3,4.4,24),ring(3.3,5.3,24),ring(2.4,5.9,24)],'#aab4b3',{finish:'steel'})],-PI/2-.32);
+}).flat(),skin([ring(3.3,4.4,24),ring(3.3,5.3,24),ring(2.4,5.9,24)],'#aab4b3',{finish:'steel'})],turn);
+// How they lie on the desk, with the points at the back.
+export const LYING={turn:-PI/2-.32,open:.1};
+export const scissors=scissorsAt(LYING.turn,LYING.open);
+// How far they are open when the edges of the blades meet this far from the screw.
+export const gape=reach=>{const x=reach/SIZE;return -Math.atan((2.4-.02*x)/x)};
 
 // An eraser and a mug tell the size: they are as high as they say, in the unit that is shown.
 // wide: how far one reaches from its middle. parts: what it is made of. text: its lettering, as [words, height of their
