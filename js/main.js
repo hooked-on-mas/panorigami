@@ -5,6 +5,7 @@ import {photoEditor} from './editor.js';
 import {exportPDF, exportPhotos} from './export.js';
 import {renew} from './focus.js';
 import {isolate, language, preferredLanguage, setLanguage, t} from './i18n.js';
+import {LANDING, landing, rising} from './landing.js';
 import {closeLanguages, isChoosing, setupLanguages, showCurrent} from './language-picker.js';
 import {drawOptionPictures} from './option-pictures.js';
 import {cuttingOut} from './opening.js';
@@ -37,6 +38,8 @@ const press=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
 // A row of buttons of which one is on.
 const choose=(id,value)=>{for(const b of el(id).children)b.setAttribute('aria-pressed',String(b.dataset.value===value))};
 const pickFrom=(id,pick)=>{el(id).onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.value)}};
+// How high the model is at most when it closes, by the height of its middle when it stands.
+const HOP=.27;
 let paperZoom=1,view={z:1,x:0,y:0},aim=view,gliding=0,stood=null;
 // Where the reader is: turn to the right of the model, and tip above it. yaw and pitch are how the model is seen from there.
 const front=()=>({turn:0,tip:app.mode==='ball'?10*DEG:LOWEST}),MOST=70*DEG;let seat={turn:0,tip:LOWEST};
@@ -45,8 +48,8 @@ const front=()=>({turn:0,tip:app.mode==='ball'?10*DEG:LOWEST}),MOST=70*DEG;let s
 // the languages were opened.
 // sized: whether the things that tell the size are on the desk. They come with the choice of the shape and stay.
 // snip: where the scissors are while they cut out the net as the page opens. alone: whether the net has no sheet around it
-// any more, until it is folded up.
-let bound=null,posed=null,tilted=0,left=null,sized=false,snip=null,alone=false;
+// any more, until it is folded up. hop: how the finished model drops onto the desk, as landing.js tells it.
+let bound=null,posed=null,tilted=0,left=null,sized=false,snip=null,alone=false,hop=null;
 let step='photo',plans=[],yaw=0,pitch=0,spin=null,drag=null,raf=0,settle=0,playing=false,turning=false,printingNow=false,film='',run=0,goal=1,played=false,tilting=false;
 
 // ---------- Photo
@@ -247,6 +250,15 @@ function standInRoom(perMm,css){
  const rise=(height-upright)*(1-flat)*cc(seen)*perMm*near;
  const {z,x,y}=view,zoom=Math.max(1,z);
  stage.style.setProperty('--near',(near*z).toFixed(4));stage.style.setProperty('--shift',x.toFixed(1)+'px');stage.style.setProperty('--drop',((drop-rise)*z+y).toFixed(1)+'px');stage.style.setProperty('--lying',flat.toFixed(3));
+ if(hop){
+  // Millimetres become pixels, counted from the middle of the stage. It rises as far as there is room above it.
+  const px=perMm*near*z,floor=(drop+middle)*z+y+upright*cc(seen)*px,across=p=>p[0]*c-p[2]*s,a=cc(hop.roll),b=ss(hop.roll),side=Math.sign(hop.roll);
+  const above=(stage.offsetTop+stage.offsetHeight/2+floor)/px/cc(seen)-Math.max(...points.map(p=>p[1])),up=hop.up*clamp(above,.2*upright,HOP*upright);
+  // It leans on the outermost point that touches the desk on that side.
+  const edge=side*Math.max(...points.filter(p=>p[1]<.5).map(p=>side*across(p))),on=x+edge*px;
+  for(const p of points){const from=across(p),by=edge+(from-edge)*a+p[1]*b-from;p[1]=Math.max(0,p[1]*a-(from-edge)*b)+up;p[0]+=by*c;p[2]-=by*s}
+  stage.style.setProperty('--hop',`translate(${on}px,${floor-up*cc(seen)*px}px) rotate(${hop.roll}rad) scale(${1+hop.squash/2},${1-hop.squash}) translate(${-on}px,${-floor}px)`)
+ }else stage.style.removeProperty('--hop');
  // Going away, the camera steps back. Coming closer, it only enlarges the picture, as the model has no perspective either.
  if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2+x,cy:stage.offsetTop+stage.offsetHeight/2+(drop+middle)*z+y,scale:perMm*near*z/zoom,zoom,pitch:seen,turn:seat.turn,home:front().tip,height:upright},
   {flat,radius,sheets,points,photo:onScreen(),reach:half/near,sized,snip});
@@ -331,6 +343,8 @@ export function pauseMotion(){
  run++;playing=turning=false;bound=null;
  // Stopped while it is being cut out, the sheet is whole again.
  if(snip){snip=null;alone=false}
+ // Stopped in the air, the model stands on the desk at once.
+ if(hop){hop=null;placeRoom()}
  if(film){if(app.progress){app.progress=0;homeView()}setFilm('');refresh(true)}
  if(printingNow){printingNow=false;refresh(true)}
  motionUI()
@@ -350,16 +364,22 @@ function during(time,draw=()=>{}){
   requestAnimationFrame(tick)
  })
 }
-// Moves the paper to 0 (folded up) or 1 (flat).
-async function moveTo(to,speed=1){
+// Moves the paper to 0 (folded up) or 1 (flat). lift: whether the model rises at the end, to land() afterwards.
+async function moveTo(to,speed=1,lift=false){
  // Flat sheets face the reader again. A shape that is folded up stays the way it has been turned.
  const from=app.progress,[a,b]=to&&spin?[Math.atan2(ss(spin[0]),cc(spin[0])),spin[1]]:[0,0],back=1000*Math.hypot(a,b)/PI;
  const there=await during(Math.max(1,back,Math.abs(to-from)*3600/speed),k=>{
   if(to&&spin){const left=1-drawUnfold.ease(0,1,k);spin=k<1?[a*left,b*left]:null}
-  app.progress=from+(to-from)*k;drawModel();motionUI()
+  app.progress=from+(to-from)*k;if(lift)hop=rising(app.progress);drawModel();motionUI()
  });
  if(there){playing=false;motionUI()}
  return there
+}
+// The finished model drops onto the desk and bounces.
+async function land(){
+ playing=true;motionUI();refresh();
+ if(!await during(LANDING,k=>{hop=landing(k);placeRoom()}))return false;
+ playing=false;motionUI();return true
 }
 async function playMotion(){
  if(app.busy||app.loading||app.flat)return;
@@ -369,11 +389,12 @@ async function playMotion(){
  if(roundTrip)goal=1;else if(app.progress===1)goal=0;
  begin();
  if(calm()){if(goal)spin=null;app.progress=goal;pauseMotion();refresh();return}
- if(!await moveTo(goal))return;
+ if(!await moveTo(goal,1,!goal))return;
  if(roundTrip){
   playing=true;goal=0;motionUI();
-  if(!await during(600)||!await moveTo(0))return
+  if(!await during(600)||!await moveTo(0,1,true))return
  }
+ if(!goal&&!await land())return;
  refresh()
 }
 // Tells the style sheet which part of the film is on, so that the buttons over it are out of the way.
@@ -392,10 +413,10 @@ async function filmed(photo){
  const end=()=>({at:[0,0,0],pitch:PI/2,scale,cx:stage.offsetLeft+stage.offsetWidth/2,cy:stage.offsetTop+stage.offsetHeight/2});
  for(const [time,draw] of printing(photo,onScreen(),sheets,images,end,sized))if(!await during(time,draw))return false;
  setFilm('folding');
- if(!await moveTo(0,1.8)||!await turnIn(1,1600))return false;
+ if(!await moveTo(0,1.8,true)||!await land()||!await turnIn(1,1600))return false;
  setFilm('');return true
 }
-// The page opens: the net is cut out of its sheet and folds up into the model.
+// The page opens: the net is cut out of its sheet and folds up into the model, which lands on the desk.
 async function cutAndFold(){
  if(calm())return true;
  app.progress=1;goal=0;alone=true;drawModel();
@@ -404,8 +425,8 @@ async function cutAndFold(){
  for(const [time,draw] of acts)if(!await during(time,show(draw)))return false;
  snip=null;
  // The first bend shows at once, and the last one closes gently.
- if(!await during(1800,k=>{app.progress=.965*(1-k)**1.3;drawModel();motionUI()}))return false;
- playing=false;motionUI();refresh();return true
+ if(!await during(1800,k=>{app.progress=.965*(1-k)**1.3;hop=rising(app.progress);drawModel();motionUI()})||!await land())return false;
+ refresh();return true
 }
 // Turns the model into its place.
 async function turnIn(turns,time){

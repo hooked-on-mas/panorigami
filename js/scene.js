@@ -177,7 +177,8 @@ function shadow(points,strength){
   g.globalAlpha=strength*dark;shape(p.map(([x,z])=>[mx+(x-mx)*grow,.3,mz+(z-mz)*grow]),'#04140f')
  }
  const low=outline(points.filter(p=>p[1]<8).map(p=>[p[0],p[2]]));
- g.globalAlpha=strength*.4;if(low.length>2)shape(low.map(([x,z])=>[x*1.05,.4,z*1.05]),'#04140f');
+ // It fades as soon as the model is in the air.
+ g.globalAlpha=strength*.4*clamp(1-Math.min(...points.map(p=>p[1]))/5,0,1);if(low.length>2)shape(low.map(([x,z])=>[x*1.05,.4,z*1.05]),'#04140f');
  g.restore()
 }
 // How much room the model has to leave at its side for the eraser, and how many millimetres are seen on either side of

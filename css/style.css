@@ -223,7 +223,7 @@ p,small,figcaption{text-wrap:pretty}
 .room:not(:has(>.stage[hidden])) :is(.stage,.top){cursor:grab}
 .room:not(:has(>.stage[hidden])) :is(.stage,.top):active{cursor:grabbing}
 .choosing .room :is(.stage,.top){cursor:default!important}
-.room .stage canvas{transform:translate(var(--shift,0),var(--drop,0)) scale(var(--near,1));filter:drop-shadow(0 calc(6px*var(--lying,0)) calc(8px*var(--lying,0)) #0005)}
+.room .stage canvas{transform:var(--hop,) translate(var(--shift,0),var(--drop,0)) scale(var(--near,1));filter:drop-shadow(0 calc(6px*var(--lying,0)) calc(8px*var(--lying,0)) #0005)}
 /* Next to the flat sheets there is no room, and the map globe lies on the mat. */
 .room .stage[hidden] canvas{transform:none;filter:drop-shadow(0 6px 8px #0005)}
 .room[data-film=pictures] #model{opacity:0}
