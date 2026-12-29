@@ -364,22 +364,16 @@ function during(time,draw=()=>{}){
   requestAnimationFrame(tick)
  })
 }
-// Moves the paper to 0 (folded up) or 1 (flat). lift: whether the model rises at the end, to land() afterwards.
-async function moveTo(to,speed=1,lift=false){
+// Moves the paper to 0 (folded up) or 1 (flat).
+async function moveTo(to,speed=1){
  // Flat sheets face the reader again. A shape that is folded up stays the way it has been turned.
  const from=app.progress,[a,b]=to&&spin?[Math.atan2(ss(spin[0]),cc(spin[0])),spin[1]]:[0,0],back=1000*Math.hypot(a,b)/PI;
  const there=await during(Math.max(1,back,Math.abs(to-from)*3600/speed),k=>{
   if(to&&spin){const left=1-drawUnfold.ease(0,1,k);spin=k<1?[a*left,b*left]:null}
-  app.progress=from+(to-from)*k;if(lift)hop=rising(app.progress);drawModel();motionUI()
+  app.progress=from+(to-from)*k;drawModel();motionUI()
  });
  if(there){playing=false;motionUI()}
  return there
-}
-// The finished model drops onto the desk and bounces.
-async function land(){
- playing=true;motionUI();refresh();
- if(!await during(LANDING,k=>{hop=landing(k);placeRoom()}))return false;
- playing=false;motionUI();return true
 }
 async function playMotion(){
  if(app.busy||app.loading||app.flat)return;
@@ -389,12 +383,11 @@ async function playMotion(){
  if(roundTrip)goal=1;else if(app.progress===1)goal=0;
  begin();
  if(calm()){if(goal)spin=null;app.progress=goal;pauseMotion();refresh();return}
- if(!await moveTo(goal,1,!goal))return;
+ if(!await moveTo(goal))return;
  if(roundTrip){
   playing=true;goal=0;motionUI();
-  if(!await during(600)||!await moveTo(0,1,true))return
+  if(!await during(600)||!await moveTo(0))return
  }
- if(!goal&&!await land())return;
  refresh()
 }
 // Tells the style sheet which part of the film is on, so that the buttons over it are out of the way.
@@ -413,10 +406,11 @@ async function filmed(photo){
  const end=()=>({at:[0,0,0],pitch:PI/2,scale,cx:stage.offsetLeft+stage.offsetWidth/2,cy:stage.offsetTop+stage.offsetHeight/2});
  for(const [time,draw] of printing(photo,onScreen(),sheets,images,end,sized))if(!await during(time,draw))return false;
  setFilm('folding');
- if(!await moveTo(0,1.8,true)||!await land()||!await turnIn(1,1600))return false;
+ if(!await moveTo(0,1.8)||!await turnIn(1,1600))return false;
  setFilm('');return true
 }
-// The page opens: the net is cut out of its sheet and folds up into the model, which lands on the desk.
+// The page opens: the net is cut out of its sheet and folds up into the model, which drops onto
+// the desk and bounces. It does so only here.
 async function cutAndFold(){
  if(calm())return true;
  app.progress=1;goal=0;alone=true;drawModel();
@@ -425,8 +419,10 @@ async function cutAndFold(){
  for(const [time,draw] of acts)if(!await during(time,show(draw)))return false;
  snip=null;
  // The first bend shows at once, and the last one closes gently.
- if(!await during(1800,k=>{app.progress=.965*(1-k)**1.3;hop=rising(app.progress);drawModel();motionUI()})||!await land())return false;
- refresh();return true
+ if(!await during(1800,k=>{app.progress=.965*(1-k)**1.3;hop=rising(app.progress);drawModel();motionUI()}))return false;
+ refresh();
+ if(!await during(LANDING,k=>{hop=landing(k);placeRoom()}))return false;
+ playing=false;motionUI();refresh();return true
 }
 // Turns the model into its place.
 async function turnIn(turns,time){
