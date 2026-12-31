@@ -79,7 +79,7 @@ void main(){
  if(gores>0.){
   float g=atan(n.x,n.z)*gores/(2.*PI);
   c*=light*(abs(fract(g)-.5)*sqrt(max(0.,1.-n.y*n.y))<.0035?.88:1.);
- }else c=mix(c,vec3(16.,27.,38.)/255.,clamp(.16-.19*(.55*dot(normal,A)-.3*dot(normal,X)-.62*dot(normal,Y)),0.,.35));
+ }else c=mix(c,vec3(16.,27.,38.)/255.,clamp(.24-.34*(.55*dot(normal,A)-.3*dot(normal,X)-.62*dot(normal,Y)),0.,.46));
  gl_FragColor=vec4(c,1.)*a;
 }`;
 

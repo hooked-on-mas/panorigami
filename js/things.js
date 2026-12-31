@@ -23,7 +23,7 @@ function skin(rings,color,{finish='',loop=false,lid=!loop,floor=false,inside=fal
 }
 const move=({points,faces},f)=>({points:points.map(f),faces});
 const turned=turn=>{const c=cc(turn),s=ss(turn);return ([x,y,z])=>[x*c-z*s,y,x*s+z*c]};
-const ring=(r,y,n=56)=>Array.from({length:n},(_,i)=>[r*cc(i*TAU/n),y,r*ss(i*TAU/n)]);
+const ring=(r,y,n=112)=>Array.from({length:n},(_,i)=>[r*cc(i*TAU/n),y,r*ss(i*TAU/n)]);
 // A rectangle with round corners
 const pad=(w,d,r,y)=>[[1,1],[-1,1],[-1,-1],[1,-1]].flatMap(([a,b],q)=>Array.from({length:6},(_,i)=>{
  const t=(q+i/5)*PI/2;return [a*(w/2-r)+r*cc(t),y,b*(d/2-r)+r*ss(t)]
@@ -59,29 +59,28 @@ function tone(c,finish,n){
 // only the camera moves later on.
 // side: which way a part sticks out, if it is painted first when that is the far side, and last when it is the near one.
 const finished=(parts,turn)=>parts.map(part=>{
- const {points,faces}=move(part,turned(turn)),under=new Map(),side=part.side&&turned(turn)(part.side);
+ const {points,faces}=move(part,turned(turn)),side=part.side&&turned(turn)(part.side);
  for(const f of faces){
   const p=f.at.map(i=>points[i]),n=[0,0,0];
   for(let i=1;i<p.length-1;i++)cross(minus(p[i],p[0]),minus(p[i+1],p[0])).forEach((v,j)=>n[j]+=v);
   const lit=tone(rgb(f.color),f.finish,unit(n));
-  Object.assign(f,{n:unit(n),mid:[0,1,2].map(j=>p.reduce((s,q)=>s+q[j],0)/p.length),fill:`rgb(${lit})`});
-  if(!under.has(f.color))under.set(f.color,[0,0,0,0]);[...lit,1].forEach((v,j)=>under.get(f.color)[j]+=v)
+  Object.assign(f,{n:unit(n),mid:[0,1,2].map(j=>p.reduce((s,q)=>s+q[j],0)/p.length),fill:`rgb(${lit})`})
  }
- return {points,faces,side,under:new Map([...under].map(([c,[r,g,b,n]])=>[c,`rgb(${[r,g,b].map(v=>Math.round(v/n))})`]))}
+ return {points,faces,side}
 });
 const trace=(g,at,on)=>{at.forEach((i,j)=>j?g.lineTo(...on[i]):g.moveTo(...on[i]));g.closePath()};
 // Draws a thing that stands at x,z: its parts one after the other, and the faces of each from the back to the front.
 // see: a point on the page. away: how far it is. eye: where the reader is.
 export function paint(g,{see,away,eye},parts,x,z){
  const order=({side})=>side?Math.sign((eye[0]-x)*side[0]+(eye[2]-z)*side[2]):0;
- for(const {points,faces,under} of parts.slice().sort((a,b)=>order(a)-order(b))){
+ for(const {points,faces} of parts.slice().sort((a,b)=>order(a)-order(b))){
   const on=points.map(p=>see([p[0]+x,p[1],p[2]+z])),show=[];
   for(const f of faces){
    const [a,b,c]=f.mid;if((eye[0]-a-x)*f.n[0]+(eye[1]-b)*f.n[1]+(eye[2]-c-z)*f.n[2]>0)show.push([away([a+x,b,c+z]),f])
   }
-  // One colour under all of them, so that nothing shines through between two faces
-  for(const [color,fill] of under){g.beginPath();for(const [,f] of show)if(f.color===color)trace(g,f.at,on);g.fillStyle=fill;g.fill()}
-  for(const [,f] of show.sort((a,b)=>b[0]-a[0])){g.beginPath();trace(g,f.at,on);g.fillStyle=f.fill;g.fill()}
+  // Each face with a thin edge of its own colour, so that nothing shines through between two of them
+  g.lineWidth=.7;g.lineJoin='round';
+  for(const [,f] of show.sort((a,b)=>b[0]-a[0])){g.beginPath();trace(g,f.at,on);g.fillStyle=g.strokeStyle=f.fill;g.fill();g.stroke()}
  }
 }
 // The faces that the sun reaches throw one shadow on the desk together.
@@ -101,10 +100,10 @@ const SIZE=.74;
 export const scissorsAt=(turn,open)=>finished([...[-1,1].map((side,i)=>{
  const s=-side,y=1.2+i*2.6,grip='#24292b',c=cc(open),q=side*ss(open),at=([a,b,d])=>[(a*c-d*q)*SIZE,b*SIZE,(a*q+d*c)*SIZE];
  const blade=plate([[-14,3.2],[-6,6.4],[8,7],[34,6],[58,4],[74,1.8],[79,.2],[78,-.9],[40,-1.6],[0,-2.4],[-14,-4]].map(([a,d])=>[a,s*d]),y,2.4,'#d3dad9','#aab5b4','steel');
- const shank=bar([[-8,y+1,s],[-20,y+1.4,side*1.5],[-30,4.4,side*4.5],[-37,4.6,side*8]],k=>3.4+1.4*k,k=>2.2+2.2*k,grip,{finish:'satin'});
- const bow=bar(Array.from({length:44},(_,j)=>{const a=j*TAU/44;return [-57+23*cc(a)-2*cc(2*a),4.2,side*(15.8+(13-i)*ss(a)+1.5*cc(a))]}),()=>2.9,()=>3.9,grip,{finish:'satin',loop:true});
+ const shank=bar([[-8,y+1,s],[-20,y+1.4,side*1.5],[-30,4.4,side*4.5],[-36,4.6,side*7.4],[-43,4.3,side*5.6]],k=>k<.7?3.4+1.2*k:2.3,k=>k<.7?2.2+2.4*k:3.3,grip,{finish:'satin',n:16});
+ const bow=bar(Array.from({length:64},(_,j)=>{const a=j*TAU/64;return [-57+23*cc(a)-2*cc(2*a),4.2,side*(15.8+(13-i)*ss(a)+1.5*cc(a))]}),()=>2.9,()=>3.9,grip,{finish:'satin',loop:true,n:16});
  return [blade,shank,bow].map(part=>({...move(part,at),side:part===bow?[0,0,side]:null}))
-}).flat(),skin([ring(3.3,4.4,24),ring(3.3,5.3,24),ring(2.4,5.9,24)],'#aab4b3',{finish:'steel'})],turn);
+}).flat(),skin([ring(2.4,4.4,32),ring(2.4,4.9,32),ring(1.7,5.2,32)],'#aab4b3',{finish:'steel'})],turn);
 // How they lie on the desk, with the points at the back.
 export const LYING={turn:-PI/2-.32,open:.1};
 export const scissors=scissorsAt(LYING.turn,LYING.open);
@@ -136,7 +135,7 @@ export const mug=once(inch=>{
   skin([ring(r+.2,h),ring(r-1.1,h+.6),ring(r-2.2,h)],navy,{lid:false}),
   skin([ring(r*.86,0),ring(r*.95,2.2),ring(r*.99,6),ring(r,11),ring(r,h*.5),ring(r,h-3.4),ring(r+.5,h-1.6),ring(r+.2,h)],i=>i<5?white:navy,{lid:false,finish:'satin'}),
   // The handle is on the left, where the model does not hide it.
-  {...move(bar(Array.from({length:26},(_,i)=>{const a=(i/25-.5)*PI;return [r-3+26*Math.max(0,cc(a))**.8,h*.52+24*ss(a),0]}),()=>4.6,()=>3.2,white,{up:[0,0,1],finish:'satin'}),turned(PI-.8)),side:[-cc(.8),0,ss(.8)]}
+  {...move(bar(Array.from({length:40},(_,i)=>{const a=(i/39-.5)*PI;return [r-3+26*Math.max(0,cc(a))**.8,h*.52+24*ss(a),0]}),()=>4.6,()=>3.2,white,{up:[0,0,1],finish:'satin',n:20}),turned(PI-.8)),side:[-cc(.8),0,ss(.8)]}
  ],text:[[number(h/(inch?25.4:10),1),h*.5,34],[unitOn(inch),h*.2,language==='ru'&&inch?9:13]],front:r,round:true,ink:navy,turn:0}
 });
 // The lettering on the front of a thing that stands at x,z. On a mug, every letter follows the curve.

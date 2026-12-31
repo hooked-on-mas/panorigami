@@ -1,3 +1,5 @@
+import {LID} from './hooks.js';
+import {planJoints,planLid} from './route.js';
 import {dims} from './state.js';
 import {DEG, PI, TAU, cc, dot, ss, vec} from './util.js';
 
@@ -148,58 +150,130 @@ export function makeEdges(faces){
  }
  return {joined,seams}
 }
-function wing(e,width){
- const {p,q,dx,dy,nx,ny}=e,cut=Math.min(.42*e.len,width*2.16+.012*e.len);
- return [p,[p[0]+cut*dx+width*nx,p[1]+cut*dy+width*ny],[q[0]-cut*dx+width*nx,q[1]-cut*dy+width*ny],q]
+// The paper is joined without glue. Both edges get the same tab, and each tab is snipped along its fold line, from one end to the middle of
+// the edge. The two then cross like the dividers of a box: the loose end of each lies behind the fold of the other, which
+// holds the edges together. Everything can be cut with scissors, from the outside.
+// planJoints() tells how long the loose end has to be at each edge.
+// The loose end gets shorter towards its rim, so that it slides past the other tab when the two are pushed together.
+// In millimetres: how far the snip goes past the middle, and what fingers and paper can still handle.
+const SNIP=.3,LEAST_DEPTH=2.5,LEAST_HALF=4.5;
+// How long the folded half of a tab is and how deep, both compared with its edge, and how far the crossing is moved along
+// the edge: the best ones first. Between two edges that meet at a narrow angle there is more room a little way out from the middle.
+const HOOKS=[.36,.33,.3,.27,.24,.21].flatMap(h=>[.188,.165,.14,.115,.09].flatMap(d=>[0,.05,-.05,.1,-.1,.15,-.15].map(aside=>({h,d,aside,worth:h*d*(1-1.5*Math.abs(aside))}))))
+ .filter(({h,d,aside})=>h>d&&h+Math.abs(aside)<.46).sort((a,b)=>b.worth-a.worth);
+// The two ends of an edge as its own face sees them: left, right.
+const sides=({p,q,nx,ny})=>(q[0]-p[0])*-ny+(q[1]-p[1])*nx>0?[p,q]:[q,p];
+// left: the loose end is the left one, as its own face sees it.
+function hook(e,{h,d,aside},S,{left,arm:loose}){
+ const [rx,ry]=[-e.ny,e.nx],[x0,y0]=mean([e.p,e.q]),L=e.len,arm=Math.min(h,loose(L*S)/S/L),turn=left?-1:1;
+ const at=(x,y)=>[x0+L*((aside+x*turn)*rx+y*e.nx),y0+L*((aside+x*turn)*ry+y*e.ny)],ends=sides(e);
+ return {depth:d*L,arm:arm*L,half:h*L,poly:[at(-h,0),at(d-h,d),at(Math.max(arm-d,0),d),at(arm,0)],middle:at(0,0),ends:left?ends.reverse():ends}
 }
-function addTabs(faces,seams,n,w){
- const occupied=Array.from({length:n},(_,j)=>faces.filter(f=>f.leaf===j).map(f=>f.flat));
- const score=e=>({ramp:5,band:2,lid:-2,tri:-1}[e.face.kind]||0)+(e.dx===0&&e.nx>0?.25:0);
- const pref=e=>score(e)+.03*e.ny;
- let id=0;
+// The tangent of half the angle that a face has at the left and at the right end of an edge.
+function halfAngles(e){
+ const {flat}=e.face,n=flat.length;
+ return sides(e).map(v=>{
+  const i=flat.indexOf(v),[a,b]=[flat[(i+1)%n],flat[(i+n-1)%n]].map(w=>unit([w[0]-v[0],w[1]-v[1]]));return Math.tan(Math.acos(a[0]*b[0]+a[1]*b[1])/2)})
+}
+function addHooks(pair,occupied,w,S,joint){
+ const near=pair.map(e=>{
+  // Only what stands around the edge can be in the way.
+  const reach=e.len/2+w,[x,y]=mean([e.p,e.q]);
+  return occupied[e.leaf].filter(p=>p.some(v=>v[0]>x-reach)&&p.some(v=>v[0]<x+reach)&&p.some(v=>v[1]>y-reach)&&p.some(v=>v[1]<y+reach))
+ });
+ // Behind a face, the tabs that come in over its edges have to stay clear of each other too.
+ const [a,b]=pair.map(halfAngles),L=pair[0].len,right=Math.min(a[1],b[0]),left=Math.min(a[0],b[1]);
+ for(const {h,d,aside} of HOOKS){
+  const depth=Math.min(d,(joint.last?Math.min(w,LID.deep/S):w)/L);
+  if(depth*L*S<LEAST_DEPTH||h*L*S<LEAST_HALF||depth>right*(.5-h-aside+depth)||depth>left*(.5-h+aside+depth))continue;
+  const tabs=pair.map((e,i)=>hook(e,{h,d:depth,aside:i?-aside:aside},S,joint));
+  if(tabs.some((t,i)=>near[i].some(p=>conflict(p,t.poly)))||pair[0].leaf===pair[1].leaf&&conflict(tabs[0].poly,tabs[1].poly))continue;
+  for(const [i,e] of pair.entries()){e.tab=tabs[i];occupied[e.leaf].push(tabs[i].poly)}
+  return true
+ }
+ return false
+}
+// The last face hooks in at the edge across from its hinge, where the two tabs are pushed past each other. Without that,
+// only friction would keep it shut. Its other tabs have no snip and nothing on the other side to hook into. They hold by
+// going in deep and by being wide: `h` is half the length, `d` the depth, `k` how much the ends slant.
+const DEEPEST=14;
+const TUCKS=[.47,.43,.39,.35,.3,.25,.21].flatMap(h=>[.3,.27,.24,.21,.188,.165,.14,.115,.09,.075,.06,.05].flatMap(d=>[.3,.6,1].flatMap(k=>[0,.05,-.05,.1,-.1].map(aside=>({h,d,k,aside,worth:d*(2*h-k*d)})))))
+ .filter(({h,d,k,aside})=>h-k*d>.08&&h+Math.abs(aside)<.48).sort((a,b)=>b.worth-a.worth);
+function tuck(e,other,occupied,fits,S){
+ const L=e.len,own=e.tab.poly,reach=.8*L,[x0,y0]=mean([e.p,e.q]),[left,right]=halfAngles(other).reverse(),rest=occupied[e.leaf].filter(p=>p!==own);
+ const near=rest.filter(p=>p.some(v=>v[0]>x0-reach)&&p.some(v=>v[0]<x0+reach)&&p.some(v=>v[1]>y0-reach)&&p.some(v=>v[1]<y0+reach));
+ const at=(x,y)=>[x0+L*(-x*e.ny+y*e.nx),y0+L*(x*e.nx+y*e.ny)],all=box(rest);
+ const lines=[all.x-all.w/2,all.x+all.w/2,all.y-all.h/2,all.y+all.h/2],corners=[[lines[0],lines[2]],[lines[1],lines[3]]];
+ let poly=own,depth=e.tab.depth;
+ // Where there is no room to go deeper, it can still get wider.
+ for(const {h,d,k,aside} of [...TUCKS,...TUCKS.filter(t=>t.d===.3).map(t=>({...t,d:depth/L}))]){
+  if(d*L*S>DEEPEST||d*L<depth||d>right*(.5-h-aside+k*d)||d>left*(.5-h+aside+k*d))continue;
+  const P=[at(aside-h,0),at(aside-h+k*d,d),at(aside+h-k*d,d),at(aside+h,0)];
+  if(near.some(p=>conflict(p,P))||!fits(box([corners,P])))continue;
+  poly=P;depth=d*L;break
+ }
+ occupied[e.leaf]=[...rest,poly];e.tab={poly,depth,ends:poly===own?e.tab.ends:sides(e)}
+}
+const score=e=>({ramp:5,band:2,lid:-2,tri:-1}[e.face.kind]||0)+(e.dx===0&&e.nx>0?.25:0);
+const pref=e=>score(e)+.03*e.ny;
+function arrange(seams){
  seams.sort(([a,b],[p,q])=>+(a.leaf!==b.leaf)-+(p.leaf!==q.leaf));
+ for(const pair of seams)pair.sort((a,b)=>pref(b)-pref(a))
+}
+// Gives each edge its tab. Returns what stands on each sheet, or nothing if one of the edges has no room for tabs that hook in.
+function addTabs(faces,seams,n,w,S,joints){
+ const occupied=Array.from({length:n},(_,j)=>faces.filter(f=>f.leaf===j).map(f=>f.flat));
+ let id=0;
+ arrange(seams);
  for(const pair of seams){
-  id++;let assigned=false;
-  pair.sort((a,b)=>pref(b)-pref(a));
+  id++;
   for(const [i,e] of pair.entries()){
     e.id=id;e.tab=null;e.along=unit(vec(e.b,e.a,-1));
     const dest=vec(pair[1-i].face.center,mean([e.a,e.b]),-1);
     e.inward=unit(vec(dest,e.along,-dot(dest,e.along)));
   }
-  for(const factor of [1,.9,.77,.62,.49,.36,.26,.18,.12,.07]){
-   for(const e of pair){
-    const depth=Math.min(e.len*.188,w)*factor,poly=wing(e,depth);
-    if(occupied[e.leaf].some(p=>conflict(p,poly)))continue;
-    e.tab={poly,depth};occupied[e.leaf].push(poly);assigned=true;break;
-   }
-   if(assigned)break;
-  }
-  if(!assigned)throw new Error('No room for a glue tab')
+  const joint=joints.get(pair);
+  if(!addHooks(pair,occupied,w,S,joint))return null;
+  // The edge that a tab is only pushed in at has no tab of its own.
+  if(joint.tuck)for(const e of pair)if(e!==joint.tuck){occupied[e.leaf]=occupied[e.leaf].filter(p=>p!==e.tab.poly);e.tab=null}
  }
- return occupied.map(box)
+ return occupied
 }
 export function patternFaces(shape,n,pattern){
  return pattern?(shape==="soccer"?soccerVariant(n,pattern):shape==="geo"?geoVariant(n,pattern):otherPanels(shape,n,pattern)):shape==="soccer"?soccer(n):shape==='geo'?geodesic(n):shape==='dodeca'?flowers(n):shape==='ico'?triangles(n):rings(shape,n);
 }
-export function planPaper(shape,n,fmt,mm=5,pattern=0){
+// In millimetres: how deep the tabs may be.
+const DEPTH=6;
+// Returns nothing if the paper is too small for the tabs of this net.
+export function planPaper(shape,n,fmt,pattern=0){
  if(shape==="cube"&&n===6)pattern=0;
  const F=patternFaces(shape,n,pattern);
  const {joined,seams}=makeEdges(F),[W,H]=dims(fmt),tiny=W<160,mini=W<210;
  const limitX=W-(tiny?16:mini?19:29),limitY=H-(tiny?28:mini?34:48);
- let S=30,boxes;
+ let S,boxes,laid;
  const avail=bs=>Math.min(...bs.map(b=>Math.min(limitX/Math.max(b.w,b.h),limitY/Math.min(b.w,b.h))));
  // Solve for the printed scale and tab depth jointly, in millimetres.
  const base=Array.from({length:n},(_,k)=>box(F.filter(f=>f.leaf===k).map(f=>f.flat)));
  let upper=avail(base);
+ // How each edge is joined depends on the order, and that has to be known before there are any tabs.
+ const net={faces:F,joined,seams,shape,count:n,pattern};
+ arrange(seams);
+ const {edges:lid,faces:lidFaces=null}=planLid(net,upper),joints=planJoints({...net,lid,lidFaces});
  S=upper;
  for(let it=0;it<5;it++){
-   boxes=addTabs(F,seams,n,Math.min(.188,mm/S));
+   laid=addTabs(F,seams,n,Math.min(.188,DEPTH/S),S,joints);
+   // A little smaller, the tabs can still find their places.
+   if(!laid){S=upper=Math.floor(S*9.7)/10;continue}
+   boxes=laid.map(box);
    const fits=Math.floor(Math.min(upper,avail(boxes))*10+1e-6)/10;
    const goal=(shape==='paper'&&fmt==='a4'&&n===1)?Math.min(32,fits):fits;
    if(Math.abs(S-goal)<.00001)break;
    if(it===4){S=Math.min(S,goal);break}
    S=goal
  }
+ if(!laid)return null;
+ for(const pair of seams){const {tuck:e}=joints.get(pair);if(e)tuck(e,pair.find(o=>o!==e),laid,b=>avail([b])>=S,S)}
+ boxes=laid.map(box);
  const pt=(p,leaf)=>{
   const b=boxes[leaf],x=(p[0]-b.x)*S,y=(p[1]-b.y)*S,turn=b.h>b.w;
   return [W/2+(turn?-y:x),H/2+(turn?x:y)];
@@ -222,9 +296,15 @@ export function planPaper(shape,n,fmt,mm=5,pattern=0){
    e.p=P(e.p,leaf);e.q=P(e.q,leaf);
    if(rotate){[e.dx,e.dy]=[-e.dy,e.dx];[e.nx,e.ny]=[-e.ny,e.nx]}
    e.len*=S;e.a=e.a.map(x=>x*S);e.b=e.b.map(x=>x*S);
-   if(e.tab){e.tab.poly=e.tab.poly.map(p=>P(p,leaf));e.tab.depth*=S}
+   if(e.tab){e.tab.poly=e.tab.poly.map(p=>P(p,leaf));e.tab.ends=e.tab.ends.map(p=>P(p,leaf));e.tab.depth*=S}
+   if(e.tab?.arm){
+    // The snip runs from the loose end of the tab to a little past the crossing.
+    e.tab.arm*=S;e.tab.half*=S;
+    const a=P(e.tab.middle,leaf),b=e.tab.poly[3],k=1+SNIP/e.tab.arm;
+    e.tab.snip=[b,[b[0]+(a[0]-b[0])*k,b[1]+(a[1]-b[1])*k]]
+   }
  }
- const depths=seams.flat().filter(e=>e.tab).map(e=>e.tab.depth);return {pattern,minDepth:Math.min(...depths),faces:F,joined,seams,edges:seams.flat(),S,height,count:n,radius:Math.max(...pts.map(p=>Math.hypot(...p)))*S,W,H,shape}
+ const depths=seams.flat().filter(e=>e.tab).map(e=>e.tab.depth);return {pattern,lid,lidFaces,minDepth:Math.min(...depths),faces:F,joined,seams,edges:seams.flat(),S,height,count:n,radius:Math.max(...pts.map(p=>Math.hypot(...p)))*S,W,H,shape}
 }
 // The same oriented icosahedron is used by both geodesic and truncated shells.
 // Build the surface in 3D first; every printed polygon is then unfolded isometrically.
@@ -274,7 +354,7 @@ function shellFlat(space,i,a,b){
 }
 // A panel is a tree of rigid faces. Each pair is [already unfolded parent, child].
 // These cuts avoid completing the fan of hinges around any one vertex, so there
-// is enough room between separated edges for a tapered glue tab.
+// is enough room between separated edges for tapered tabs.
 function shellPanels(truncated,n,trees){
  const solids=shell3D(truncated),layout=trees.map(([angle,...pairs])=>{
    const first=pairs[0][0],root=solids[first],len=Math.hypot(...vec(root[1],root[0],-1));
@@ -439,7 +519,7 @@ function arrangePanels(pieces){
  }
 }
 // Four panels with eight faces each. Parts 1–2 and 3–4 each form an open bowl.
-// Hinges are disjoint at 3D vertices, keeping glue tabs out of acute slits.
+// Hinges are disjoint at 3D vertices, keeping tabs out of acute slits.
 function soccerVariant(n,pattern){
  const trees=pattern===1?[
   [72,[0,18],[0,2],[18,19],[2,24],[19,25],[24,6],[6,27]],

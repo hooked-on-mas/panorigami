@@ -1,51 +1,43 @@
 # 360° Photo Papercraft Panorigami
 
-Turn a 360° photo into a paper globe that fits in your hand. Print it, cut it out and glue it together.
+I made this so that 360° photos can be displayed at home. You choose a photo, print the template, cut it out and fold it into a solid.
 
-**Open it here: https://hooked-on-mas.github.io/panorigami/**
+**https://hooked-on-mas.github.io/panorigami/**
 
-![A printed sheet with a landscape on it, next to the finished paper globe](og.jpg)
+360°写真を部屋に飾れるように、ペーパークラフトの型紙にするページを作りました。日本語で使えます。
 
-## How to use it
+![The A4 template for the 26-face shape and a drawing of the folded model](og.jpg)
 
-1. **Photo:** choose a 360° photo, or try the built-in sample.
-2. **Shape:** pick a shape, a paper size and a finished size.
-3. **Print:** save the PDF and print it at 100% (actual size), best on thick paper of 160–200 g/m². The scale on the sheet should measure 50 mm, or 2 inches in the US.
-4. **Build:** cut along the solid lines, fold along the dashed lines and glue the matching numbers.
+The picture is drawn by the page from its own sample. It is not a photo of a real model.
 
-The photo must be a JPEG, PNG or WebP file exactly twice as wide as it is tall, which is how most 360° cameras export it.
+The sample is a drawing too, in the style of cut paper, and shows a real place: Arakurayama Sengen Park in Fujiyoshida, Japan, with the shrine Arakura Fuji Sengen below it, in April. It is seen from a point in the air above the long stairs. Mount Fuji and the gate are in front, the five-storied pagoda is behind. The outline of Mount Fuji and the course of the stairs follow the map. The slopes, the trees and the houses are drawn freely, and the big cherry tree in front is an addition. Mount Fuji is drawn 2.2 times as high as it looks from there, and pagoda, gate and shrine are larger than in reality too. A program drew all of it, sheet by sheet, without any photo.
 
-## What it can do
+There are solids with 6, 12, 20, 26, 32 and 80 faces, and strips to glue onto a ball of 4 to 10 cm. On one sheet of A4 the solids come out 5 to 7 cm tall. The 12-face shape on six sheets is 19 cm.
 
-- **Shapes:** solids with 6, 12, 20, 26, 32 or 80 faces, or strips that cover a ball 40 to 102 mm (1.6 to 4 in) across.
-- **Paper:** the list shows what people in your country mostly use, such as A4 in Japan or Letter and 4 × 6 inches in the US. "Other sizes" holds the rest, 19 in all, from 3.5 × 5 in to 11 × 17 in.
-- **Size at a glance:** a 4 cm eraser and an 8 cm mug with their heights written on them stand next to the model from the choice of the shape on (1.5 and 3 inches in the US). Lengths can be shown in centimeters or inches. Scroll or pinch to zoom in and out, and drag the room around the model to look at it from the side or from above.
-- **Cut placement:** mark a face or anything else you want to keep whole, and the page turns the photo to keep cuts away from it where possible.
-- **Photo editing:** adjust colors, straighten the horizon, and blur, pixelate or cover parts of the photo.
-- **Color test:** print six versions on one sheet and pick the one that looks best on your paper.
-- **Assembly help:** an assembly guide, an animation of the globe folding up, and an optional cardboard core.
-- **Languages:** 16, including Arabic with a right-to-left layout.
+If a cut would go through somebody's face, draw a box around it and the page turns the photo to move the cuts away. That does not always work out, so it tells you how many are left. You can also change the colors, print six versions on one sheet to compare them, and blur or cover parts of the photo.
+
+## What you need
+
+- A 360° photo as JPEG, PNG or WebP, twice as wide as it is tall. Ordinary photos do not work.
+- A printer set to 100% (actual size). Each sheet has a line of 50 mm, or 2 inches, to check with a ruler.
+- Scissors, and a toothpick for the last edge. Only the ball needs glue.
+
+## Not tested yet
+
+- The solids are held by tabs that hook into each other. How long each tab has to be is calculated, and no model has been built from paper with them so far. If they slip, please open an issue with the shape and the paper size.
+- Safari, Firefox and real phones. So far it has only run in Chrome on a computer.
+- The wording in the 14 languages besides Japanese and English. No native speaker has read it.
 
 ## Privacy
 
-Your photo is processed in your browser and is never uploaded. The published page counts visits with Google Analytics, which uses cookies and sends information such as the page viewed, the device and the time spent to Google. Your photo and its file name are not part of that; “See what was sent” in the first step shows the main items of what was. Visits from Europe and from French territories elsewhere are not counted: if the browser's time zone is one of theirs or hidden, the page loads nothing from Google and sets no cookies. There are no ads, and a copy you run yourself does not count anything. The country for paper sizes is guessed inside your browser, from the time zone or, if that is hidden, from the browser's language. The page does not send it anywhere. If you pick a language, a unit or one of the other paper sizes, that choice is saved in your browser.
+Your photo is processed in your browser and is not uploaded.
 
-The site is hosted on GitHub Pages, and GitHub may log visitors' IP addresses.
+The published page counts visits with Google Analytics. It sets cookies and sends Google the page, the site you came from, your device, browser, screen size and language, and the time spent. Google works out a rough location from the IP address. "See what was sent" in the first step shows it. If your time zone is in Europe or a French territory, or is hidden, nothing is loaded from Google. A copy you run yourself counts nothing.
 
-## Run it locally
+Your language, unit and a paper size from the longer list are remembered in your browser. The site is on GitHub Pages, and GitHub may log IP addresses.
 
-There is nothing to install or build. The page uses JavaScript modules, so open it through a local web server rather than as a file. For example, with Python:
+## Run it yourself
 
-```
-python -m http.server 8000
-```
+There is nothing to build. Start a web server in the folder, for example `python -m http.server 8000`, and open http://localhost:8000/.
 
-Then open http://localhost:8000/.
-
-## Credits
-
-The world map shown while you choose a language is made with [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain.
-
-## License
-
-[MIT](LICENSE)
+The map in the language menu is made with [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain. The positions in the sample come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL) and the heights of the mountains from NASA's SRTM. The code is under the [MIT license](LICENSE).

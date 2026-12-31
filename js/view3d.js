@@ -52,23 +52,23 @@ export function projectPaper(c,yaw,pitch,sample,res,target=app.net,fine=false){
    g.save();path(g,corners);g.clip();
    g.save();g.transform(scale*dot(X,f.u),scale*dot(Y,f.u),scale*dot(X,f.v),scale*dot(Y,f.v),x,y);
    g.drawImage(f.tex,f.x0,f.y0,f.w,f.h);g.restore();
-   g.fillStyle='rgba(16,27,38,'+clamp(.16-.19*light,0,.35)+')';g.fillRect(0,0,W,W);g.restore();
+   g.fillStyle='rgba(16,27,38,'+clamp(.24-.34*light,0,.46)+')';g.fillRect(0,0,W,W);g.restore();
  }
  drawEdges(g,W,yaw,pitch,target)
 }
-// Stroke each visible physical edge once. A hinge stays on one piece of
-// paper, so the shading change is enough to distinguish it from a join.
+// Stroke each physical edge between two visible faces once. A join shows the white of the cut paper. A hinge stays on
+// one piece, so the shading change is enough to distinguish it.
 export function drawEdges(g,W,yaw,pitch,target){
  const {A,X,Y}=axes(yaw,pitch),scale=W*.474/target.radius,pt=p=>[W/2+dot(p,X)*scale,W/2+dot(p,Y)*scale];
  for(const cut of [false,true]){
   g.beginPath();
   for(const item of cut?target.seams:target.joined){
    const edge=cut?item[0]:item,mate=cut?item[1].face:item.mate;
-   if(dot(edge.face.normal,A)<.0001&&dot(mate.normal,A)<.0001)continue;
+   if(dot(edge.face.normal,A)<.0001||dot(mate.normal,A)<.0001)continue;
    g.moveTo(...pt(edge.a));g.lineTo(...pt(edge.b))
   }
-  g.strokeStyle=cut?'rgba(25,40,54,.49)':'rgba(35,46,50,.14)';
-  g.lineWidth=W/(cut?655:920);g.stroke()
+  g.strokeStyle=cut?'rgba(255,253,246,.6)':'rgba(35,46,50,.12)';
+  g.lineWidth=W/(cut?640:920);g.stroke()
  }
 }
 // Orthographic cutaway of the same two cross sections as the reinforcement PDF.
@@ -103,7 +103,7 @@ export function seeCore(c,yaw,pitch){
  g.restore()
 }
 // Seam numbers on the finished solid. They match the numbers on the sheets, so
-// the picture shows where each glue tab ends up. `region` is the current step.
+// the picture shows where each tab ends up. `region` is the current step.
 // Small enough that the numbers of one face stay apart when the sheet lies flat. `print` is for paper.
 const numberSize=(edge,W,print)=>print?clamp(edge*.21,W*.0165,W*.027):Math.min(clamp(edge*.145,W*.0105,W*.02),edge*.19);
 export function drawSeamNumbers(c,yaw,pitch,region,print=false){
@@ -127,8 +127,8 @@ export function drawSeamNumbers(c,yaw,pitch,region,print=false){
  }
  g.restore()
 }
-// The same while the model opens. Each yellow seam comes apart into the green edge with the glue tab and
-// the red edge that goes over it, as on the assembly sheets. `patches` are the posed faces in canvas
+// The same while the model opens. Each yellow seam comes apart into the green edges with a tab and
+// the red ones without, as on the assembly sheets. `patches` are the posed faces in canvas
 // pixels and `ids` says which of them each pixel shows, so nothing is drawn on a part that is covered.
 const seamSides=new WeakMap();
 export function drawSplitNumbers(c,net,patches,ids,scale,[k,tint],region){

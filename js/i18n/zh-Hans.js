@@ -1,14 +1,14 @@
 export default {
  'film.skip':'跳过',
 title:'360°照片纸模型',
-description:'用360°照片制作手掌大小的立体纸模型。打印、剪下、粘好就完成了。',
+description:'用360°照片制作手掌大小的立体纸模型。打印、剪下，不用胶水就能组装。',
 lead:'把360°照片变成手掌大小的立体纸模型。',
-'flow.photo':'360°照片','flow.print':'打印并剪下','flow.build':'粘贴完成',
+'flow.photo':'360°照片','flow.print':'打印并剪下','flow.build':'不用胶水组装',
 steps:'步骤',views:'视图',reset:'重置',close:'关闭',undo:'撤销',redo:'重做',cancel:'取消',apply:'确定',delete:'删除',move:'移动',
 paper:'纸张',size:'高度',diameter:'球的直径',ball:'贴在球上',cut:'剪',fold:'向后折',
-'ball.shop':'常见的球尺寸','ball.need':'请另外准备这个直径的球（如泡沫球）。有些球比标注的略小，请先量一下直径。',faces:'{n}面体',time:'约{n}分钟',sheets:'{n} 张',
+'ball.shop':'常见的球尺寸','ball.need':'请另外准备这个直径的球（如泡沫球）。有些球比标注的略小，请先量一下直径。',faces:'{n}面体',sheets:'{n} 张',
 'step.photo':'照片','step.shape':'形状','step.print':'打印','step.build':'组装',
-'shape.legend':'形状和大致组装时间',
+'shape.legend':'形状和大小','shape.noRoom':'纸张太小',
 
 'photo.front':'正面',
 'photo.drop':'松开即可打开',
@@ -22,12 +22,12 @@ paper:'纸张',size:'高度',diameter:'球的直径',ball:'贴在球上',cut:'�
 'sent.direct':'直接打开','sent.city':'大约到城市一级','did.page_view':'打开页面','did.click':'点击链接','did.user_engagement':'浏览时长',
 'kept.photo':'所选照片','kept.sheet':'做好的展开图','kept.name':'照片文件名','kept.address':'住址','kept.gps':'精确位置（GPS）','kept.person':'姓名、电子邮箱',
 'sent.amount':'发送量','sent.note':'位置由 Google 根据网络连接的 IP 地址推测。Google 表示，IP 地址在使用后即被丢弃。Cookie 编号用来统计是否为同一访客再次访问，无法得知姓名。此外还会发送访问次数和在页面上停留的时间。',
-'photo.private':'照片只在{device}上处理，不会上传。',
+'photo.private':'照片只在{device}上处理，*不会上传*。',
 'device.computer':'这台电脑','device.phone':'这部手机','device.tablet':'这台平板电脑',
-'photo.small':'图片较小，打印出来会显得粗糙。如有原图，请改用原图。',
+'photo.small':'图片较小，打印出来会不够清晰。如有原图，请改用原图。',
 'photo.loading':'正在打开照片',
 
-'paper.plain':'常用尺寸','paper.photo':'照片尺寸','paper.others':'其他尺寸','paper.legal':'Legal','paper.tabloid':'Tabloid','unit.in':'{n} 英寸','unit.cm':'{n} cm','paper.choose':'按国家选择','region.most':'大多数国家','paper.letter':'Letter','paper.thick':'建议用厚一点的纸（{weight}）。普通打印纸容易压扁。','paper.weight':'160–200克','paper.post':'日本明信片','print.borderless':'无边距打印','print.off':'关闭','print.flipChrome':'','paper.sq':'方形',
+'paper.plain':'常用尺寸','paper.photo':'照片尺寸','paper.others':'其他尺寸','paper.legal':'Legal','paper.tabloid':'Tabloid','unit.in':'{n} 英寸','unit.cm':'{n} cm','paper.choose':'按国家选择','region.most':'大多数国家','paper.letter':'Letter','paper.thick':'建议用厚一点的纸（{weight}）。用普通打印纸做的容易被压扁。','paper.weight':'160–200克','paper.post':'日本明信片','print.borderless':'无边距打印','print.off':'关闭','print.flipChrome':'','paper.sq':'方形',
 
 'next.sample':'先用示例试试','next.shape':'选择形状','next.print':'打印这个形状','next.build':'查看组装方法',
 
@@ -41,9 +41,11 @@ paper:'纸张',size:'高度',diameter:'球的直径',ball:'贴在球上',cut:'�
 'lines.back':'隐藏接缝处的白边',
 'lines.backWhy':'在背面边缘也印上颜色，缝隙里就不会露出白纸。需要双面打印。',
 
-'build.cut':'沿实线剪下','build.fold':'沿虚线向后折','build.glue':'把相同编号粘在一起，红色压在绿色上面',
+'build.slit':'只沿实线剪开每个插片的根部','build.insert':'把编号相同的两个插片从剪口处互相扣住，再一起收到里面','sheet.insert':'把编号相同的插片互相扣住','close.name':'最后把插片插进去合上','close.1':'把当作盖子那一侧的插片向内折','close.2':'像点心盒的盖子那样，把插片从缝里插进去，最后一个编号的边先留出约 {gap} 的缝','close.3':'用牙签把两个插片剪开的一端分别推到对方插片的后面，再按下合上','close.note':'如果扣不住，只插进去也能合上，但一拉就会开。',
+
+'build.cut':'沿实线剪下','build.fold':'沿虚线向后折',
 'build.equator':'在球的正中间画一圈线，把红色标记对齐这条线','build.gores':'一条一条贴，边缘对齐','build.stand':'把绿色纸条粘成圈，当作底座',
-'build.order':'粘贴顺序','build.keyPDF':'保存组装图PDF',
+'build.order':'组装顺序','build.keyPDF':'保存组装图PDF',
 
 'view.solid':'立体','view.sheet':'展开图','view.key':'组装图','view.core':'内芯','view.drag':'立体图，可拖动或用方向键旋转',
 'view.unfold':'展开','view.pause':'暂停','view.front':'回到正面','view.inside':'查看内芯',
@@ -51,7 +53,7 @@ paper:'纸张',size:'高度',diameter:'球的直径',ball:'贴在球上',cut:'�
 'page.prev':'上一页','page.next':'下一页',
 'zoom.in':'放大','zoom.out':'缩小','zoom.fit':'显示全部','zoom.box':'放大选框',
 
-'edit.canvas':'照片','edit.original':'原图','edit.compare':'与原图对比','edit.tone':'颜色','edit.mask':'模糊・马赛克','edit.proof':'试印','edit.save':'保存编辑后的照片',
+'edit.canvas':'照片','edit.original':'原图','edit.compare':'与原图对比','edit.tone':'颜色','edit.mask':'模糊／马赛克','edit.proof':'试印','edit.save':'保存编辑后的照片',
 'tone.auto':'自动','tone.natural':'自然','tone.vivid':'鲜艳','tone.sunset':'夕阳','tone.mono':'黑白',
 'tone.light':'亮度','tone.contrast':'对比度','tone.shadows':'阴影','tone.highlights':'高光','tone.saturation':'饱和度','tone.warmth':'色温','tone.sharpness':'锐度',
 
@@ -64,7 +66,7 @@ paper:'纸张',size:'高度',diameter:'球的直径',ball:'贴在球上',cut:'�
 'proof.step':'差别','proof.small':'小','proof.medium':'中','proof.large':'大',
 'proof.head':'印在纸上选颜色','proof.print':'6种调色效果会印在同一张纸上。在纸上对比，然后选出最满意的编号。','proof.more':'更换要比较的颜色',
 'proof.recall':'输入试印纸上的代码',
-'proof.recallWhy':'试印纸右上角有12个字符的代码。即使关闭过页面，输入代码后也会重新显示同样的6种效果，可以选择编号。','proof.code':'设置代码','proof.load':'读取','proof.apply':'使用 {n} 号效果',
+'proof.recallWhy':'试印纸右上角有12个字符的代码。即使关闭过页面，输入代码后也会重新显示同样的6种效果，可以选择编号。','proof.code':'代码','proof.load':'读取','proof.apply':'使用 {n} 号效果',
 'proof.badCode':'代码不对。请输入试印纸右上角的12个字符。',
 'proof.hint':'框内的部分会被打印。拖动可更改位置。',
 'proof.title':'颜色试印','proof.note':'请用与正式打印相同的纸张和设置进行比较。',
@@ -76,23 +78,22 @@ paper:'纸张',size:'高度',diameter:'球的直径',ball:'贴在球上',cut:'�
 'seams.turn':'转动照片，避开裁剪线','seams.left':'有 {n} 条裁剪线穿过选框。','seams.clear':'没有裁剪线穿过选框。',
 'seams.more':'仍有裁剪线穿过选框。请缩小选框，或调整正面位置和倾斜角度。',
 
-'ask.title':'要使用这些更改吗？','ask.save':'确定并关闭','ask.discard':'放弃更改并关闭','ask.stay':'继续编辑',
+'ask.title':'要应用这些更改吗？','ask.save':'确定并关闭','ask.discard':'放弃更改并关闭','ask.stay':'继续编辑',
 'ask.replace':'更换照片后，现在的编辑会丢失。','ask.change':'更换照片',
 
 'core.up':'上','core.front':'前','core.bottom':'下','core.cross':'硬纸板内芯','core.ring':'底座内衬',
-'core.ringNote':'描到硬纸板上剪下，贴在底座内侧。',
+'core.ringNote':'贴到或描到硬纸板上剪下，贴在底座内侧。',
 'core.splitNote':'把上下两半对齐描到硬纸板上，剪下外轮廓和红色槽口。',
-'core.crossNote':'描到硬纸板上剪下。红色槽口要剪得和纸板厚度一样宽，再把B垂直插入A。',
+'core.crossNote':'贴到或描到硬纸板上剪下。红色槽口要剪得和纸板厚度一样宽，再把B垂直插入A。',
 'core.ringUse':'让底座更结实','core.crossUse':'加内芯，防止压扁',
-'core.crossWhy':'把硬纸板交叉放在里面。可以另存内芯图纸。','core.ringWhy':'在底座内侧贴一层硬纸板。可以另存它的图纸。','core.pdf':'保存内芯图纸PDF',
+'core.crossWhy':'把硬纸板交叉放在里面。也可以保存内芯图纸。','core.ringWhy':'在底座内侧贴一层硬纸板。也可以保存它的图纸。','core.pdf':'保存内芯图纸PDF',
 
 'sheet.glueTab':'粘贴边','sheet.stand':'底座','sheet.band':'绿色纸条是底座','sheet.bandSplit':'两条绿色纸条接起来做底座','sheet.back':'背面','sheet.key':'组装图',
 'sheet.backNote':'这是背面的颜色。裁剪时请以正面的线为准。',
 'sheet.skyTop':'上方是天空','sheet.skyRight':'右侧是天空','sheet.front':'{n} 号朝正面','sheet.equator':'红色标记是赤道',
-'sheet.glue':'相同数字粘在一起','sheet.order':'粘贴顺序',
 
 'error.type':'无法打开这种格式。请选择JPEG、PNG或WebP照片。',
-'error.ratio':'这张照片是 {w} × {h}。请选择宽度正好是高度两倍的360°照片。',
+'error.ratio':'这张照片是 {w} × {h}，好像不是360°照片。请选择宽度正好是高度两倍的照片。',
 'error.read':'无法打开这张照片。请换一张。',
 'error.save':'无法保存。请关闭其他标签页后再试一次。',
 'error.photo':'无法应用调整。请关闭其他标签页后再试一次。'

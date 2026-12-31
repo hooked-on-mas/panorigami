@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: blob: https://www.googletagmanager.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; base-uri 'none'; form-action 'none'">
 <title>360°写真ペーパークラフト Panorigami</title>
-<meta name="description" content="360°写真から、手のひらにのるペーパークラフトの型紙を作ります。印刷して、切って貼ると完成します。">
+<meta name="description" content="360°写真から、ペーパークラフトの型紙を作るページです。A4用紙1枚から、高さ5〜7cmほどの多面体を、のりを使わずに組み立てられます。">
 <link rel="alternate" hreflang="en" href="https://hooked-on-mas.github.io/panorigami/?lang=en">
 <link rel="alternate" hreflang="ja" href="https://hooked-on-mas.github.io/panorigami/?lang=ja">
 <link rel="alternate" hreflang="zh-Hans" href="https://hooked-on-mas.github.io/panorigami/?lang=zh-Hans">
@@ -26,11 +26,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Panorigami">
 <meta property="og:title" content="360°写真ペーパークラフト Panorigami / 360° Photo Papercraft">
-<meta property="og:description" content="360°写真から、手のひらにのるペーパークラフトの型紙を作ります。印刷して、切って貼ると完成します。 Turn a 360° photo into a paper globe.">
+<meta property="og:description" content="360°写真から、ペーパークラフトの型紙を作るページです。A4用紙1枚から、高さ5〜7cmほどの多面体を、のりを使わずに組み立てられます。 / Makes a papercraft template from a 360° photo.">
 <meta property="og:url" content="https://hooked-on-mas.github.io/panorigami/">
 <meta property="og:image" content="https://hooked-on-mas.github.io/panorigami/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="26面体の型紙と、組み立てた形の絵">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -40,11 +41,13 @@
 <link rel="modulepreload" href="js/assembly.js">
 <link rel="modulepreload" href="js/ball.js">
 <link rel="modulepreload" href="js/brace.js">
+<link rel="modulepreload" href="js/closing.js">
 <link rel="modulepreload" href="js/draw.js">
 <link rel="modulepreload" href="js/earth.js">
 <link rel="modulepreload" href="js/editor.js">
 <link rel="modulepreload" href="js/export.js">
 <link rel="modulepreload" href="js/focus.js">
+<link rel="modulepreload" href="js/hooks.js">
 <link rel="modulepreload" href="js/i18n/en.js">
 <link rel="modulepreload" href="js/landing.js">
 <link rel="modulepreload" href="js/language-picker.js">
@@ -57,6 +60,7 @@
 <link rel="modulepreload" href="js/region.js">
 <link rel="modulepreload" href="js/route.js">
 <link rel="modulepreload" href="js/sample.js">
+<link rel="preload" as="image" type="image/webp" href="img/sample.webp">
 <link rel="modulepreload" href="js/scene.js">
 <link rel="modulepreload" href="js/seam-picker.js">
 <link rel="modulepreload" href="js/seams.js">
@@ -92,7 +96,7 @@
 
 <main class="panel" id="panel">
  <section data-panel="photo">
-  <p id="lead" data-t="lead">360°写真が、手のひらにのるペーパークラフトになります。</p>
+  <p id="lead" data-t="lead">360°写真が、手のひらにのる紙の立体になります。</p>
   <ol class="flow" id="flow">
    <li><canvas id="flow0" width="240" height="120" aria-hidden="true"></canvas><span data-t="flow.photo"></span></li>
    <li><canvas id="flow1" width="240" height="170" aria-hidden="true"></canvas><span data-t="flow.print"></span></li>
@@ -132,19 +136,18 @@
    <div class="tabs" id="ballSizes" role="group" aria-labelledby="ballShop"></div>
    <div class="slider"><label for="diameter" data-t="diameter"></label><input type="range" id="diameter" min="40" max="102" step="1" value="75"><output id="dText" for="diameter"></output></div>
    <p data-t="ball.need"></p>
-   <p id="ballSheets"></p>
   </div>
  </section>
 
  <section data-panel="print" hidden>
-  <div class="line-row" id="foldRow"><span id="foldName" data-t="lines.fold"></span><div class="tabs" id="fold" role="group" aria-labelledby="foldName"><button data-value="normal" data-t="lines.normal"></button><button data-value="faint" data-t="lines.faint"></button><button data-value="none" data-t="lines.none"></button></div></div>
-  <div class="line-row"><span id="cutName" data-t="lines.cut"></span><div class="tabs" id="cutLine" role="group" aria-labelledby="cutName"><button data-value="normal" data-t="lines.normal"></button><button data-value="none" data-t="lines.none"></button></div></div>
-  <div class="slider" id="tabRow"><label for="tab" data-t="lines.tab"></label><input type="range" id="tab" min="1" max="8" value="5" step="0.5"><output id="tabValue" for="tab"></output></div>
   <div class="options">
    <label class="option"><input type="checkbox" id="backInk"><b data-t="lines.back"></b><span class="pics"><canvas id="seam0" width="248" height="184" aria-hidden="true"></canvas><canvas id="seam1" width="248" height="184" aria-hidden="true"></canvas></span><small data-t="lines.backWhy"></small></label>
    <label class="option"><input type="checkbox" id="core"><b id="coreLabel"></b><span class="pics"><canvas id="core0" width="248" height="184" aria-hidden="true"></canvas><canvas id="core1" width="248" height="184" aria-hidden="true"></canvas></span><small id="coreWhy"></small></label>
    <label class="option"><input type="checkbox" id="withGuide"><b id="guideLabel"></b></label>
   </div>
+  <div class="line-row" id="foldRow"><span id="foldName" data-t="lines.fold"></span><div class="tabs" id="fold" role="group" aria-labelledby="foldName"><button data-value="normal" data-t="lines.normal"></button><button data-value="faint" data-t="lines.faint"></button><button data-value="none" data-t="lines.none"></button></div></div>
+  <div class="line-row"><span id="cutName" data-t="lines.cut"></span><div class="tabs" id="cutLine" role="group" aria-labelledby="cutName"><button data-value="normal" data-t="lines.normal"></button><button data-value="none" data-t="lines.none"></button></div></div>
+  <div class="slider" id="tabRow"><label for="tab" data-t="lines.tab"></label><input type="range" id="tab" min="1" max="8" value="5" step="0.5"><output id="tabValue" for="tab"></output></div>
   <button id="jpeg"></button>
   <button id="bracePDF" hidden></button>
   <h2 id="howToPrint" data-t="print.dialog"></h2>
@@ -163,8 +166,9 @@
  <section data-panel="build" hidden>
   <ul class="how" id="howPaper">
    <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="cutline" d="M6 32H58"/><path d="M20 22 38 8M22 9 36 23"/><circle cx="17" cy="24.5" r="4"/><circle cx="18" cy="6.5" r="4"/></svg><span data-t="build.cut"></span></li>
+   <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="sheet" d="M3 3H19V41H3Z"/><path class="green" d="M19 25V5L30 12V25L22 36Z"/><path class="slitline" d="M19 41V25"/><path d="M22 28 47 16M22 32 45 38"/><circle cx="51" cy="14.5" r="4"/><circle cx="49" cy="39" r="4"/></svg><span data-t="build.slit"></span></li>
    <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="sheet" d="M6 34 32 12 58 34"/><path class="foldline" d="M32 12V40"/></svg><span data-t="build.fold"></span></li>
-   <li><svg viewBox="0 0 64 44" aria-hidden="true"><circle class="green" cx="13" cy="22" r="10"/><path d="M27 22H37M34 18l4 4-4 4"/><rect class="red" x="42" y="13" width="18" height="18" rx="2.5"/><text x="13" y="26.5">5</text><text x="51" y="26.5">5</text></svg><span data-t="build.glue"></span></li>
+   <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="sheet" d="M10 2H31V25H10Z"/><path class="green" d="M33 7 41 14V20L33 25V14H31V7Z"/><path class="sheet" d="M33 19H54V42H33Z"/><path class="green" d="M31 37 23 30V24L31 19V30H33V37Z"/><path d="M4 5V20M1 17 4 20 7 17M60 39V24M57 27 60 24 63 27"/></svg><span data-t="build.insert"></span></li>
   </ul>
   <ul class="how" id="howBall" hidden>
    <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="sheet" d="M32 3C42 14 42 30 32 41 22 30 22 14 32 3Z"/><path class="redline" d="M12 22H24M40 22H52"/></svg><span data-t="build.equator"></span></li>
@@ -172,6 +176,11 @@
    <li><svg viewBox="0 0 64 44" aria-hidden="true"><path class="green" d="M10 22a22 7 0 0 0 44 0v12a22 7 0 0 1-44 0Z"/><ellipse cx="32" cy="22" rx="22" ry="7"/></svg><span data-t="build.stand"></span></li>
   </ul>
   <div id="orderBox"><h2 data-t="build.order"></h2><div class="order" id="order"></div></div>
+  <div id="closeBox"><h2><span data-t="close.name"></span> <span class="range" id="closeRange"></span></h2>
+   <button id="closing" data-label="close.name"><canvas id="closeFilm" width="756" height="756" aria-hidden="true"></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><path id="closeIcon"/></svg></button>
+   <ol id="closeSteps"><li data-t="close.1"></li><li id="closeAjar"></li><li data-t="close.3"></li></ol>
+   <p data-t="close.note"></p>
+  </div>
   <button id="keyPDF" data-t="build.keyPDF"></button>
   <p id="keyStatus" class="alert" role="status"></p>
  </section>
@@ -342,7 +351,7 @@
    <div id="keptPictures"><figure><canvas id="keptPhoto"></canvas><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M11 11 53 53M53 11 11 53"/><path d="M11 11 53 53M53 11 11 53"/></svg><figcaption data-t="kept.photo"></figcaption></figure><figure><canvas id="keptSheet"></canvas><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M11 11 53 53M53 11 11 53"/><path d="M11 11 53 53M53 11 11 53"/></svg><figcaption data-t="kept.sheet"></figcaption></figure></div>
    <ul><li class="unseen" data-t="kept.photo"></li><li class="unseen" data-t="kept.sheet"></li><li data-t="kept.name"></li><li data-t="kept.address"></li><li data-t="kept.gps"></li><li data-t="kept.person"></li></ul></section>
   <div id="sentSizes"><p id="sentAmount"><span data-t="sent.amount"></span><i></i><b></b></p><p id="photoAmount"><span data-t="kept.photo"></span><i></i><b></b></p></div>
-  <p class="how"><span data-t="sent.note"></span> <a id="googleUse" data-t="count.google" target="_blank" rel="noopener"></a></p>
+  <p class="counted"><span data-t="sent.note"></span> <a id="googleUse" data-t="count.google" target="_blank" rel="noopener"></a></p>
  </div>
 </dialog>
 <dialog id="ask" aria-labelledby="askTitle"><h2 id="askTitle"></h2></dialog>

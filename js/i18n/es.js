@@ -1,33 +1,33 @@
 export default {
  'film.skip':'Omitir',
 title:'Papercraft de fotos 360°',
-description:'Convierte una foto de 360° en una pequeña esfera de papel. Imprímela, recórtala y pégala.',
+description:'Convierte una foto de 360° en una pequeña esfera de papel. Imprímela, recórtala y ármala sin pegamento.',
 lead:'Convierte una foto de 360° en una esfera de papel que cabe en la mano.',
-'flow.photo':'Foto 360°','flow.print':'Imprime y corta','flow.build':'Pega y listo',
+'flow.photo':'Foto 360°','flow.print':'Imprime y corta','flow.build':'Arma sin pegamento',
 steps:'Pasos',views:'Vista',reset:'Restablecer',close:'Cerrar',undo:'Deshacer',redo:'Rehacer',cancel:'Cancelar',apply:'Aplicar',delete:'Eliminar',move:'Mover',
 paper:'Papel',size:'Altura',diameter:'Diámetro',ball:'Forrar una bola',cut:'Cortar',fold:'Doblar hacia atrás',
-'ball.shop':'Tamaños habituales en tiendas','ball.need':'Necesitas una bola de este tamaño, por ejemplo de poliestireno (porexpán, unicel, icopor, telgopor, plumavit…). Mídela antes: algunas son un poco más pequeñas de lo que indica la etiqueta.',faces:'{n} caras',time:'Unos {n} min',sheets:'Hojas: {n}',
+'ball.shop':'Tamaños habituales en tiendas','ball.need':'Necesitas una bola de este tamaño, por ejemplo de poliestireno (unicel, icopor, porexpán…). Mídela antes: algunas son un poco más pequeñas de lo que indica la etiqueta.',faces:'{n} caras',sheets:'{n} hoja|{n} hojas',
 'step.photo':'Foto','step.shape':'Forma','step.print':'Imprimir','step.build':'Armar',
-'shape.legend':'Forma y tiempo aproximado de armado',
+'shape.legend':'Forma y tamaño','shape.noRoom':'Papel demasiado pequeño',
 
 'photo.front':'Frente',
 'photo.drop':'Suelta para abrir',
 'photo.hint':'Usa una foto de 360° (jpg, png, webp) tomada con una cámara 360°.',
 'photo.choose':'Elegir una foto','photo.change':'Elegir otra foto',
 'photo.edit':'Editar la foto','photo.seams':'Elegir por dónde se corta',
-'photo.level':'Enderezar','photo.pitch':'Inclinación','photo.roll':'Ladeo',
+'photo.level':'Enderezar','photo.pitch':'Inclinación frontal','photo.roll':'Inclinación lateral',
 'count':'Esta página cuenta las visitas con Google Analytics y cookies.','count.google':'Cómo usa Google esta información',
 'sent.open':'Ver qué se ha enviado','sent.title':'Qué se ha enviado a Google','sent.yes':'Enviado','sent.no':'No enviado','sent.none':'Todavía no se ha enviado ningún registro.',
-'sent.page':'Página vista','sent.did':'Acciones','sent.from':'Procedencia','sent.device':'Dispositivo','sent.screen':'Pantalla e idioma','sent.place':'Ubicación aproximada','sent.cookie':'Número de la cookie',
+'sent.page':'Página vista','sent.did':'Acciones','sent.from':'Procedencia','sent.device':'Dispositivo','sent.screen':'Pantalla e idioma','sent.place':'Ubicación aproximada','sent.cookie':'Identificador de la cookie',
 'sent.direct':'Apertura directa','sent.city':'Más o menos la ciudad','did.page_view':'Página abierta','did.click':'Clic en un enlace','did.user_engagement':'Tiempo en la página',
 'kept.photo':'La foto elegida','kept.sheet':'La plantilla creada','kept.name':'Nombre del archivo de la foto','kept.address':'Domicilio','kept.gps':'Ubicación exacta (GPS)','kept.person':'Nombre, correo electrónico',
-'sent.amount':'Cantidad enviada','sent.note':'Google calcula la ubicación a partir de la dirección IP de la conexión y afirma que después la descarta. El número de la cookie indica si vuelve la misma persona. No revela su nombre. También se envían el número de visitas y el tiempo en la página.',
-'photo.private':'La foto no sale de {device} ni se sube a internet.',
+'sent.amount':'Cantidad enviada','sent.note':'Google calcula la ubicación a partir de la dirección IP de la conexión y afirma que después la descarta. El identificador de la cookie indica si vuelve la misma persona. No revela su nombre. También se envían el número de visitas y el tiempo en la página.',
+'photo.private':'La foto no sale de {device} *ni se sube a internet*.',
 'device.computer':'este equipo','device.phone':'este teléfono','device.tablet':'esta tableta',
 'photo.small':'La imagen es pequeña y se verá pixelada al imprimirla. Usa el original si lo tienes.',
 'photo.loading':'Abriendo la foto',
 
-'paper.plain':'Tamaños estándar','paper.photo':'Tamaños de foto','paper.others':'Otros tamaños','paper.legal':'Legal','paper.tabloid':'Doble carta','unit.in':'{n} pulg.','unit.cm':'{n} cm','paper.choose':'Elige por país','region.most':'La mayoría de los países','paper.letter':'Carta','paper.thick':'Mejor en papel grueso o cartulina ({weight}). El papel de copia se abolla con facilidad.','paper.weight':'160–200 g/m²','paper.post':'Postal (Hagaki)','print.borderless':'Sin bordes','print.off':'Desactivado','print.flipChrome':'En Chrome: «Cambiar a borde corto» u «Orientación vertical»','paper.sq':'Cuadrado',
+'paper.plain':'Tamaños estándar','paper.photo':'Tamaños de foto','paper.others':'Otros tamaños','paper.legal':'Legal','paper.tabloid':'Doble carta','unit.in':'{n} pulg.','unit.cm':'{n} cm','paper.choose':'Elige por país','region.most':'La mayoría de los países','paper.letter':'Carta','paper.thick':'Mejor en papel grueso o cartulina ({weight}). El papel normal de impresora se abolla con facilidad.','paper.weight':'160–200 g/m²','paper.post':'Postal (Hagaki)','print.borderless':'Sin bordes','print.off':'Desactivado','print.flipChrome':'En Chrome: «Cambiar a borde corto» u «Orientación vertical»','paper.sq':'Cuadrado',
 
 'next.sample':'Probar con un ejemplo','next.shape':'Elegir la forma','next.print':'Imprimir esta forma','next.build':'Ver cómo se arma',
 
@@ -41,9 +41,11 @@ paper:'Papel',size:'Altura',diameter:'Diámetro',ball:'Forrar una bola',cut:'Cor
 'lines.back':'Disimular el blanco en las uniones',
 'lines.backWhy':'Añade color en los bordes del reverso para que no asome el papel blanco. Requiere imprimir a doble cara.',
 
-'build.cut':'Corta por las líneas continuas','build.fold':'Dobla hacia atrás por las líneas discontinuas','build.glue':'Une los números iguales: el rojo encima del verde',
+'build.slit':'Corta la base de cada pestaña, solo por la línea continua','build.insert':'Encaja entre sí los cortes de las dos pestañas con el mismo número y mete las pestañas hacia dentro','sheet.insert':'Engancha las pestañas con el mismo número','close.name':'Mete las últimas pestañas para cerrar','close.1':'Dobla hacia dentro las pestañas de la parte que hace de tapa','close.2':'Mételas por la abertura, como la tapa de una caja de galletas, y deja el borde del último número abierto unos {gap}','close.3':'Con un palillo, empuja el extremo cortado de cada pestaña detrás de la otra y luego presiona para cerrar','close.note':'Si no se enganchan, basta con meterlas. La tapa queda cerrada, pero se abre con facilidad si tiras de ella.',
+
+'build.cut':'Corta por las líneas continuas','build.fold':'Dobla hacia atrás por las líneas discontinuas',
 'build.equator':'Traza una línea alrededor del centro de la bola y alinea con ella las marcas rojas','build.gores':'Pega las tiras una a una, borde con borde','build.stand':'Forma un aro con la banda verde para la base',
-'build.order':'Orden de pegado','build.keyPDF':'Guardar la guía de armado (PDF)',
+'build.order':'Orden de armado','build.keyPDF':'Guardar la guía de armado (PDF)',
 
 'view.solid':'Modelo 3D','view.sheet':'Plantilla','view.key':'Armado','view.core':'Refuerzo','view.drag':'Modelo 3D. Arrástralo o usa las flechas para girarlo',
 'view.unfold':'Desplegar','view.pause':'Pausa','view.front':'Ver de frente','view.inside':'Ver el refuerzo',
@@ -62,7 +64,7 @@ paper:'Papel',size:'Altura',diameter:'Diámetro',ball:'Forrar una bola',cut:'Cor
 
 'proof.topic':'Comparar','proof.skin':'Piel','proof.light':'Brillo','proof.warmth':'Calidez','proof.scenery':'Paisaje',
 'proof.step':'Diferencia','proof.small':'Pequeña','proof.medium':'Media','proof.large':'Grande',
-'proof.head':'Elegir el color ya impreso','proof.print':'Se imprimen seis colores en una hoja. Compáralos en papel y elige el mejor número.','proof.more':'Cambiar los colores que se comparan',
+'proof.head':'Elegir el color sobre papel','proof.print':'Se imprimen seis colores en una hoja. Compáralos en papel y elige el número que más te guste.','proof.more':'Cambiar los colores que se comparan',
 'proof.recall':'Introducir el código de una prueba',
 'proof.recallWhy':'Cada prueba lleva un código de 12 caracteres arriba a la derecha. Aunque hayas cerrado la página, con él vuelven los mismos seis colores para elegir un número.','proof.code':'Código','proof.load':'Cargar','proof.apply':'Usar el número {n}',
 'proof.badCode':'El código no es correcto. Escribe los 12 caracteres de arriba a la derecha de la prueba.',
@@ -80,19 +82,18 @@ paper:'Papel',size:'Altura',diameter:'Diámetro',ball:'Forrar una bola',cut:'Cor
 'ask.replace':'Si cambias de foto, se perderán los cambios.','ask.change':'Cambiar la foto',
 
 'core.up':'Arriba','core.front':'Frente','core.bottom':'Abajo','core.cross':'Refuerzo de cartón','core.ring':'Refuerzo de la base',
-'core.ringNote':'Cálcalo en cartón, recórtalo y pégalo por dentro de la base.',
+'core.ringNote':'Pégalo o cálcalo en cartón, recórtalo y pégalo por dentro de la base.',
 'core.splitNote':'Junta la mitad de arriba y la de abajo sobre cartón; corta el contorno y la ranura roja.',
-'core.crossNote':'Calca las piezas en cartón y recórtalas. Corta las ranuras rojas tan anchas como el grosor del cartón y encaja B en A en ángulo recto.',
+'core.crossNote':'Pega o calca las piezas en cartón y recórtalas. Corta las ranuras rojas tan anchas como el grosor del cartón y encaja B en A en ángulo recto.',
 'core.ringUse':'Hacer la base más firme','core.crossUse':'Poner un refuerzo para que no se aplaste',
 'core.crossWhy':'Dos piezas de cartón se cruzan dentro. También puedes guardar su plantilla.','core.ringWhy':'Se pega cartón dentro de la base. También puedes guardar su plantilla.','core.pdf':'Guardar la plantilla del refuerzo (PDF)',
 
 'sheet.glueTab':'Pegar','sheet.stand':'Base','sheet.band':'Banda verde: base','sheet.bandSplit':'Bandas verdes: une las dos para la base','sheet.back':'Reverso','sheet.key':'Guía de armado',
 'sheet.backNote':'Color del reverso. Para cortar, sigue las líneas del anverso.',
 'sheet.skyTop':'Cielo arriba','sheet.skyRight':'Cielo a la derecha','sheet.front':'{n} va al frente','sheet.equator':'Marcas rojas: ecuador',
-'sheet.glue':'Une los números iguales','sheet.order':'Orden de pegado',
 
 'error.type':'No se puede abrir este tipo de archivo. Elige una foto JPEG, PNG o WebP.',
-'error.ratio':'Esta foto mide {w} × {h}. Elige una foto de 360° que sea justo el doble de ancha que de alta.',
+'error.ratio':'Esta foto mide {w} × {h} píxeles, así que no parece una foto de 360°. Elige una que sea justo el doble de ancha que de alta.',
 'error.read':'No se pudo abrir la foto. Elige otra.',
 'error.save':'No se pudo guardar. Cierra otras pestañas e inténtalo de nuevo.',
 'error.photo':'No se pudo aplicar la edición. Cierra otras pestañas e inténtalo de nuevo.'

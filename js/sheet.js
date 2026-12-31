@@ -119,11 +119,13 @@ function drawBallPage(g,sample,px,plan,leaf,reverse,key=false){
  g.restore();
  ballGuide(g,plan,leaf,reverse,flags)
 }
+// How far the picture goes on over the fold, onto the tab.
+const bleed=depth=>Math.min(1.25,depth*.305);
 function edgeColor(g,edge,sample,px,reverse){
  const {a,p,dx,dy,nx,ny,along,inward,tab}=edge;
- // Front printing extends over the fold onto the glue tab. It does not change the cut size.
+ // Front printing extends over the fold onto the tab. It does not change the cut size.
  // On the back, repeat the edge colour so that a small shift of the paper still leaves colour.
- const lo=reverse?-2.0:-.1,hi=reverse?2.0:tab?Math.min(1.25,tab.depth*.305):.55;
+ const lo=reverse?-2.0:-.1,hi=reverse?2.0:tab?bleed(tab.depth):.55;
  const count=reverse?1:Math.max(1,Math.ceil((hi-lo)*px)),c=canvas(edge.len*px,count),ctx=context(c);
  const im=ctx.createImageData(c.width,count);
  for(let j=0;j<count;j++){
@@ -200,10 +202,18 @@ export function backSpots(net){
  }
  backs.set(net,found);return found
 }
+// The snip lies beside the fold line, on the tab, where a light strip keeps it in sight next to a dark photo. It is
+// drawn even without cut lines, because nothing else shows where it goes. The short line across is where it stops.
+function drawSnip(g,{nx,ny,tab:{depth,poly,snip:[a,b]}},key){
+ const out=([x,y],d)=>[x+nx*d,y+ny*d];
+ const wide=bleed(depth)+.05;
+ g.save();path(g,poly);g.clip();path(g,[a,b,out(b,wide),out(a,wide)]);g.fillStyle=key?'#9fcfc0':TAB;g.fill();g.restore();
+ line(g,...out(a,.12),...out(b,.12),INK,.3);line(g,...b,...out(b,wide),INK,.3)
+}
 function marks(g,e){
  const {p,q,tab,nx,ny,id,dx,dy}=e;
  if(tab){
-   const x=(p[0]+q[0])/2+.61*tab.depth*nx,y=(p[1]+q[1])/2+.61*tab.depth*ny;
+   const [mx,my]=mean([tab.poly[0],tab.poly[3]]),x=mx+.61*tab.depth*nx,y=my+.61*tab.depth*ny;
    g.save();g.translate(x,y);
    let a=Math.atan2(dy,dx);
    if(a>PI/2+.001||a< -PI/2-.001)a+=PI;
@@ -234,7 +244,7 @@ function paperPage(g,sample,px,leaf,reverse,key=false){
  ballScale(g,scale,T);
  if(reverse){
    g.save();g.translate(W,0);g.scale(-1,1);
-   for(const e of edges)if(!e.tab)edgeColor(g,e,sample,px,true);
+   for(const e of edges)edgeColor(g,e,sample,px,true);
    g.restore();
    if(showCut()||showFold())for(const [e,{x,y,size,a,b,over}] of backSpots(app.net))if(e.leaf===leaf){
     if(over){g.fillStyle='#fff';g.fillRect(W-x-a,y-b,2*a,2*b)}
@@ -243,7 +253,8 @@ function paperPage(g,sample,px,leaf,reverse,key=false){
    label(g,t('sheet.backNote'),L,H-T,is2?2.65:3.3,INK,500,'left',R-L);return
  }
  if(!key){
-  for(const e of edges)if(!e.tab)edgeColor(g,e,sample,px,false);
+  // Past the ends of a tab that is shorter than its edge, the edge is cut like one without a tab.
+  for(const e of edges)edgeColor(g,{...e,tab:null},sample,px,false);
  }
  for(const e of edges)if(e.tab){
    path(g,e.tab.poly);g.fillStyle=key?'#9fcfc0':TAB;g.fill();
@@ -264,28 +275,29 @@ function paperPage(g,sample,px,leaf,reverse,key=false){
  for(const e of app.net.joined)if(e.leaf===leaf)fold(e.p,e.q);
  for(const e of edges){
    if(e.tab){
-    fold(e.p,e.q);if(key||showCut()){path(g,e.tab.poly,false);g.strokeStyle=INK;g.lineWidth=key?.25:.16;g.stroke()}
+    const {poly,ends,snip}=e.tab;
+    fold(poly[0],snip?snip[1]:poly[3]);
+    if(key||showCut()){path(g,[ends[0],...poly,ends[1]],false);g.strokeStyle=INK;g.lineWidth=key?.25:.16;g.stroke()}
+    if(snip)drawSnip(g,e,key)
    }else if(key||showCut())line(g,...e.p,...e.q,INK,key?.25:.16);
    if(key){
     const focus=activeRegion();
     const on=!focus||within(focus,e.id);
     if(!on)g.globalAlpha=.15;
     matchMark(g,e);g.globalAlpha=1
-   }else if(showCut()||showFold())marks(g,e)
+   }else marks(g,e)
  }
  if(key){
   for(const f of faces)if(f.badge)drawBadge(g,f);
-  // The pictogram says it without the words: green number, behind the same red number.
+  // Two tabs that hook into each other, and at the end a tab that is only pushed in behind an edge without one.
   const fz=tiny?2.36:is2?2.75:3.5,y=H-T,dot=(x,col,square)=>{
    g.fillStyle=col;badge(g,x,y,fz*.72,square);g.fill();label(g,'1',x,y,fz*.8,'#fff',700,'center')};
-  dot(L+fz*.8,GREEN,0);line(g,L+fz*1.9,y,L+fz*3.3,y,INK,.3);
-  path(g,[[L+fz*3.2,y-fz*.3],[L+fz*3.7,y],[L+fz*3.2,y+fz*.3]]);g.fillStyle=INK;g.fill();
-  dot(L+fz*4.8,RED,1);
-  label(g,t('sheet.glue'),L+fz*6.1,y,fz,INK,600,'left',R-L-fz*6.1)
+  const half=(R-L)/2,pair=(x,square,text)=>{dot(x+fz*.8,GREEN,0);line(g,x+fz*1.9,y,x+fz*3.7,y,INK,.3);dot(x+fz*4.8,square?RED:GREEN,square);label(g,text,x+fz*6.1,y,fz,INK,600,'left',half-fz*6.6)};
+  pair(L,0,t('sheet.insert'));pair(L+half,1,t('close.name'))
  }else{
   const fz=tiny?2.28:is2?2.55:3.2;
   const x=legend(g,L,H-T,fz);
-  label(g,t('sheet.glue'),R,H-T,fz,INK,500,'right',R-x-3)
+  label(g,t('sheet.insert'),R,H-T,fz,INK,500,'right',R-x-3)
  }
 }
 // Samples of the two lines, each with one word. Returns where the text ends.

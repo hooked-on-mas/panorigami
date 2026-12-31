@@ -1,14 +1,14 @@
 export default {
  'film.skip':'Lewati',
 title:'Papercraft Foto 360°',
-description:'Ubah foto 360° menjadi globe kertas kecil. Cetak, gunting, lalu tempel.',
-lead:'Ubah foto 360° menjadi globe kertas yang pas di telapak tangan.',
-'flow.photo':'Foto 360°','flow.print':'Cetak dan gunting','flow.build':'Tempel, jadi!',
+description:'Ubah foto 360° menjadi model kertas kecil. Cetak, gunting, lalu rakit tanpa lem.',
+lead:'Ubah foto 360° menjadi model kertas yang pas di telapak tangan.',
+'flow.photo':'Foto 360°','flow.print':'Cetak dan gunting','flow.build':'Rakit tanpa lem',
 steps:'Langkah',views:'Tampilan',reset:'Atur ulang',close:'Tutup',undo:'Urungkan',redo:'Ulangi',cancel:'Batal',apply:'Terapkan',delete:'Hapus',move:'Geser',
 paper:'Kertas',size:'Tinggi',diameter:'Diameter bola',ball:'Tempel di bola',cut:'Gunting',fold:'Lipat ke belakang',
-'ball.shop':'Ukuran yang umum dijual','ball.need':'Siapkan bola seukuran ini, misalnya bola gabus (styrofoam). Ukur dulu, karena ada yang sedikit lebih kecil dari ukuran di label.',faces:'{n} sisi',time:'± {n} menit',sheets:'{n} lembar',
+'ball.shop':'Ukuran yang umum dijual','ball.need':'Siapkan bola seukuran ini, misalnya bola gabus (styrofoam). Ukur dulu, karena ada yang sedikit lebih kecil dari ukuran di label.',faces:'{n} sisi',sheets:'{n} lembar',
 'step.photo':'Foto','step.shape':'Bentuk','step.print':'Cetak','step.build':'Rakit',
-'shape.legend':'Bentuk dan perkiraan waktu merakit',
+'shape.legend':'Bentuk dan ukuran','shape.noRoom':'Kertas terlalu kecil',
 
 'photo.front':'Depan',
 'photo.drop':'Lepas untuk membuka',
@@ -22,7 +22,7 @@ paper:'Kertas',size:'Tinggi',diameter:'Diameter bola',ball:'Tempel di bola',cut:
 'sent.direct':'Dibuka langsung','sent.city':'Kira-kira sampai tingkat kota','did.page_view':'Membuka halaman','did.click':'Mengeklik tautan','did.user_engagement':'Waktu di halaman',
 'kept.photo':'Foto Anda','kept.sheet':'Pola Anda','kept.name':'Nama file foto','kept.address':'Alamat rumah','kept.gps':'Lokasi tepat (GPS)','kept.person':'Nama, alamat email',
 'sent.amount':'Jumlah yang dikirim','sent.note':'Google memperkirakan lokasi dari alamat IP koneksi dan menyatakan bahwa alamat itu dibuang setelahnya. Nomor cookie menunjukkan apakah orang yang sama datang lagi. Nama Anda tidak terlihat. Jumlah kunjungan dan lama waktu di halaman juga dikirim.',
-'photo.private':'Foto tetap di {device} dan tidak dikirim ke mana pun.',
+'photo.private':'Foto tetap di {device} dan *tidak dikirim ke mana pun*.',
 'device.computer':'komputer ini','device.phone':'ponsel ini','device.tablet':'tablet ini',
 'photo.small':'Gambar ini kecil dan akan tampak kasar saat dicetak. Gunakan foto ukuran asli jika ada.',
 'photo.loading':'Membuka foto',
@@ -41,13 +41,15 @@ paper:'Kertas',size:'Tinggi',diameter:'Diameter bola',ball:'Tempel di bola',cut:
 'lines.back':'Samarkan celah putih di sambungan',
 'lines.backWhy':'Tepi di sisi belakang ikut diberi warna agar putihnya kertas tidak terlihat dari celah. Perlu cetak dua sisi.',
 
-'build.cut':'Gunting pada garis utuh','build.fold':'Lipat ke belakang pada garis putus-putus','build.glue':'Tempel nomor yang sama, yang merah menutupi yang hijau',
-'build.equator':'Buat garis melingkar di tengah bola, lalu paskan tanda merah dengannya','build.gores':'Tempel strip satu per satu, rapat tanpa celah','build.stand':'Rekatkan strip hijau jadi lingkaran untuk dudukan',
-'build.order':'Urutan menempel','build.keyPDF':'Simpan panduan merakit (PDF)',
+'build.slit':'Gunting pangkal setiap lidah, hanya di garis utuh','build.insert':'Kaitkan kedua lidah bernomor sama pada guntingannya, lalu masukkan ke dalam','sheet.insert':'Kaitkan lidah bernomor sama','close.name':'Selipkan lidah terakhir untuk menutup','close.1':'Lipat ke dalam lidah pada bagian yang menjadi tutup','close.2':'Selipkan lidah lewat celah, seperti tutup kotak kue, tetapi biarkan tepi bernomor terakhir terbuka sekitar {gap}','close.3':'Dengan tusuk gigi, dorong ujung yang digunting pada tiap lidah ke belakang lidah yang lain, lalu tekan sampai tertutup','close.note':'Kalau tidak bisa mengait, cukup selipkan saja. Tutupnya tetap tertutup, tetapi mudah terbuka kalau ditarik.',
 
-'view.solid':'Globe','view.sheet':'Pola','view.key':'Panduan','view.core':'Penguat','view.drag':'Globe. Seret atau gunakan tombol panah untuk memutarnya',
+'build.cut':'Gunting pada garis utuh','build.fold':'Lipat ke belakang pada garis putus-putus',
+'build.equator':'Buat garis melingkar di tengah bola, lalu paskan tanda merah dengannya','build.gores':'Tempel strip satu per satu, rapat tanpa celah','build.stand':'Rekatkan strip hijau jadi lingkaran untuk dudukan',
+'build.order':'Urutan merakit','build.keyPDF':'Simpan panduan merakit (PDF)',
+
+'view.solid':'Model','view.sheet':'Pola','view.key':'Panduan','view.core':'Penguat','view.drag':'Model. Seret atau gunakan tombol panah untuk memutarnya',
 'view.unfold':'Buka lipatan','view.pause':'Jeda','view.front':'Hadap depan','view.inside':'Lihat penguat',
-'tip.drag':'Seret untuk melihat globe yang sudah jadi dari segala arah','tip.play':'Tekan di sini untuk melihat globe dibuka lalu dilipat lagi',
+'tip.drag':'Seret untuk melihat model yang sudah jadi dari segala arah','tip.play':'Tekan di sini untuk melihat model dibuka lalu dilipat lagi',
 'page.prev':'Halaman sebelumnya','page.next':'Halaman berikutnya',
 'zoom.in':'Perbesar','zoom.out':'Perkecil','zoom.fit':'Lihat utuh','zoom.box':'Perbesar kotak',
 
@@ -62,12 +64,12 @@ paper:'Kertas',size:'Tinggi',diameter:'Diameter bola',ball:'Tempel di bola',cut:
 
 'proof.topic':'Bandingkan','proof.skin':'Warna kulit','proof.light':'Kecerahan','proof.warmth':'Kehangatan','proof.scenery':'Pemandangan',
 'proof.step':'Perbedaan','proof.small':'Kecil','proof.medium':'Sedang','proof.large':'Besar',
-'proof.head':'Pilih warna di kertas','proof.print':'Enam warna dicetak di satu lembar. Bandingkan di kertas, lalu pilih nomor terbaik.','proof.more':'Ganti warna yang dibandingkan',
+'proof.head':'Pilih warna di kertas','proof.print':'Enam warna dicetak di satu lembar. Bandingkan di kertas, lalu pilih nomor yang paling Anda suka.','proof.more':'Ganti warna yang dibandingkan',
 'proof.recall':'Masukkan kode dari tes cetak',
 'proof.recallWhy':'Di kanan atas setiap tes cetak ada kode 12 karakter. Meski halaman ini sudah ditutup, kode itu memunculkan lagi enam warna yang sama agar nomornya bisa dipilih.','proof.code':'Kode','proof.load':'Muat','proof.apply':'Pakai nomor {n}',
 'proof.badCode':'Kode tidak cocok. Masukkan 12 karakter di kanan atas tes cetak.',
 'proof.hint':'Bagian di dalam kotak akan dicetak. Seret untuk mengubahnya.',
-'proof.title':'Tes warna','proof.note':'Gunakan kertas dan pengaturan cetak yang sama seperti untuk globe.',
+'proof.title':'Tes warna','proof.note':'Gunakan kertas dan pengaturan cetak yang sama seperti untuk model.',
 'proof.mixed':'Campuran','proof.dark':'Lebih gelap','proof.darkBit':'Sedikit lebih gelap','proof.lightBit':'Sedikit lebih terang','proof.lightMore':'Jauh lebih terang','proof.coolBit':'Sedikit lebih dingin','proof.warmBit':'Sedikit lebih hangat','proof.warmMore':'Jauh lebih hangat','proof.now':'Saat ini','proof.lighter':'Lebih terang','proof.softShadows':'Bayangan lembut','proof.cooler':'Lebih dingin','proof.warmer':'Lebih hangat','proof.natural':'Alami','proof.paler':'Lebih pucat','proof.vivid':'Lebih cerah','proof.brightShadows':'Bayangan terang','proof.calmSky':'Langit lembut','proof.crisp':'Lebih tajam',
 
 'seams.hint':'Seret untuk membuat kotak di bagian yang tidak boleh terpotong, misalnya wajah.',
@@ -80,19 +82,18 @@ paper:'Kertas',size:'Tinggi',diameter:'Diameter bola',ball:'Tempel di bola',cut:
 'ask.replace':'Jika foto diganti, hasil edit akan hilang.','ask.change':'Ganti foto',
 
 'core.up':'Atas','core.front':'Depan','core.bottom':'Bawah','core.cross':'Penguat karton','core.ring':'Penguat dudukan',
-'core.ringNote':'Jiplak ke karton, gunting, lalu tempel melingkar di bagian dalam dudukan.',
+'core.ringNote':'Tempel atau jiplak ke karton, gunting, lalu tempel melingkar di bagian dalam dudukan.',
 'core.splitNote':'Rapatkan bagian atas dan bawah di atas karton, lalu potong garis luar dan celah merahnya.',
-'core.crossNote':'Jiplak ke karton dan gunting. Potong celah merah setebal karton, lalu selipkan B ke A hingga tegak lurus.',
+'core.crossNote':'Tempel atau jiplak ke karton dan gunting. Potong celah merah setebal karton, lalu selipkan B ke A hingga tegak lurus.',
 'core.ringUse':'Perkuat dudukan','core.crossUse':'Tambahkan penguat agar tidak penyok',
-'core.crossWhy':'Dua lembar karton dipasang bersilang di dalam globe. Polanya juga bisa disimpan.','core.ringWhy':'Karton ditempel di bagian dalam dudukan. Polanya juga bisa disimpan.','core.pdf':'Simpan pola penguat (PDF)',
+'core.crossWhy':'Dua lembar karton dipasang bersilang di dalam model. Polanya juga bisa disimpan.','core.ringWhy':'Karton ditempel di bagian dalam dudukan. Polanya juga bisa disimpan.','core.pdf':'Simpan pola penguat (PDF)',
 
 'sheet.glueTab':'Lem','sheet.stand':'Dudukan','sheet.band':'Strip hijau: dudukan','sheet.bandSplit':'Strip hijau: sambung keduanya untuk dudukan','sheet.back':'Sisi belakang','sheet.key':'Panduan merakit',
 'sheet.backNote':'Warna untuk sisi belakang. Saat menggunting, ikuti garis di sisi depan.',
 'sheet.skyTop':'Langit di atas','sheet.skyRight':'Langit di kanan','sheet.front':'{n} di depan','sheet.equator':'Tanda merah: ekuator',
-'sheet.glue':'Tempel nomor yang sama','sheet.order':'Urutan menempel',
 
 'error.type':'Jenis file ini tidak bisa dibuka. Pilih foto JPEG, PNG, atau WebP.',
-'error.ratio':'Foto ini berukuran {w} × {h}. Pilih foto 360° yang lebarnya tepat dua kali tingginya.',
+'error.ratio':'Foto ini berukuran {w} × {h}, jadi sepertinya bukan foto 360°. Pilih foto yang lebarnya tepat dua kali tingginya.',
 'error.read':'Foto tidak bisa dibuka. Pilih foto lain.',
 'error.save':'File tidak bisa disimpan. Tutup beberapa tab lain, lalu coba lagi.',
 'error.photo':'Hasil edit tidak bisa diterapkan. Tutup beberapa tab lain, lalu coba lagi.'

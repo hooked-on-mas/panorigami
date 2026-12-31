@@ -1,5 +1,6 @@
 import {askToReplace} from './ask.js';
 import {ballMax} from './ball.js';
+import {setupClosing} from './closing.js';
 import {makeTexture, sampler, toCanvas} from './draw.js';
 import {photoEditor} from './editor.js';
 import {exportPDF, exportPhotos} from './export.js';
@@ -7,22 +8,22 @@ import {renew} from './focus.js';
 import {isolate, language, preferredLanguage, setLanguage, t} from './i18n.js';
 import {LANDING, landing, rising} from './landing.js';
 import {closeLanguages, isChoosing, setupLanguages, showCurrent} from './language-picker.js';
-import {drawOptionPictures} from './option-pictures.js';
+import {drawOptionPictures, stepPicture} from './option-pictures.js';
 import {cuttingOut} from './opening.js';
 import {isPhotoPaper, other, otherPapers, paperCode, paperLabel, papers, pickPaper, placePaper, savedPaper} from './paper.js';
 import {pinchZoom} from './pinch.js';
-import {holdFront, minutes, netFor, planFor, rebuild} from './plan.js';
-import {ballSize, ballSizes, checkLine, degrees, findRegion, firmPaper, inches, length, matSquare, number, percent, pickUnit, regionName, scaleMark, unitNames, usualBall} from './region.js';
-import {guideRanges, rangeText} from './route.js';
-import {makeSample} from './sample.js';
+import {heightOf, holdFront, rebuild} from './plan.js';
+import {ajar, ballSize, ballSizes, checkLine, degrees, findRegion, firmPaper, inches, length, matSquare, number, percent, pickUnit, regionName, scaleMark, unitNames, usualBall} from './region.js';
+import {guideRanges, lidRange, rangeText} from './route.js';
+import {loadSample} from './sample.js';
 import {BESIDE, LEAST, LOWEST, drawRoom, printing} from './scene.js';
 import {subjectPicker} from './seam-picker.js';
 import {setupSent} from './sent.js';
 import {sheet} from './sheet.js';
-import {counts, cutLetter, faceCount} from './solids.js';
+import {counts, cutLetter, faceCount, planPaper} from './solids.js';
 import {app, backOn, dims, formatName, isPoly, keyCount, leaves, pages, support} from './state.js';
 import {drawUnfold, drawUnwrap} from './unfold.js';
-import {DEG, PI, TAU, calm, canvas, cc, clamp, context, el, line, narrow, onRest, path, ss} from './util.js';
+import {DEG, PI, TAU, calm, canvas, cc, clamp, context, el, fill, line, narrow, onRest, path, ss} from './util.js';
 import {drawSeamNumbers, projectBall, projectPaper, seeCore, viewOf} from './view3d.js';
 
 // The model stands on a desk in a room, and a photo that is chosen goes through the printer there.
@@ -32,7 +33,7 @@ const model=el('model'),strip=el('strip'),desk=el('desk'),file=el('file');
 const SOLIDS=['cube','dodeca','ico','paper','soccer','geo'];
 const dialogActive=()=>photoEditor.isOpen()||subjectPicker.isOpen()||el('sent').open;
 // The value of a slider, which is also read aloud with its unit.
-const tell=(input,out,text)=>{el(out).textContent=text;el(input).setAttribute('aria-valuetext',text)};
+const tell=(input,out,text)=>{fill(el(input));el(out).textContent=text;el(input).setAttribute('aria-valuetext',text)};
 const option=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o};
 const press=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
 // A row of buttons of which one is on.
@@ -189,7 +190,7 @@ function drawModel(fast=false,blank=false){
  const since=performance.now();
  if(!app.progress)rest();
  const css=model.offsetWidth||600,close=clamp(view.z,1,3);
- const size=Math.round(fast?410*Math.min(close,app.mode==='ball'?1.4:2):app.progress>0?clamp(css*(playing?1:close),400,playing?676:1200):clamp(css*devicePixelRatio*close,500,close>1?1400:1100));
+ const size=Math.round(fast?410*Math.min(close,app.mode==='ball'?1.4:2):app.progress>0?clamp(css*(playing?1.25:close),400,playing?850:1200):clamp(css*devicePixelRatio*close,500,close>1?1400:1100));
  if(model.width!==size)model.width=model.height=size;
  const fine=close>1.5&&!fast&&!playing,sample=sampler(fine?app.source:app.smallSource,app.offset);let scale;
  if(app.mode==='ball'){
@@ -465,9 +466,11 @@ function inked(c){
 // ---------- Panels
 
 // Small pictures of each solid, made from the photo that is loaded.
-let shapesKey='';
+let shapesKey='',orderKey='',orderPictures=[];
 function drawShapes(){
- const key=[app.sourceRevision,app.offset,app.format,app.nSheets,language].join();
+ // The slider for the ball changes only this line, so the pictures need not be drawn again.
+ const ball=document.querySelector('[value=ball]~small');if(ball)ball.textContent=isolate(length(app.diameter));
+ const key=[app.sourceRevision,app.offset,app.format,app.nSheets,language,inches()].join();
  if(step!=='shape'||key===shapesKey)return;
  shapesKey=key;
  const cards=[...SOLIDS,'ball'].map(m=>{
@@ -476,11 +479,12 @@ function drawShapes(){
   const sample=sampler(app.smallSource,app.offset);
   if(m==='ball'){projectBall(c,0,10*DEG,sample);name.textContent=t('ball')}
   else{
-   const plan=netFor(planFor(m,1));
+   const plan=planPaper(m,1,'a4');
    projectPaper(c,m==='cube'?-23*DEG:-12*DEG,12*DEG,sample,75*plan.S/plan.radius,plan);
    name.textContent=t('faces',{n:faceCount[m]})
   }
-  note.textContent=t('time',{n:minutes(m,app.nSheets>2&&m!=='ball'?counts[m]:Math.min(app.nSheets,2))});
+  const height=heightOf(m);
+  input.disabled=!height;note.textContent=height?isolate(length(height)):t('shape.noRoom');
   c.setAttribute('aria-hidden','true');label.append(input,c,name,note);return label
  });
  const box=el('shapes');renew(box,[box.querySelector('legend'),...cards])
@@ -497,11 +501,15 @@ function drawSizes(){
 }
 function drawOrder(){
  el('orderBox').hidden=el('howPaper').hidden=!isPoly();el('howBall').hidden=isPoly();
+ el('closeBox').hidden=!isPoly();
  if(!isPoly())return;
+ el('closeRange').textContent=rangeText(lidRange());el('closeAjar').textContent=t('close.2',{gap:isolate(ajar())});
+ const key=[app.sourceRevision,app.offset,app.mode,app.format,app.nSheets,app.net.pattern].join();
+ if(step!=='build')return;
+ if(key!==orderKey){orderKey=key;orderPictures=guideRanges().map(stepPicture)}
  renew(el('order'),guideRanges().map((s,i)=>{
   const b=document.createElement('button'),range=document.createElement('span');
-  range.textContent=rangeText(s);b.append(range);
-  if(s.title){const part=document.createElement('small');part.textContent=s.title;b.append(part)}
+  range.textContent=rangeText(s);b.append(orderPictures[i],range);
   b.setAttribute('aria-pressed',String(app.stage===i+1));
   b.onclick=()=>{
    app.stage=app.stage===i+1?0:i+1;
@@ -539,12 +547,12 @@ export function updateControls(){
  el('diameter').max=ballMax(app.format);el('diameter').value=app.diameter;tell('diameter','dText',length(app.diameter));
  for(const b of el('ballSizes').children){b.hidden=+b.dataset.value>ballMax(app.format);b.setAttribute('aria-pressed',String(+b.dataset.value===app.diameter))}
  el('paperThick').hidden=sphere||isPhotoPaper(app.format);el('paperThick').textContent=t('paper.thick',{weight:isolate(firmPaper())});
- el('ballSheets').textContent=sphere?t('sheets',{n:leaves()}):'';
  // print
  el('setPaper').textContent=t('print.landscape',{paper:fmt});
  el('setDuplex').hidden=!backOn();el('setBorderless').hidden=!isPhotoPaper(app.format);
  el('pdf').textContent=t(app.demo?'print.samplePDF':'print.pdf');el('jpeg').textContent=t(pages()>1?'print.zip':'print.jpeg');
  el('tab').value=app.tabWidth;tell('tab','tabValue',length(app.tabWidth,{digits:1,fine:2}));
+ el('tabRow').hidden=!sphere;
  el('foldRow').hidden=sphere;choose('fold',app.fold);choose('cutLine',app.hideCut?'none':'normal');
  el('withGuide').checked=app.withGuide;el('guideLabel').textContent=t('print.guide',{n:t('sheets',{n:keyCount()}).replaceAll(' ','\u00a0')});
  el('backInk').checked=app.backInk;el('core').checked=app.core;
@@ -798,7 +806,7 @@ function fillPapers(){
 function rewrite(){fillPapers();if(app.net){drawSizes();updateControls();refresh()}}
 async function changeLanguage(code,remember){await setLanguage(code,remember);showCurrent();rewrite()}
 pickFrom('unitPick',unit=>{if(!app.busy){pickUnit(unit);rewrite()}});
-setupSent();
+setupSent();setupClosing();
 setupLanguages({
  change:code=>changeLanguage(code,true),
  isFlat:()=>app.flat,
@@ -817,10 +825,11 @@ setupLanguages({
  }
 });
 
+const samplePicture=loadSample();
 await setLanguage(preferredLanguage());findRegion();app.format=savedPaper();app.requestD=usualBall();
 showCurrent();fillPapers();
 desk.classList.toggle('room',ROOM);
-{const s=makeSample();setSource(s,s.width,s.height);drawFlow()}
+{const s=await samplePicture;setSource(s,s.width,s.height);drawFlow()}
 if(ROOM)cutAndFold().then(showHow);else printAndFold();
 document.body.classList.add('ready')
 window.countVisit?.();

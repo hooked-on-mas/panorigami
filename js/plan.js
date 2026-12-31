@@ -2,7 +2,7 @@ import {ballMax, ballPlan} from './ball.js';
 import {planBrace} from './brace.js';
 import {buildRoute} from './route.js';
 import {cmpScore, emptyRisk, placementKey, seamLines, seamSearch} from './seams.js';
-import {counts, makeEdges, patternFaces, planPaper} from './solids.js';
+import {counts, faceCount, makeEdges, patternFaces, planPaper} from './solids.js';
 import {app, currentView} from './state.js';
 import {paperStats} from './stats.js';
 
@@ -44,13 +44,15 @@ function buildCandidate(m,n,fmt,v,d,search){
   effort=12+ballData.gores*1.35+5*(n-1)+(ballData.split?1:0);
   layoutTie=Math.abs(ballData.gores-12)
  }else{
-  const s=metrics=paperStats(m,n,fmt,app.tabWidth,v);
+  const s=metrics=paperStats(m,n,fmt,v);
+  if(!s)return null;
   effort=s.seams+.22*s.folds+.5*s.cross+6*(n-1)+
-   6*Math.max(0,3-s.minDepth)+.8*Math.max(0,Math.min(app.tabWidth,5)-s.minDepth)+1.2*Math.max(0,10-s.minEdge)
+   6*Math.max(0,3-s.minDepth)+.8*Math.max(0,5-s.minDepth)+1.2*Math.max(0,10-s.minEdge)+1.5*Math.max(0,8-s.half)
  }
  const risk=search(m,n,v);
  return {m,n,fmt,v,d,metrics,risk,ballData,key:[...placementKey(risk),layoutTie,effort,-metrics.height,v]}
 }
+// Returns nothing if the paper is too small for the tabs.
 function bestNet(m,n,fmt,d,search){
  let best=null;
  for(let v=0;v<(m==='cube'&&n===6?1:3);v++){
@@ -59,19 +61,20 @@ function bestNet(m,n,fmt,d,search){
  }
  return best
 }
-const sheetCounts=m=>[1,2,counts[m]];
-export const planFor=(m,n)=>bestNet(m,n,app.format,app.diameter,makeSearch());
+const planFor=(m,n)=>bestNet(m,n,app.format,app.diameter,makeSearch());
+// The numbers of sheets that a solid can be made from. On small paper, the tabs need more of them, or have no room at all.
+const plansFor=m=>[1,2,counts[m]].map(n=>planFor(m,n)).filter(Boolean);
+// As many sheets as now, or else the next larger number.
+const like=(plans,n)=>plans.find(p=>p.n>=n)||plans.at(-1);
 // Whether a front further away than the held one would keep more cut lines off the marked areas.
 const betterTurn=(risk,areas,limit,view)=>!!risk.close&&risk.cut>0&&
  bestNet(app.mode,app.nSheets,app.format,app.diameter,makeSearch(areas,limit,{...view,held:null})).risk.cut<risk.cut;
-export const netFor=c=>c.ballData||planPaper(c.m,c.n,c.fmt,app.tabWidth,c.v);
+export const netFor=c=>c.ballData||planPaper(c.m,c.n,c.fmt,c.v);
 
-// A rough guide, not a measurement: about a minute to cut, glue and hold each
-// joint, a few seconds for each fold, and five minutes to get ready.
-export function minutes(m,n){
- const {metrics,ballData}=planFor(m,n);
- const raw=ballData?9+ballData.gores*3.5:5+metrics.seams*1.15+metrics.folds*.08;
- return raw<60?Math.round(raw/5)*5:Math.round(raw/10)*10
+// How tall this solid gets on about as many sheets as now. Nothing if the paper is too small for it.
+export function heightOf(m){
+ const plan=m==='ball'?planFor(m,1):like(plansFor(m),app.nSheets>2?counts[m]:app.nSheets);
+ return plan?.metrics.height||0
 }
 
 // Recompute the template from the current settings. Returns the available sizes.
@@ -82,8 +85,13 @@ export function rebuild(){
  if(app.mode==='ball'){
   app.chosen=planFor('ball',1);app.ball=app.chosen.ballData
  }else{
-  plans=sheetCounts(app.mode).map(n=>planFor(app.mode,n));
-  app.chosen=plans.find(c=>c.n===app.nSheets)||plans[0];app.nSheets=app.chosen.n;
+  plans=plansFor(app.mode);
+  // This paper is too small for the solid, so the most similar one takes its place.
+  if(!plans.length){
+   const faces=faceCount[app.mode];
+   for(const m of Object.keys(counts).sort((a,b)=>Math.abs(faceCount[a]-faces)-Math.abs(faceCount[b]-faces)))if((plans=plansFor(m)).length){app.mode=m;break}
+  }
+  app.chosen=like(plans,app.nSheets);app.nSheets=app.chosen.n;
   app.net=netFor(app.chosen);app.net.route=buildRoute(app.net)
  }
  if(app.offset!==app.chosen.risk.angle)app.sourceRevision++;

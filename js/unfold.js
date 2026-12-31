@@ -137,7 +137,7 @@ export const drawUnfold=(()=>{
   picture[id]=!tab&&N[2]>0?1:0;
   if(Math.abs(N[2])<1e-5)return;
   const n=corners.length,[x0,y0,z0]=corners[0],dx=-N[0]/N[2],dy=N[1]/N[2];
-  const light=-N[0]*.30+N[1]*.62+N[2]*.55,shade=clamp(.16-.19*light,0,.35)*(1-fade);
+  const light=-N[0]*.30+N[1]*.62+N[2]*.55,shade=clamp(.24-.34*light,0,.46)*(1-fade);
   const img=tab||patch.blank||N[2]<0?null:node.img;
   const bg=tab?[179,211,197]:[248,244,231],level=tab?1-.5*shade:.97-.45*shade;
   const R=bg[0]*level,G=bg[1]*level,B=bg[2]*level;
@@ -203,7 +203,7 @@ export const drawUnfold=(()=>{
  function finish(c,buf,net,pack,scale,cx,cy,t,patches=[],spin=null,alone=false){
   const {ids,rgba,w,h}=buf,g=context(c);
   const stride=patches.length+1,hinges=new Uint8Array(stride*stride);
-  const index=new Map();
+  const index=new Map(),closed=1-ease(0,.12,t);
   patches.forEach((p,i)=>{if(p.node)index.set(p.node.f,i+1)});
   for(const e of net.joined||[]){
    const a=index.get(e.face),b=index.get(e.mate);
@@ -212,7 +212,8 @@ export const drawUnfold=(()=>{
   for(let k=w;k<ids.length;k++)if(ids[k]&&(ids[k-1]!==ids[k]||ids[k-w]!==ids[k])){
     const id=ids[k],left=ids[k-1],up=ids[k-w];
     const hinge=patches.length>0&&(id===left||hinges[id*stride+left])&&(id===up||hinges[id*stride+up]);
-    for(let i=4*k;i<4*k+3;i++)rgba[i]=hinge?rgba[i]*.9+3:rgba[i]*.72+10
+    // As it closes, a join becomes the light line of view3d.js, and the outline has none.
+    for(let i=4*k;i<4*k+3;i++)rgba[i]=hinge?rgba[i]*.9+3:!left||!up?rgba[i]:rgba[i]*(.72-.22*closed)+10+116*closed
   }
   g.putImageData(buf.image,0,0);
   if(t>.76&&!alone){

@@ -73,6 +73,8 @@ export const subjectPicker=(()=>{
  }
  function report(){
   const {now,before}=lastPreview,r=comparing?before:now,on=areas.length>0,change=k=>!on?'':comparing||before[k]===now[k]?String(r[k]):before[k]+(document.dir==='rtl'?' ← ':' → ')+now[k];
+  // Without a frame there is nothing yet that a line could cross.
+  el('spHit').parentElement.hidden=!on;el('spFoldKey').children[1].textContent=t(on?'seams.fold':'lines.fold');
   el('spHit').textContent=change('cut');el('spFold').textContent=change('fold');
   el('spStatus').textContent=!on?'':t(!now.cut?'seams.clear':lastPreview.canTurn?'seams.left':'seams.more',{n:now.cut});el('spStatus').classList.toggle('warn',on&&now.cut>0)
  }

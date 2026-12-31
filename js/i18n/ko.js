@@ -1,14 +1,14 @@
 export default {
  'film.skip':'건너뛰기',
 title:'360° 사진 종이 모형',
-description:'360° 사진으로 손바닥만 한 종이 입체 모형 도안을 만듭니다. 인쇄해서 오리고 붙이면 완성됩니다.',
-lead:'360° 사진으로 손바닥만 한 종이 입체 모형을 만들어 보세요.',
-'flow.photo':'360° 사진','flow.print':'인쇄해서 오리기','flow.build':'붙이면 완성',
+description:'360° 사진으로 손바닥만 한 종이 입체 모형 도안을 만듭니다. 인쇄해서 오리면 풀 없이 조립할 수 있습니다.',
+lead:'360° 사진이 손바닥만 한 종이 모형이 됩니다.',
+'flow.photo':'360° 사진','flow.print':'인쇄해서 오리기','flow.build':'풀 없이 조립',
 steps:'순서',views:'보기',reset:'초기화',close:'닫기',undo:'실행 취소',redo:'다시 실행',cancel:'취소',apply:'적용',delete:'삭제',move:'이동',
 paper:'용지',size:'높이',diameter:'공 지름',ball:'공에 붙이기',cut:'자르기',fold:'뒤로 접기',
-'ball.shop':'시중에서 흔히 파는 크기','ball.need':'이 지름의 공을 따로 준비하세요(스티로폼 공 등). 표시보다 조금 작은 공도 있으니 먼저 지름을 재세요.',faces:'{n}면체',time:'약 {n}분',sheets:'{n}장',
+'ball.shop':'시중에서 흔히 파는 크기','ball.need':'이 지름의 공을 따로 준비하세요(스티로폼 공 등). 표시보다 조금 작은 공도 있으니 먼저 지름을 재세요.',faces:'{n}면체',sheets:'{n}장',
 'step.photo':'사진','step.shape':'모양','step.print':'인쇄','step.build':'조립',
-'shape.legend':'모양과 대략적인 조립 시간',
+'shape.legend':'모양과 크기','shape.noRoom':'용지가 너무 작음',
 
 'photo.front':'정면',
 'photo.drop':'놓으면 사진이 열립니다',
@@ -22,7 +22,7 @@ paper:'용지',size:'높이',diameter:'공 지름',ball:'공에 붙이기',cut:'
 'sent.direct':'직접 열었음','sent.city':'시·군·구 정도까지','did.page_view':'페이지를 열었음','did.click':'링크를 눌렀음','did.user_engagement':'페이지를 본 시간',
 'kept.photo':'선택한 사진','kept.sheet':'만든 도안','kept.name':'사진 파일 이름','kept.address':'집 주소','kept.gps':'정확한 위치(GPS)','kept.person':'이름, 이메일 주소',
 'sent.amount':'전송량','sent.note':'위치는 Google이 접속한 IP 주소로 추정합니다. Google은 IP 주소를 사용한 뒤 삭제한다고 설명합니다. 쿠키 번호는 같은 사람이 다시 방문했는지 세기 위한 것이며, 이름은 알 수 없습니다. 방문 횟수와 페이지를 본 시간도 함께 전송됩니다.',
-'photo.private':'사진은 {device} 안에서만 처리되며 어디로도 전송되지 않습니다.',
+'photo.private':'사진은 {device} 안에서만 처리되며 *어디로도 전송되지 않습니다*.',
 'device.computer':'이 컴퓨터','device.phone':'이 스마트폰','device.tablet':'이 태블릿',
 'photo.small':'이미지가 작아서 인쇄하면 거칠게 보입니다. 원본 크기 사진이 있으면 다시 선택하세요.',
 'photo.loading':'사진을 여는 중',
@@ -41,13 +41,15 @@ paper:'용지',size:'높이',diameter:'공 지름',ball:'공에 붙이기',cut:'
 'lines.back':'이음매의 흰 틈 가리기',
 'lines.backWhy':'틈으로 종이 뒷면의 흰색이 보이지 않도록 뒷면 가장자리에도 색을 인쇄합니다. 양면 인쇄가 필요합니다.',
 
-'build.cut':'실선을 따라 자르기','build.fold':'점선을 따라 뒤로 접기','build.glue':'같은 번호끼리, 초록 위에 빨강을 겹쳐 붙이기',
-'build.equator':'공 한가운데에 빙 둘러 선을 긋고 빨간 표시를 맞추기','build.gores':'한 조각씩 틈 없이 붙이기','build.stand':'초록 띠를 고리로 만들어 받침으로 쓰기',
-'build.order':'붙이는 순서','build.keyPDF':'조립도 PDF 저장',
+'build.slit':'날개 밑부분은 실선 부분만 자르기','build.insert':'같은 번호의 날개끼리 잘린 틈을 맞물려 끼우고 안쪽으로 넣기','sheet.insert':'같은 번호의 날개끼리 걸기','close.name':'마지막 날개는 끼워 넣어 닫기','close.1':'뚜껑이 되는 쪽의 날개를 안쪽으로 접기','close.2':'과자 상자 뚜껑처럼 날개를 틈으로 끼워 넣고, 마지막 번호 쪽은 {gap} 정도 열어 두기','close.3':'이쑤시개로 두 날개의 잘린 끝을 각각 상대 날개 뒤로 밀어 넣은 다음 눌러서 닫기','close.note':'걸리지 않으면 끼워 넣기만 해도 닫힙니다. 다만 당기면 쉽게 열립니다.',
 
-'view.solid':'입체','view.sheet':'도안','view.key':'조립도','view.core':'지지대','view.drag':'입체 그림. 끌거나 화살표 키로 돌릴 수 있습니다',
+'build.cut':'실선을 따라 자르기','build.fold':'점선을 따라 뒤로 접기',
+'build.equator':'공 한가운데에 빙 둘러 선을 긋고 빨간 표시를 맞추기','build.gores':'한 조각씩 틈 없이 붙이기','build.stand':'초록 띠를 고리로 만들어 받침으로 쓰기',
+'build.order':'거는 순서','build.keyPDF':'조립도 PDF 저장',
+
+'view.solid':'입체','view.sheet':'도안','view.key':'조립도','view.core':'지지대','view.drag':'입체 그림. 드래그하거나 화살표 키로 돌릴 수 있습니다',
 'view.unfold':'펼치기','view.pause':'멈춤','view.front':'정면으로','view.inside':'지지대 보기',
-'tip.drag':'끌어서 돌리면 완성된 모습을 여러 방향에서 볼 수 있습니다','tip.play':'여기를 누르면 조립 과정을 애니메이션으로 볼 수 있습니다',
+'tip.drag':'드래그하면 완성된 모습을 여러 방향에서 볼 수 있습니다','tip.play':'여기를 누르면 조립 과정을 애니메이션으로 볼 수 있습니다',
 'page.prev':'이전 페이지','page.next':'다음 페이지',
 'zoom.in':'확대','zoom.out':'축소','zoom.fit':'전체 보기','zoom.box':'영역 확대',
 
@@ -57,7 +59,7 @@ paper:'용지',size:'높이',diameter:'공 지름',ball:'공에 붙이기',cut:'
 
 'mask.kind':'효과','mask.mosaic':'모자이크','mask.blur':'흐림','mask.cover':'단색',
 'mask.shape':'영역 모양','mask.rect':'사각형','mask.ellipse':'타원','mask.level':'강도','mask.area':'영역','mask.new':'영역 추가','mask.floor':'사진 아래쪽 가리기','mask.floorWhy':'삼각대나 손',
-'mask.warning':'모자이크나 흐림은 얼굴이나 글자를 알아볼 수도 있습니다. 숨기고 싶은 것은 ‘단색’으로 가리세요.',
+'mask.warning':'모자이크나 흐림 처리를 해도 얼굴이나 글자를 알아볼 수 있는 경우가 있습니다. 숨기고 싶은 것은 ‘단색’으로 가리세요.',
 'mask.hint':'흐리게 할 곳을 드래그해서 표시하세요.',
 
 'proof.topic':'비교할 것','proof.skin':'피부','proof.light':'밝기','proof.warmth':'색온도','proof.scenery':'풍경',
@@ -66,7 +68,7 @@ paper:'용지',size:'높이',diameter:'공 지름',ball:'공에 붙이기',cut:'
 'proof.recall':'시험 인쇄물의 코드 입력',
 'proof.recallWhy':'시험 인쇄물 오른쪽 위에 12자리 코드가 있습니다. 페이지를 닫은 뒤에도 코드를 입력하면 같은 여섯 가지 색이 다시 나와 번호를 고를 수 있습니다.','proof.code':'설정 코드','proof.load':'불러오기','proof.apply':'{n}번 색 사용',
 'proof.badCode':'코드가 맞지 않습니다. 시험 인쇄 오른쪽 위의 12자리를 입력하세요.',
-'proof.hint':'영역 안이 인쇄됩니다. 끌어서 위치를 바꿀 수 있습니다.',
+'proof.hint':'영역 안이 인쇄됩니다. 드래그해서 위치를 바꿀 수 있습니다.',
 'proof.title':'색 시험 인쇄','proof.note':'실제로 쓸 종이와 인쇄 설정으로 비교하세요.',
 'proof.mixed':'여러 가지','proof.dark':'더 어둡게','proof.darkBit':'조금 어둡게','proof.lightBit':'조금 밝게','proof.lightMore':'훨씬 밝게','proof.coolBit':'조금 차갑게','proof.warmBit':'조금 따뜻하게','proof.warmMore':'훨씬 따뜻하게','proof.now':'현재','proof.lighter':'더 밝게','proof.softShadows':'그림자 약하게','proof.cooler':'차갑게','proof.warmer':'따뜻하게','proof.natural':'자연스럽게','proof.paler':'연하게','proof.vivid':'더 선명하게','proof.brightShadows':'그림자 밝게','proof.calmSky':'하늘 차분하게','proof.crisp':'또렷하게',
 
@@ -79,20 +81,19 @@ paper:'용지',size:'높이',diameter:'공 지름',ball:'공에 붙이기',cut:'
 'ask.title':'변경 내용을 적용할까요?','ask.save':'적용하고 닫기','ask.discard':'적용하지 않고 닫기','ask.stay':'계속 편집',
 'ask.replace':'사진을 바꾸면 지금까지 편집한 내용이 사라집니다.','ask.change':'사진 바꾸기',
 
-'core.up':'위','core.front':'앞','core.bottom':'아래','core.cross':'두꺼운 종이 지지대','core.ring':'받침 안쪽 띠',
-'core.ringNote':'두꺼운 종이에 옮겨 그려 자른 뒤 받침 안쪽에 둘러 붙이세요.',
-'core.splitNote':'위아래를 맞대어 두꺼운 종이에 옮겨 그리고, 바깥선과 빨간 홈을 자르세요.',
-'core.crossNote':'두꺼운 종이에 옮겨 그려 자르세요. 빨간 홈은 종이 두께에 맞추고, B를 A에 직각으로 끼우세요.',
+'core.up':'위','core.front':'앞','core.bottom':'아래','core.cross':'판지 지지대','core.ring':'받침 안쪽 띠',
+'core.ringNote':'판지에 붙이거나 옮겨 그려 자른 뒤 받침 안쪽에 둘러 붙이세요.',
+'core.splitNote':'위아래를 맞대어 판지에 옮겨 그리고, 바깥선과 빨간 홈을 자르세요.',
+'core.crossNote':'판지에 붙이거나 옮겨 그려 자르세요. 빨간 홈은 판지 두께에 맞추고, B를 A에 직각으로 끼우세요.',
 'core.ringUse':'받침을 튼튼하게 하기','core.crossUse':'찌그러지지 않게 지지대 넣기',
-'core.crossWhy':'두꺼운 종이를 십자로 끼워 안에 넣습니다. 지지대 도안도 저장할 수 있습니다.','core.ringWhy':'받침 안쪽에 두꺼운 종이를 붙입니다. 그 도안도 저장할 수 있습니다.','core.pdf':'지지대 도안 PDF 저장',
+'core.crossWhy':'판지를 십자로 끼워 안에 넣습니다. 지지대 도안도 저장할 수 있습니다.','core.ringWhy':'받침 안쪽에 판지를 붙입니다. 그 도안도 저장할 수 있습니다.','core.pdf':'지지대 도안 PDF 저장',
 
 'sheet.glueTab':'풀칠','sheet.stand':'받침 띠','sheet.band':'초록 띠가 받침','sheet.bandSplit':'초록 띠 두 개를 이어 받침으로','sheet.back':'뒷면','sheet.key':'조립도',
 'sheet.backNote':'뒷면 색입니다. 자를 때는 앞면의 선을 따르세요.',
 'sheet.skyTop':'위쪽이 하늘','sheet.skyRight':'오른쪽이 하늘','sheet.front':'{n}번이 정면','sheet.equator':'빨간 표시가 적도',
-'sheet.glue':'같은 번호끼리 붙이기','sheet.order':'붙이는 순서',
 
 'error.type':'열 수 없는 형식입니다. JPEG, PNG, WebP 사진을 선택하세요.',
-'error.ratio':'이 사진은 {w} × {h}입니다. 가로가 세로의 정확히 두 배인 360° 사진을 선택하세요.',
+'error.ratio':'이 사진의 크기는 {w} × {h}입니다. 360° 사진이 아닌 것 같습니다. 가로가 세로의 정확히 두 배인 사진을 선택하세요.',
 'error.read':'사진을 열 수 없습니다. 다른 사진을 선택하세요.',
 'error.save':'저장하지 못했습니다. 다른 탭을 닫고 다시 시도하세요.',
 'error.photo':'보정하지 못했습니다. 다른 탭을 닫고 다시 시도하세요.'

@@ -78,22 +78,41 @@ function pictureAside(img,at,across,down){
 // ---------- Room
 
 let town=null;
-// What the window shows. One pixel is 1 mm, so that it is out of focus from close by.
+// What the window shows, 1040 × 740 mm of it.
 function outside(){
  if(town)return town;
- const w=1040,h=740,c=town=canvas(w,h),q=context(c),sky=q.createLinearGradient(0,0,0,h);
+ const w=1040,h=740,fine=2,c=town=canvas(w*fine,h*fine),sharp=canvas(w*fine,h*fine),q=context(sharp),sky=q.createLinearGradient(0,0,0,h);
+ q.scale(fine,fine);
  [[0,'#5f8ea6'],[.5,'#a9c3bd'],[.8,'#f3dcae'],[1,'#f3b27c']].forEach(([k,v])=>sky.addColorStop(k,v));
  q.fillStyle=sky;q.fillRect(0,0,w,h);
  let seed=11;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
  q.fillStyle='#fff3d6b0';
  for(const [x,y,r] of [[190,210,120],[640,130,150],[850,330,90],[420,400,80]]){q.beginPath();q.ellipse(x,y,r,r*.07,0,0,TAU);q.ellipse(x+r*.5,y+r*.11,r*.6,r*.05,0,0,TAU);q.fill()}
- for(const [color,roof,base,tall] of [['#a8a69c','#97968f',46,30],['#6f7f80','#5b6b6f',26,28],['#43595d','#344a50',8,26]])
+ for(const [color,roof,base,tall] of [['#a8a69c','#97968f',46,30],['#6f7f80','#5b6b6f',26,28],['#43595d','#344a50',8,26]]){
   for(let x=-30;x<w;){
-   const wide=34+rand()*44,y=h-base-tall*rand()*.7-tall*.3,up=8+rand()*9;
-   q.fillStyle=color;q.fillRect(x,y,wide,h-y);q.fillStyle=roof;path(q,[[x-4,y+1],[x+wide*.22,y-up],[x+wide*.78,y-up],[x+wide+4,y+1]]);q.fill();
-   if(base<30)for(let i=0;i<3;i++)if(rand()<.5){q.fillStyle='#ffd98a';q.fillRect(x+7+i*(wide-14)/3,y+7,5,6)}
+   const kind=rand(),flat=kind>.8,wide=flat?26+rand()*16:30+rand()*48,y=h-base-tall*rand()*.7-tall*.3-(flat?14:0),up=8+rand()*9;
+   q.fillStyle=color;q.fillRect(x,y,wide,h-y);q.fillStyle=roof;
+   // Hip roof, gable seen from the end, lean-to, or a small block of flats
+   path(q,flat?[[x-1,y+1],[x-1,y-2],[x+wide+1,y-2],[x+wide+1,y+1]]:kind<.35?[[x-4,y+1],[x+wide*.22,y-up],[x+wide*.78,y-up],[x+wide+4,y+1]]:kind<.65?[[x-4,y+2],[x+wide*.5,y-up*1.15],[x+wide+4,y+2]]:[[x-4,y+1],[x-2,y-up],[x+wide+2,y-up],[x+wide+4,y+1]]);q.fill();
+   if(flat)q.fillRect(x+wide*.6,y-7,7,6);
+   if(base<30)for(let j=0;j<(flat?3:1+(tall-base>5&&rand()<.35));j++)for(let i=0,n=flat?3:2+(wide>58);i<n;i++)if(rand()<.38){
+    q.fillStyle=rand()<.75?'#ffd98a':'#e4ead2';const s=flat?4:3+rand()*5;const at=x+wide*(i+.5)/n-s/2+rand()*3-1.5,tall=flat?5:4+rand()*3;if(y+6+j*9+tall<h-16)q.fillRect(at,y+6+j*9,s,tall)
+   }
    x+=wide+rand()*9
   }
+  // A line of poles along the street, with its wires
+  if(base===26)for(const [a,b] of [[120,372],[372,640],[640,905],[905,1160],[-140,120]]){
+   q.fillStyle=q.strokeStyle='#4b5b5f';q.fillRect(a-.8,h-92,1.6,92);q.fillRect(a-7,h-88,14,1.2);q.fillRect(a-5.5,h-83,11,1.2);q.lineWidth=.5;
+   for(const [d,z] of [[-6,88],[6,88],[-4.5,83]]){q.beginPath();q.moveTo(a+d,h-z);q.quadraticCurveTo((a+b)/2+d,h-z+9,b+d,h-z);q.stroke()}
+  }
+ }
+ // Below the houses only garden walls, in the colour that scenery() goes on with
+ q.fillStyle='#43595d';q.fillRect(0,h-12,w,12);
+ // Out of focus: the average of the picture moved around a small circle.
+ const o=context(c);
+ for(let i=0;i<9;i++){const r=i&&1.1*fine,a=i*TAU/8;o.globalAlpha=1/(i+1);o.drawImage(sharp,r*cc(a),r*ss(a))}
+ // Edges that the moved copies leave thin
+ o.globalAlpha=1;o.globalCompositeOperation='destination-over';o.drawImage(sharp,0,0);
  return c
 }
 // The town is far behind the window: seen from the side, other parts of it come into view. It is as large
@@ -107,7 +126,7 @@ function scenery(back){
  g.save();path(g,pane);g.clip();
  shape([at(-6000,4000),at(6000,4000),at(6000,400),at(-6000,400)],'#5f8ea6');shape([at(-6000,24),at(6000,24),at(6000,-4000),at(-6000,-4000)],'#43595d');
  // Its neighbours are the same town the other way round.
- for(let i=-3;i<=3;i++)pictureAside(outside(),(u,v)=>at(i*1040+(i%2?.5-u:u-.5)*1040,760-740*v),10,5);
+ for(let i=-3;i<=3;i++)pictureAside(outside(),(u,v)=>at(i*1040+(i%2?.5-u:u-.5)*1040,760-740*v),26,10);
  g.restore()
 }
 function wall(back){
@@ -172,10 +191,8 @@ function outline(points){
 function shadow(points,strength){
  if(strength<=0)return;
  g.save();
- for(const [grow,dark] of [[1.1,.1],[1,.13],[.86,.13]]){
-  const p=outline(points.map(([x,y,z])=>[x+y*.24,z+y*.62])),mx=p.reduce((s,q)=>s+q[0],0)/p.length,mz=p.reduce((s,q)=>s+q[1],0)/p.length;
-  g.globalAlpha=strength*dark;shape(p.map(([x,z])=>[mx+(x-mx)*grow,.3,mz+(z-mz)*grow]),'#04140f')
- }
+ // As dark as that of the scissors and the mug
+ g.globalAlpha=strength*.3;shape(outline(points.map(([x,y,z])=>[x+y*.24,z+y*.62])).map(([x,z])=>[x,.3,z]),'#04140f');
  const low=outline(points.filter(p=>p[1]<8).map(p=>[p[0],p[2]]));
  // It fades as soon as the model is in the air.
  g.globalAlpha=strength*.4*clamp(1-Math.min(...points.map(p=>p[1]))/5,0,1);if(low.length>2)shape(low.map(([x,z])=>[x*1.05,.4,z*1.05]),'#04140f');
@@ -239,9 +256,14 @@ function things({flat,radius,sized,snip},{small,large,apart,cut,right,left}){
  }
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(layer,0,0);g.restore()
 }
+// How far the computer moves out of the picture when only a strip of its edge would be seen, which looks like a fault.
+function hide(reach){
+ const strip=LAPTOP.x1+reach*(1+430*W/2/(LENS*H*reach));
+ return -Math.max(0,strip+24)*clamp((200-strip)/110,0,1)
+}
 // flat: 0 with the model standing on the mat … 1 with its sheets lying there, for which things move aside.
-function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,reach=Infinity,sized=false,snip=null}){
- const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110),stand=places({flat,radius,sheets,reach}),dx=sized?makeWay(stand,dz):0;
+function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,reach=Infinity,sized=false,snip=null,tidy=false}){
+ const dz=-flat*Math.max(0,sheets.depth/2-215),wide=Math.max(400,sheets.W+110),stand=places({flat,radius,sheets,reach}),dx=(sized?makeWay(stand,dz):0)+(tidy?hide(reach)*(1-flat):0);
  wall(BACK+dz);desk(BACK+dz);
  // The printer is on the right and the computer on the left: the one on the reader's side comes last.
  if(eye.turn>0){laptop(photo,dz,dx);printer(wide,dz,on)}else{printer(wide,dz,on);laptop(photo,dz,dx)}
@@ -252,7 +274,7 @@ function room({flat=0,radius=45,sheets,photo=null,on=false,points=[],lights=1,re
 export function drawRoom(at,rest){
  clear();
  look({at:[0,at.height*(1-rest.flat),0],pitch:lerp(at.pitch,PI/2,rest.flat),turn:at.turn*(1-rest.flat),home:at.home,scale:at.scale,cx:at.cx,cy:at.cy,zoom:at.zoom});
- room(rest)
+ room({...rest,tidy:true})
 }
 
 // ---------- Film

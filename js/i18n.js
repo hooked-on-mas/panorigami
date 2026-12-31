@@ -9,10 +9,16 @@ let british=false;
 export const spellBritish=on=>{british=on};
 
 // {name} in a string is replaced by vars.name. A missing string falls back to English.
+// "{n} sheet|{n} sheets": the forms for one and for more, in Russian for 1, 2 and 5.
 export function t(key,vars){
  let s=words[key]??en[key]??key;
+ if(s.includes('|')){const forms=s.split('|');s=forms[{one:0,few:1,many:2}[new Intl.PluralRules(language).select(vars.n)]]??forms.at(-1)}
  if(british&&language==='en')s=s.replace(/(c)olor/gi,'$1olour');
  return vars?s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]):s
+}
+// *Words* between asterisks come out in bold.
+function write(e,text){
+ e.replaceChildren(...text.split('*').map((s,i)=>{if(i%2===0)return s;const b=document.createElement('b');b.textContent=s;return b}))
 }
 // Keeps "77 mm" or "1 / 2" in one piece inside a line that runs right to left.
 export const isolate=s=>document.documentElement.dir==='rtl'?'\u2068'+s+'\u2069':String(s);
@@ -72,7 +78,7 @@ export async function setLanguage(code,remember=false){
  document.querySelector('meta[name=description]').content=t('description');
  document.getElementById('googleUse').href='https://policies.google.com/technologies/partner-sites?hl='+({'zh-Hans':'zh-CN','zh-Hant':'zh-TW'}[code]||code);
  const vars={device:t('device.'+device())};
- for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t,vars);
+ for(const e of document.querySelectorAll('[data-t]'))write(e,t(e.dataset.t,vars));
  for(const e of document.querySelectorAll('[data-label]')){
   const s=t(e.dataset.label);e.setAttribute('aria-label',s);if(e.tagName==='BUTTON')e.title=s
  }

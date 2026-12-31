@@ -62,7 +62,7 @@ summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;l
 summary::-webkit-details-marker{display:none}
 summary::before{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}
 details[open]>summary::before{transform:rotate(45deg)}
-.tip{position:absolute;z-index:3;margin:0;width:max-content;max-width:min(270px,80vw);padding:9px 14px;border-radius:var(--r);background:#fff;color:var(--ink);font-size:15px;line-height:1.5;font-weight:700;pointer-events:none;filter:drop-shadow(0 2px 4px #0006)}
+.tip{position:absolute;z-index:3;margin:0;width:max-content;max-width:min(380px,80vw);padding:9px 14px;border-radius:var(--r);background:#fff;color:var(--ink);font-size:15px;line-height:1.5;font-weight:700;pointer-events:none;filter:drop-shadow(0 2px 4px #0006)}
 .tip::after{content:"";position:absolute;border:10px solid transparent}
 .tip.up{left:50%;bottom:5%;transform:translateX(-50%)}
 .tip.up::after{bottom:100%;left:50%;margin-left:-10px;border-bottom-color:#fff}
@@ -110,8 +110,8 @@ h1 [translate]{white-space:nowrap}
 .foot button,.panel section>button{width:100%}
 
 /* 1 Photo */
-p,small,figcaption{text-wrap:pretty}
-:lang(ja) :is(p,small,figcaption,button,label){word-break:auto-phrase}
+p,small,figcaption,.how span,#closeSteps li{text-wrap:pretty}
+:lang(ja) :is(p,small,figcaption,button,label,.how span,#closeSteps li){word-break:auto-phrase}
 :lang(ko){word-break:keep-all;overflow-wrap:anywhere}
 #lead{font-weight:700;line-height:1.6;text-wrap:balance}
 .photo{position:relative;background:var(--wash)}
@@ -131,6 +131,9 @@ p,small,figcaption{text-wrap:pretty}
 .pic svg{position:absolute;inset-inline-start:max(14px,50% - 160px);top:50%;width:22px;height:22px;margin-top:-11px}
 .pic.main svg{display:none}
 .private{border-top:1px solid var(--line);padding-top:12px}
+/* In the middle of a text the button is as high as its line. A finger can still press a little above and below it. */
+#sentOpen{position:relative;min-height:0;padding:0;line-height:inherit}
+#sentOpen::after{content:"";position:absolute;inset:-10px 0}
 
 /* 2 Shape */
 .shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -139,7 +142,10 @@ p,small,figcaption{text-wrap:pretty}
 .shapes b,.sizes b{font-size:14.5px;overflow-wrap:anywhere}
 .shapes small,.sizes small{font-size:13px}
 .shapes input,.sizes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.shapes label:hover,.sizes label:hover{border-color:var(--ink)}
+.shapes label:not(:has(:disabled)):hover,.sizes label:hover{border-color:var(--ink)}
+/* A shape that this paper is too small for. */
+.shapes label:has(:disabled),.shapes :disabled{cursor:default}
+.shapes :disabled+canvas{opacity:.35}
 .shapes label:has(:checked),.sizes label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#fff6cc}
 .shapes label:has(:focus-visible),.sizes label:has(:focus-visible){outline:3px solid #1769c2;outline-offset:2px}
 .sizes legend,.shapes legend{padding:0 0 6px}
@@ -167,6 +173,7 @@ p,small,figcaption{text-wrap:pretty}
  [data-panel=shape] .field{min-height:44px}
  #paperThick{order:1}
 }
+#ballSetting{display:grid;gap:8px}
 
 /* 3 Print */
 .settings>div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -178,8 +185,8 @@ p,small,figcaption{text-wrap:pretty}
 .ruler text{fill:currentColor;stroke:none;font-size:11px}
 .ruler figcaption{line-height:1.55}
 .line-row{display:grid;grid-template-columns:7.2em minmax(0,1fr);align-items:center;gap:10px;padding:3px 0}
-.options{border-top:1px solid var(--line);margin-top:6px}
 .option{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.option:first-child{padding-top:0}
 .option b{line-height:1.45}
 .option small{grid-column:2;font-size:14px;line-height:1.5}
 .pics{grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:26px;position:relative}
@@ -193,18 +200,31 @@ p,small,figcaption{text-wrap:pretty}
 .how svg{width:76px;stroke-width:1.6}
 .how .sheet{fill:#fff6cc}
 .how .cutline{stroke-width:2.4}
+.how .slitline{stroke-width:3.4;stroke-linecap:butt}
 .how .foldline{stroke:#1769c2;stroke-dasharray:3 3}
 .how .redline{stroke:var(--red);stroke-width:2.4}
 .how .green{fill:#cfe5d6;stroke:#1f7a45}
 .how .red{fill:#fadcd9;stroke:var(--red)}
 .how text{fill:currentColor;stroke:none;font-size:12px;font-weight:700;text-anchor:middle}
 .panel h2{font-size:15px;line-height:1.5;margin-bottom:6px}
-.order{display:grid;gap:20px}
-.order button{position:relative;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;text-align:start}
-.order span{font-variant-numeric:tabular-nums;justify-self:start;padding:0 10px;border:1.5px solid var(--ink);border-radius:14px;background:var(--yellow);color:var(--ink);font-weight:700}
-.order small{font-size:13px;text-align:end}
-/* One after the other: a small arrow leads down to the next */
-.order button+button::before{content:"";position:absolute;top:-16px;inset-inline-start:24px;border:7px solid transparent;border-top:9px solid var(--ink);border-bottom:0}
+/* The film about the last edges. The part that is on has a yellow number. */
+#closing{position:relative;width:100%;padding:8px}
+#closing canvas{display:block;width:min(100%,260px);margin:auto}
+#closing svg{position:absolute;inset-inline-end:8px;bottom:8px;width:24px;height:24px}
+#closing path{fill:currentColor;stroke:none}
+#closeSteps{list-style:none;counter-reset:step;display:grid;gap:2px;margin:10px 0 8px;padding:0}
+#closeSteps li{display:grid;grid-template-columns:18px 1fr;gap:4px;counter-increment:step;line-height:24px}
+#closeSteps li{margin-inline:-8px;padding:2px 8px;border-radius:var(--r)}
+#closeSteps li::before{content:counter(step)".";font-weight:700}
+#closeSteps .now{background:#fff6cc}
+.order{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.order button{position:relative;display:grid;justify-items:center;gap:4px;padding:6px 2px 8px;border-color:var(--line)}
+.order canvas{width:84px;height:84px}
+.range{display:inline-block}
+.order span,.range{font-variant-numeric:tabular-nums;padding:0 10px;border:1.5px solid var(--ink);border-radius:14px;background:var(--yellow);color:var(--ink);font-weight:700}
+/* One after the other: a small arrow leads to the next */
+.order button+button::before{content:"";position:absolute;inset-inline-start:-16px;top:41px;border:solid transparent;border-width:7px 0 7px 9px;border-left-color:var(--ink)}
+:is(.panel,.dside) .tabs [aria-pressed=true],.order [aria-pressed=true]{position:relative;z-index:1;background:#fff6cc;color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
 
 /* Right side: a cutting mat ruled in real centimetres */
 .desk{grid-area:1/2/-1/3;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;color:#fff;background-color:var(--mat);
@@ -290,7 +310,7 @@ body:not(.choosing) #earth{pointer-events:none}
 #model.held{outline:none;box-shadow:none}
 
 /* Photo dialogs */
-dialog{width:min(1240px,100vw - 32px);height:min(860px,100dvh - 32px);max-width:none;max-height:none;padding:0;border:0;border-radius:var(--r);color:inherit;background:var(--paper)}
+dialog{width:min(1480px,100vw - 32px);height:min(780px,100dvh - 32px);max-width:none;max-height:none;padding:0;border:0;border-radius:var(--r);color:inherit;background:var(--paper)}
 dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 dialog::backdrop{background:#0f1f1bb3}
 .dhead{display:flex;align-items:center;justify-content:space-between;padding-block:10px;padding-inline:20px 12px;border-bottom:1px solid var(--line)}
@@ -298,7 +318,7 @@ dialog::backdrop{background:#0f1f1bb3}
 .dhead .icon{border:0}
 .dbody{display:grid;grid-template-columns:minmax(0,1fr) 352px;min-height:0}
 /* In a low window the photo is smaller, so that the tools below it stay in sight. */
-.dphoto{padding:16px 20px;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;--wide:max(320px,(min(100dvh,892px) - 268px)*2)}
+.dphoto{padding:16px 20px;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;--wide:max(320px,(min(100dvh,812px) - 268px)*2)}
 .dphoto canvas{width:min(100%,var(--wide));justify-self:center;height:auto;aspect-ratio:2;touch-action:none;background:var(--wash)}
 .dtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-self:center;min-width:min(100%,var(--wide))}
 .zoom{display:flex;align-items:center}
@@ -324,11 +344,11 @@ dialog::backdrop{background:#0f1f1bb3}
 .dside .slider{grid-template-columns:1fr auto;gap:0 10px;min-height:0}
 .dside .slider input{grid-area:2/1/3/3}
 .dside .slider output{grid-area:1/2}
-.dside input[type=range]{--track:linear-gradient(var(--way,90deg),#d6d6cf calc(100%*var(--from,0)),var(--ink) 0 calc(100%*var(--to,0)),#d6d6cf 0);appearance:none;background:none;height:30px}
-.dside input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
-.dside input::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
-.dside input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-7px;border:0;border-radius:50%;background:var(--ink)}
-.dside input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--ink)}
+:is(.panel,.dside) input[type=range]{--track:linear-gradient(var(--way,90deg),#d6d6cf calc(100%*var(--from,0)),var(--ink) 0 calc(100%*var(--to,0)),#d6d6cf 0);appearance:none;background:none;height:30px}
+:is(.panel,.dside) input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
+:is(.panel,.dside) input::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+:is(.panel,.dside) input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-7px;border:0;border-radius:50%;background:var(--ink)}
+:is(.panel,.dside) input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--ink)}
 #ed_saturation{--track:linear-gradient(var(--way,90deg),#a5a5a0,#c98a78 50%,#e5301a)}
 #ed_warmth{--track:linear-gradient(var(--way,90deg),#3f86dd,#d6d6cf 50%,#f0891f)}
 /* The test print as it leaves the printer; its numbers are the choices */
@@ -402,13 +422,13 @@ dialog::backdrop{background:#0f1f1bb3}
 #keptPictures svg{position:absolute;left:calc(50% - 32px);top:calc(50% - 48px);width:64px;height:64px;fill:none;stroke:var(--yellow);stroke-width:8}
 #keptPictures svg path:first-child{stroke:var(--ink);stroke-width:12;stroke-linecap:square}
 #keptPictures svg path:last-child{stroke-linecap:square}
-#sentSizes,.how{grid-column:1/-1;padding-inline:20px}
+#sentSizes,.counted{grid-column:1/-1;padding-inline:20px}
 #sentSizes{display:grid;gap:6px;padding-top:16px}
 #sentSizes p{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 6em;gap:12px;align-items:center}
 #sentSizes i{height:18px;background:var(--ink)}
 #sentSizes b{text-align:end}
-.how{padding-block:14px 20px;font-size:14px;line-height:1.7}
-.how a{color:inherit;text-underline-offset:3px}
+.counted{padding-block:14px 20px;font-size:14px;line-height:1.7}
+.counted a{color:inherit;text-underline-offset:3px}
 
 #ask{width:min(290px,100vw - 48px);height:fit-content;padding:18px}
 #ask h2,#ask button{width:100%}
@@ -420,12 +440,12 @@ dialog::backdrop{background:#0f1f1bb3}
 .dfoot .main{min-width:9em}
 
 /* Right to left: arrows point the other way, numbers keep their order */
-[dir=rtl] :is(output,#pnum,.order span,.sizes b,.unit,#ballSizes button,#rollAdjust,#spRoll,#spFront){direction:ltr}
+[dir=rtl] :is(output,#pnum,.order span,.range,.sizes b,.unit,#ballSizes button,#rollAdjust,#spRoll,#spFront){direction:ltr}
 /* These two turn or move the photo the way the finger goes. */
 [dir=rtl] :is(#spRoll,#spFront){--way:90deg}
 [dir=rtl] .slider output{text-align:left}
 [dir=rtl]{--way:270deg}
-[dir=rtl] .flow li+li::before,[dir=rtl] .pics::before,[dir=rtl] .pager svg,[dir=rtl] .how svg,[dir=rtl] :is(#editUndo,#editRedo,#spUndo) svg{transform:scaleX(-1)}
+[dir=rtl] .flow li+li::before,[dir=rtl] .order button+button::before,[dir=rtl] .pics::before,[dir=rtl] .pager svg,[dir=rtl] .how svg,[dir=rtl] :is(#editUndo,#editRedo,#spUndo) svg{transform:scaleX(-1)}
 [dir=rtl] .how text{transform:scaleX(-1);transform-box:fill-box;transform-origin:50% 50%}
 [dir=rtl] summary::before{transform:rotate(135deg)}
 [dir=rtl] details[open]>summary::before{transform:rotate(45deg)}
@@ -613,6 +633,6 @@ dialog::backdrop{background:#0f1f1bb3}
  .steps button[aria-current]{border-color:Highlight}
  .shapes label:has(:checked),.sizes label:has(:checked){outline:3px solid Highlight;outline-offset:-3px}
  .shapes label:has(:focus-visible),.sizes label:has(:focus-visible){outline:3px solid CanvasText;outline-offset:2px}
- .dside input[type=range]{appearance:auto}
- .dside input::-webkit-slider-thumb{appearance:auto}
+ :is(.panel,.dside) input[type=range]{appearance:auto}
+ :is(.panel,.dside) input::-webkit-slider-thumb{appearance:auto}
 }

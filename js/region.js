@@ -51,6 +51,8 @@ export function length(v,{both=false,digits=0,fine=1}={}){
 }
 // The line on every sheet that shows whether it was printed at its true size, and the squares of the mat.
 export const checkLine=()=>inches()?{mm:50.8,parts:8,label:'2 '+inch()}:{mm:50,parts:5,label:'50 '+mm()};
+// How far the lid of a model without glue stays open at first.
+export const ajar=()=>inches()?'1/8\u00a0'+inch():'3\u00a0'+mm();
 export const matSquare=()=>inches()?{mm:12.7,bold:2}:{mm:10,bold:5};
 // The longest round length that is not wider than `most` pixels, for the mark that tells how large things are shown.
 export function scaleMark(pxPerMm,most){
