@@ -252,12 +252,10 @@ function standInRoom(perMm,css){
  stage.style.setProperty('--near',(near*z).toFixed(4));stage.style.setProperty('--shift',x.toFixed(1)+'px');stage.style.setProperty('--drop',((drop-rise)*z+y).toFixed(1)+'px');stage.style.setProperty('--lying',flat.toFixed(3));
  if(hop){
   // Millimetres become pixels, counted from the middle of the stage. It rises as far as there is room above it.
-  const px=perMm*near*z,floor=(drop+middle)*z+y+upright*cc(seen)*px,across=p=>p[0]*c-p[2]*s,a=cc(hop.roll),b=ss(hop.roll),side=Math.sign(hop.roll);
+  const px=perMm*near*z,floor=(drop+middle)*z+y+upright*cc(seen)*px;
   const above=(stage.offsetTop+stage.offsetHeight/2+floor)/px/cc(seen)-Math.max(...points.map(p=>p[1])),up=hop.up*clamp(above,.2*upright,HOP*upright);
-  // It leans on the outermost point that touches the desk on that side.
-  const edge=side*Math.max(...points.filter(p=>p[1]<.5).map(p=>side*across(p))),on=x+edge*px;
-  for(const p of points){const from=across(p),by=edge+(from-edge)*a+p[1]*b-from;p[1]=Math.max(0,p[1]*a-(from-edge)*b)+up;p[0]+=by*c;p[2]-=by*s}
-  stage.style.setProperty('--hop',`translate(${on}px,${floor-up*cc(seen)*px}px) rotate(${hop.roll}rad) scale(${1+hop.squash/2},${1-hop.squash}) translate(${-on}px,${-floor}px)`)
+  for(const p of points)p[1]+=up;
+  stage.style.setProperty('--hop',`translate(${x}px,${floor-up*cc(seen)*px}px) scale(${1+hop.squash/2},${1-hop.squash}) translate(${-x}px,${-floor}px)`)
  }else stage.style.removeProperty('--hop');
  // Going away, the camera steps back. Coming closer, it only enlarges the picture, as the model has no perspective either.
  if(film!=='pictures')drawRoom({cx:stage.offsetLeft+stage.offsetWidth/2+x,cy:stage.offsetTop+stage.offsetHeight/2+(drop+middle)*z+y,scale:perMm*near*z/zoom,zoom,pitch:seen,turn:seat.turn,home:front().tip,height:upright},
